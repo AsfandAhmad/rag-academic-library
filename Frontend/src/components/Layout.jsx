@@ -1,6 +1,7 @@
 import { Suspense, useLayoutEffect, useRef } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useSite } from '../context/SiteContext';
 import { useTheme } from '../context/ThemeContext';
 import { SceneBackground } from '../three';
 import ErrorBoundary from './ErrorBoundary';
@@ -31,6 +32,7 @@ export default function Layout() {
   const { pathname } = useLocation();
   const { signedIn } = useAuth();
   const { theme } = useTheme();
+  const { announcement } = useSite();
   const main = useRef(null);
   const previous = useRef(pathname);
   const onSignIn = pathname === '/login';
@@ -52,6 +54,7 @@ export default function Layout() {
         <TempleFrame />
         <div className="content">
           {showsMenu ? <Navbar /> : <div className="corner"><ThemeToggle /></div>}
+          {announcement && <p className={`panel announcement${showsMenu ? '' : ' beside-corner'}`} role="note">{announcement}</p>}
           <main id="main" ref={main} tabIndex={-1}>
             <div className="page" key={pathname}>
               <ErrorBoundary>

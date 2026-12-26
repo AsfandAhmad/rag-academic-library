@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useSite } from '../context/SiteContext';
 import { errorMessage } from './format';
 
 export function useTitle(title) {
+  const { site_name: site } = useSite();
   useEffect(() => {
-    document.title = title ? `${title} | Maktab e Kamil` : 'Maktab e Kamil';
-  }, [title]);
+    document.title = title ? `${title} | ${site}` : site;
+  }, [title, site]);
 }
 
 /* Loads data once on mount and again on reload(). `load` must return an axios promise. */

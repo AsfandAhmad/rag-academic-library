@@ -3,6 +3,7 @@ import { Navigate, useNavigate } from 'react-router-dom';
 import { loginUser, registerUser } from '../apis/axios';
 import ErrorBoundary from '../components/ErrorBoundary';
 import { useAuth } from '../context/AuthContext';
+import { useSite } from '../context/SiteContext';
 import { errorMessage } from '../lib/format';
 import { useTitle } from '../lib/hooks';
 import { finishSignIn, readSignInReason } from '../lib/session';
@@ -23,7 +24,9 @@ function Field({ label, id, hint, children, ...input }) {
 export default function SignIn() {
   const navigate = useNavigate();
   const { signedIn, signIn } = useAuth();
-  const [joining, setJoining] = useState(false);
+  const site = useSite();
+  const [wantsToJoin, setJoining] = useState(false);
+  const joining = wantsToJoin && site.allow_registration;
   const [form, setForm] = useState(BLANK);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -70,7 +73,7 @@ export default function SignIn() {
   return (
     <div className="sign-in">
       <section className="panel sign-in-card">
-        <h1 className="sign-in-brand"><img src="/logo.svg" alt="" width="56" height="56" />Maktab e Kamil</h1>
+        <h1 className="sign-in-brand"><img src="/logo.svg" alt="" width="56" height="56" /><span>{site.site_name}</span></h1>
         <h2 ref={heading} tabIndex={-1}>{joining ? 'Create your account' : 'Sign in'}</h2>
         {reason && !error && <p className="reason" role="status">{reason}</p>}
         <form onSubmit={submit}>
@@ -99,9 +102,11 @@ export default function SignIn() {
             {busy ? 'One moment' : joining ? 'Create account' : 'Enter the library'}
           </button>
         </form>
-        <button type="button" className="link-button sign-in-swap" onClick={swap}>
-          {joining ? 'Already a member? Sign in' : 'New here? Create an account'}
-        </button>
+        {site.allow_registration ? (
+          <button type="button" className="link-button sign-in-swap" onClick={swap}>
+            {joining ? 'Already a member? Sign in' : 'New here? Create an account'}
+          </button>
+        ) : <p className="soft sign-in-swap">New accounts are turned off at the moment.</p>}
       </section>
       <section className="panel sign-in-ustad">
         <div className="ustad-figure"><ErrorBoundary silent><UstadKamil state="idle" /></ErrorBoundary></div>

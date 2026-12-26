@@ -5,6 +5,7 @@ import AskBox from '../components/AskBox';
 import ErrorBoundary from '../components/ErrorBoundary';
 import { Loading, LoadError } from '../components/Status';
 import { useChat } from '../context/ChatContext';
+import { useSite } from '../context/SiteContext';
 import { bookTitle, readPath } from '../lib/format';
 import { useLoad, useTitle } from '../lib/hooks';
 import { DragonLamp } from '../three';
@@ -13,6 +14,7 @@ const newestFirst = (a, b) => String(b.uploaded_at || '').localeCompare(String(a
 
 export default function Home() {
   useTitle('Home');
+  const site = useSite();
   const navigate = useNavigate();
   const { ask, pending } = useChat();
   const [question, setQuestion] = useState('');
@@ -29,7 +31,7 @@ export default function Home() {
     <div className="home">
       <section className="panel hero">
         <h1>Ancient wisdom.<br />Ask it anything.</h1>
-        <p>Every answer comes from your books, with the page number.</p>
+        {site.tagline && <p>{site.tagline}</p>}
         <AskBox
           label="Type your question here" action="Ask"
           value={question} onChange={setQuestion} onSubmit={submit} disabled={pending}
@@ -62,7 +64,9 @@ export default function Home() {
 
       <section className="panel side-panel">
         <h2>Add a book</h2>
-        <Link to="/upload" className="btn">Upload a PDF</Link>
+        {site.uploads_enabled
+          ? <Link to="/upload" className="btn">Upload a PDF</Link>
+          : <p className="empty">Adding books is turned off at the moment.</p>}
         <h2>Recent questions</h2>
         {history.loading && <Loading>Fetching your questions</Loading>}
         {history.error && <LoadError message={history.error} onRetry={history.reload} />}

@@ -2,6 +2,7 @@
 import { Component, Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { BackgroundFallback, DragonFallback, UstadFallback } from './Fallbacks';
 import { hasSeenIntro, hasWebGL, isLowPower, markIntroSeen, useOnScreen, useReducedMotion, useStartTurn } from './support';
+import { useSite } from '../context/SiteContext';
 import './three.css';
 
 const BackgroundScene = lazy(() => import('./BackgroundScene'));
@@ -33,7 +34,8 @@ function SceneShell({ className, fallback, scene, placeholderLabel, onVisible, c
   const [drawn, setDrawn] = useState(false);
   const [placeholder, setPlaceholder] = useState(false);
   const onScreen = useOnScreen(ref);
-  const wants3d = capable && !failed && !reducedMotion;
+  const { show_3d: allowed } = useSite();
+  const wants3d = allowed && capable && !failed && !reducedMotion;
   const started = useStartTurn(wants3d, drawn);
   const mounts3d = wants3d && started;
   const shows3d = mounts3d && drawn;
@@ -106,7 +108,8 @@ export function DragonLamp({ className = '' }) {
     return () => clearTimeout(timer);
   }, [intro]);
 
-  const lampOnly = intro !== 'done' && capable && !reducedMotion;
+  const { show_3d: allowed } = useSite();
+  const lampOnly = intro !== 'done' && allowed && capable && !reducedMotion;
   return (
     <SceneShell
       className={className}

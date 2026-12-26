@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useEffect } from 'react';
+import { useSite } from './SiteContext';
 
 const ThemeContext = createContext();
 
@@ -12,14 +13,17 @@ export const useTheme = () => {
 };
 
 export const ThemeProvider = ({ children }) => {
-  const [theme, setTheme] = useState(() => (localStorage.getItem('mkTheme') === 'light' ? 'light' : 'dark'));
+  // The administrator's default applies until the reader picks a theme.
+  const { default_theme: siteTheme } = useSite();
+  const [chosen, setTheme] = useState(() => localStorage.getItem('mkTheme'));
+  const theme = (chosen || siteTheme) === 'light' ? 'light' : 'dark';
   const [textScale, setTextScaleRaw] = useState(() => clampScale(localStorage.getItem('mkTextScale')));
   const [highContrast, setHighContrast] = useState(() => localStorage.getItem('mkHighContrast') === 'true');
 
   useEffect(() => {
-    localStorage.setItem('mkTheme', theme);
+    if (chosen) localStorage.setItem('mkTheme', chosen);
     document.documentElement.classList.toggle('light', theme === 'light');
-  }, [theme]);
+  }, [chosen, theme]);
 
   useEffect(() => {
     localStorage.setItem('mkTextScale', String(textScale));
@@ -32,7 +36,7 @@ export const ThemeProvider = ({ children }) => {
   }, [highContrast]);
 
   const setTextScale = (value) => setTextScaleRaw(clampScale(value));
-  const toggleTheme = () => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  const toggleTheme = () => setTheme(theme === 'dark' ? 'light' : 'dark');
   const increaseText = () => setTextScaleRaw((prev) => clampScale(prev + 1));
   const decreaseText = () => setTextScaleRaw((prev) => clampScale(prev - 1));
   const resetAccessibility = () => {

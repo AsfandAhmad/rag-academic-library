@@ -2,21 +2,22 @@ import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getMyDocs, uploadPDFWithProgress } from '../apis/axios';
 import { useChat } from '../context/ChatContext';
+import { useSite } from '../context/SiteContext';
 import { bookTitle, errorMessage, plural, readPath } from '../lib/format';
 import { useLoad, useTitle } from '../lib/hooks';
 
-const MAX_BYTES = 20 * 1024 * 1024;
 const sizeLabel = (bytes) => (bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`);
 
-const problemWith = (file) => {
+const problemWith = (file, maxMb) => {
   if (!/\.pdf$/i.test(file.name)) return `"${file.name}" is not a PDF. Please choose a PDF file.`;
-  if (file.size > MAX_BYTES) return `"${file.name}" is ${sizeLabel(file.size)}. The limit is 20 MB.`;
+  if (file.size > maxMb * 1024 * 1024) return `"${file.name}" is ${sizeLabel(file.size)}. The limit is ${maxMb} MB.`;
   if (file.size === 0) return `"${file.name}" is empty. Please choose another file.`;
   return '';
 };
 
 export default function Upload() {
   useTitle('Add a book');
+  const site = useSite();
   const { setDocIds } = useChat();
   const books = useLoad(getMyDocs);
   const picker = useRef(null);
@@ -31,7 +32,7 @@ export default function Upload() {
 
   const choose = (files) => {
     if (busy || !files?.length) return;
-    const problem = files.length > 1 ? 'Please add one book at a time.' : problemWith(files[0]);
+    const problem = files.length > 1 ? 'Please add one book at a time.' : problemWith(files[0], site.max_upload_mb);
     setError(problem);
     setFile(problem ? null : files[0]);
   };
@@ -82,6 +83,18 @@ export default function Upload() {
     );
   }
 
+  if (!site.uploads_enabled) {
+    return (
+      <section className="panel tall">
+        <h1>Add a book</h1>
+        <div className="empty-state">
+          <p>Adding books is turned off at the moment. You can still read and ask about the books you have.</p>
+          <Link className="btn" to="/library">Go to my library</Link>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section className="panel tall">
       <h1>Add a book</h1>
@@ -100,7 +113,7 @@ export default function Upload() {
             ref={picker} type="file" accept="application/pdf,.pdf" className="sr-only" tabIndex={-1} aria-label="PDF file"
             onChange={(event) => { choose(event.target.files); event.target.value = ''; }}
           />
-          <p>{file ? sizeLabel(file.size) : 'Up to 20 MB'}</p>
+          <p>{file ? sizeLabel(file.size) : `Up to ${site.max_upload_mb} MB`}</p>
         </div>
 
         {error && <p className="error-text" role="alert">{error}</p>}

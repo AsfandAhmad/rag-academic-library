@@ -184,6 +184,14 @@ export const getResearchSettings = () => API.get("/settings/research");
 export const saveResearchSettings = (data) => API.put("/settings/research", data);
 export const getResearchOptions = () => API.get("/settings/research/options");
 
+// Website settings: the first is public, the rest need an administrator
+export const getSite = () => API.get("/site");
+export const getSiteSettings = () => API.get("/admin/settings");
+export const saveSiteSettings = (data) => API.put("/admin/settings", data);
+export const getOverview = () => API.get("/admin/overview");
+export const getUsers = (search = "") => API.get("/admin/users", { params: { search } });
+export const setUserRole = (id, role) => API.put(`/admin/users/${id}/role`, { role });
+
 export const getHistory = () =>
   API.get("/query/history");
 

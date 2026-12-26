@@ -9,7 +9,8 @@
     <script>
       // Runs before the first paint so day mode does not flash dark.
       try {
-        if (localStorage.getItem('mkTheme') === 'light') document.documentElement.classList.add('light');
+        var site = JSON.parse(localStorage.getItem('mkSite') || '{}') || {};
+        if ((localStorage.getItem('mkTheme') || site.default_theme) === 'light') document.documentElement.classList.add('light');
       } catch (e) { /* storage is blocked: keep the default */ }
     </script>
   </head>
