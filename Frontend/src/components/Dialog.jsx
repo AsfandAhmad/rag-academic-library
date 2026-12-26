@@ -1,11 +1,12 @@
-import { useEffect, useId, useRef } from 'react';
+import { useId, useLayoutEffect, useRef } from 'react';
 
 /* The native dialog traps focus, closes on Escape and gives focus back. */
 export default function Dialog({ title, onClose, children, actions }) {
   const ref = useRef(null);
   const titleId = useId();
 
-  useEffect(() => {
+  // A layout effect closes the dialog before it leaves the page, which is when focus can still be given back.
+  useLayoutEffect(() => {
     const dialog = ref.current;
     if (dialog.showModal) dialog.showModal();
     else dialog.setAttribute('open', '');
