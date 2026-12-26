@@ -5,7 +5,7 @@ The app looks for three files here. If one is missing or unreadable it shows a 3
 | File | Shown as | Scaled to (units) | Animation clips |
 |---|---|---|---|
 | `ustad.glb` | Ustad Kamil | 4.15 high | `idle`, `listening`, `thinking`, `speaking` |
-| `dragon.glb` | Dragon rising from the lamp, in front of the pyramid | 6 high | `rise` (played once, 3.6 s or less), `idle` |
+| `dragon.glb` | Dragon rising from the lamp | 6 high | `rise` (played once, 3.6 s or less), `idle` |
 | `lamp.glb` | Brass lamp | 1.5 high | none, or `idle` |
 
 - **Format:** glTF 2.0 binary (`.glb`), textures embedded. Draco, Meshopt and KTX2 compression are not supported.

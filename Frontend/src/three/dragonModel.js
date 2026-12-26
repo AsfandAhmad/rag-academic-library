@@ -4,13 +4,12 @@ import {
   MeshStandardMaterial, Object3D, SphereGeometry, Vector3,
 } from 'three';
 import { SPOUT } from './lampModel';
-import { PYRAMID } from './pyramidModel';
 import { canvasTexture, clamp01, lock, loft, merge, mix, ramp, random, smooth, sweep, tubeGeometry, v3, writeRing } from './shapes';
 
-/* Out of the lamp, round the back of the pyramid, once across its face and up over the top. */
+/* Out of the lamp and up in two wide coils. */
 const PATH = [
-  SPOUT, v3(2.1, 1.3, -0.3), v3(3.2, 1.6, -2.2), v3(3.0, 1.9, -5.2), v3(1.2, 2.2, -7.1), v3(-1.5, 2.4, -6.9), v3(-2.8, 2.55, -4.9),
-  v3(-2.2, 2.75, -2.8), v3(-0.3, 3.0, -2.2), v3(1.5, 3.45, -2.8), v3(2.0, 4.2, -4.3), v3(1.1, 4.85, -5.0), v3(0.0, 5.15, -4.1), v3(-0.6, 5.2, -3.1),
+  SPOUT, v3(2.2, 1.25, 0.1), v3(2.95, 1.95, -0.3), v3(2.3, 2.7, -0.8), v3(0.6, 2.6, -0.9), v3(-1.3, 2.35, -0.5), v3(-2.7, 2.75, -0.2),
+  v3(-2.75, 3.6, -0.4), v3(-1.5, 4.0, -0.8), v3(0.3, 3.8, -0.7), v3(1.75, 4.05, -0.2), v3(1.9, 4.8, 0.3), v3(0.9, 5.15, 0.8),
 ];
 const GIRTH = 1.45;
 const SAMPLES = 400;
@@ -330,7 +329,7 @@ export function buildDragon() {
       }
       for (let i = RINGS - 1; i >= 0; i -= 1) {
         // The spine faces up, or outwards where the body climbs.
-        wanted.set(centers[i].x * 0.9, 0.9, (centers[i].z - PYRAMID.z) * 0.5);
+        wanted.set(centers[i].x * 0.9, 0.9, centers[i].z * 0.5);
         if (i < RINGS - 1) wanted.normalize().multiplyScalar(0.12).add(spines[i + 1]);
         spines[i].copy(wanted).addScaledVector(tangents[i], -wanted.dot(tangents[i])).normalize();
         side.crossVectors(tangents[i], spines[i]);

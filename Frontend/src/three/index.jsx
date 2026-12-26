@@ -87,8 +87,7 @@ export function UstadKamil({ state = 'idle', className = '' }) {
   );
 }
 
-export function DragonLamp({ mode = 'night', className = '' }) {
-  const day = mode === 'day' || mode === 'light';
+export function DragonLamp({ className = '' }) {
   // pending -> playing -> done
   const [intro, setIntro] = useState(() => (hasSeenIntro() ? 'done' : 'pending'));
   const reducedMotion = useReducedMotion();
@@ -112,8 +111,8 @@ export function DragonLamp({ mode = 'night', className = '' }) {
     <SceneShell
       className={className}
       onVisible={onVisible}
-      fallback={<DragonFallback day={day} lampOnly={lampOnly} />}
-      scene={(props) => <DragonScene day={day} intro={intro} introMs={INTRO_MS} {...props} />}
+      fallback={<DragonFallback lampOnly={lampOnly} />}
+      scene={(props) => <DragonScene intro={intro} introMs={INTRO_MS} {...props} />}
     >
       {intro === 'playing' && !reducedMotion && (
         <button type="button" className="mk3d-skip" onClick={() => setIntro('done')}>Skip intro</button>

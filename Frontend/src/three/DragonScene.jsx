@@ -5,7 +5,6 @@ import Lights from './Lights';
 import { GlbModel, loadModel } from './GlbModel';
 import { buildDragon } from './dragonModel';
 import { buildLamp, buildSmoke, SPOUT } from './lampModel';
-import { buildPyramid } from './pyramidModel';
 import { clamp01, disposeTree, smooth } from './shapes';
 
 const LAMP_HEIGHT = 1.5;
@@ -29,20 +28,17 @@ function useIntroClock(intro, introMs) {
   return clock;
 }
 
-function Performance({ day, intro, introMs, dragonGltf, lampGltf }) {
+function Performance({ intro, introMs, dragonGltf, lampGltf }) {
   const clock = useIntroClock(intro, introMs);
   const dragon = useMemo(() => (dragonGltf ? null : buildDragon()), [dragonGltf]);
   const lamp = useMemo(() => (lampGltf ? null : buildLamp()), [lampGltf]);
   const smoke = useMemo(() => buildSmoke(), []);
-  const pyramid = useMemo(() => buildPyramid(), []);
   const lampRef = useRef(null);
   const riser = useRef(null);
 
   useEffect(() => () => { if (dragon) disposeTree(dragon.group); }, [dragon]);
   useEffect(() => () => { if (lamp) disposeTree(lamp); }, [lamp]);
   useEffect(() => () => disposeTree(smoke.points), [smoke]);
-  useEffect(() => () => disposeTree(pyramid.group), [pyramid]);
-  useEffect(() => pyramid.light(day), [pyramid, day]);
 
   useFrame(({ size, gl }, delta) => {
     const { time, progress } = clock.current;
@@ -64,7 +60,6 @@ function Performance({ day, intro, introMs, dragonGltf, lampGltf }) {
 
   return (
     <>
-      <primitive object={pyramid.group} />
       <group ref={lampRef}>{lamp ? <primitive object={lamp} /> : <GlbModel gltf={lampGltf} state="idle" />}</group>
       {dragon
         ? <primitive object={dragon.group} />
@@ -74,7 +69,7 @@ function Performance({ day, intro, introMs, dragonGltf, lampGltf }) {
   );
 }
 
-export default function DragonScene({ day, intro, introMs, ...stage }) {
+export default function DragonScene({ intro, introMs, ...stage }) {
   const [models, setModels] = useState(null);
 
   useEffect(() => {
@@ -89,9 +84,9 @@ export default function DragonScene({ day, intro, introMs, ...stage }) {
   if (!models) return null;
   return (
     <Stage {...stage} camera={{ fov: 28, near: 0.5, far: 80 }}>
-      <FitCamera width={8.4} height={7.9} center={[0, 3.2, -2.4]} lift={0.7} turn={-0.05} />
+      <FitCamera width={7.4} height={7.5} center={[0, 3.62, 0]} lift={0.6} turn={-0.05} />
       <Lights environment={0.75} />
-      <Performance day={day} intro={intro} introMs={introMs} dragonGltf={models.dragon} lampGltf={models.lamp} />
+      <Performance intro={intro} introMs={introMs} dragonGltf={models.dragon} lampGltf={models.lamp} />
     </Stage>
   );
 }

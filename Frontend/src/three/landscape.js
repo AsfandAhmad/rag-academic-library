@@ -100,7 +100,7 @@ const moonTexture = () => canvasTexture(512, 256, (ctx, w, h) => {
 });
 
 /* Courses of limestone blocks: `color` draws tones, otherwise heights for the bump map. */
-export const masonry = (color) => canvasTexture(512, 512, (ctx, w, h) => {
+const masonry = (color) => canvasTexture(512, 512, (ctx, w, h) => {
   const rand = random(31);
   const rows = 16;
   ctx.fillStyle = color ? '#7d5a2e' : '#101010';
@@ -132,7 +132,7 @@ const sandGrain = () => canvasTexture(256, 256, (ctx, w, h) => {
   }
 }, { color: false, repeat: [26, 20] });
 
-export function pyramidGeometry(half, height) {
+function pyramidGeometry(half, height) {
   const position = [];
   const uv = [];
   const tile = 9;
