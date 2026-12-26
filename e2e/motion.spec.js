@@ -167,7 +167,7 @@ test('typing and asking work while the 3D scenes are still loading', async ({ pa
   let held = 0
   let release
   const gate = new Promise((done) => { release = done })
-  await page.route(/three\/\w+Scene\.jsx/, async (route) => {
+  await page.route(/\/(Background|Ustad|Dragon)Scene[-.][^/]*js/, async (route) => {
     held += 1
     await gate
     await route.continue()
