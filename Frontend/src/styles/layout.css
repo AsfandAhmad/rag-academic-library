@@ -85,7 +85,6 @@ main { flex: 1; min-width: 0; }
 @media (max-width: 1239px) {
   .shell { --pillar: 64px; }
   .content { padding-inline: calc(var(--pillar) + 18px); }
-
   .brand { flex: 1; }
   .menu-button {
     order: 3; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 16px; cursor: pointer;
