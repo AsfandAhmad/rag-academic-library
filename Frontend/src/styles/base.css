@@ -102,7 +102,7 @@ main:focus, h2[tabindex]:focus { outline: none; }
 .icon-button[aria-pressed="true"] { color: var(--heading); }
 
 /* Fields */
-.field { display: grid; gap: 4px; }
+.field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
 .field label { font-weight: 700; }
 .field input, .field select {
   width: 100%; min-height: 48px; padding: 10px 16px; color: var(--field-ink); background: var(--field);
@@ -136,7 +136,7 @@ input[type="checkbox"], input[type="radio"] { color-scheme: light; }
 }
 .load-error { display: grid; gap: 12px; justify-items: start; padding: 12px 0; }
 .empty { color: var(--ink-soft); }
-.empty-state { display: grid; justify-items: center; gap: 14px; padding: 8vh 16px; text-align: center; }
+.empty-state { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 14px; padding: 8vh 16px; text-align: center; }
 @keyframes spin { to { transform: rotate(1turn); } }
 
 /* Dialog */
@@ -147,7 +147,7 @@ input[type="checkbox"], input[type="radio"] { color-scheme: light; }
 }
 .dialog::backdrop { background: rgb(8 5 14 / .7); }
 .dialog[open] { animation: rise 220ms ease; }
-.dialog-body { display: grid; gap: 16px; padding: 24px; }
+.dialog-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 24px; }
 .dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; }
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
 

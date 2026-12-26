@@ -9,6 +9,7 @@ import RelatedFigures from '../components/RelatedFigures';
 import UstadFace from '../components/UstadFace';
 import { useChat } from '../context/ChatContext';
 import { useLoad, useTitle } from '../lib/hooks';
+import { useFollowAnswer } from '../lib/useFollowAnswer';
 import { UstadKamil } from '../three';
 
 const STARTERS = [
@@ -82,16 +83,7 @@ export default function Chat() {
 
   const state = pending ? 'thinking' : speaking ? 'speaking' : draft.trim() ? 'listening' : 'idle';
 
-  useEffect(() => {
-    const last = log.current?.lastElementChild;
-    if (!last || !messages.length) return;
-    const asked = messages.at(-1).role === 'user' ? last : last.previousElementSibling;
-    if (log.current.scrollHeight > log.current.clientHeight + 1) log.current.scrollTop = asked.offsetTop - 12;
-    else if (messages.length !== seen.current) {
-      if (pending) last.scrollIntoView?.({ block: 'nearest' });
-      else asked?.scrollIntoView?.({ block: 'start' });
-    }
-  }, [messages, pending]);
+  useFollowAnswer(log, messages, pending);
 
   useEffect(() => {
     const isNew = messages.length > seen.current;
@@ -125,7 +117,7 @@ export default function Chat() {
   };
 
   return (
-    <div className="chat">
+    <div className={`chat${messages.length ? ' is-running' : ''}`}>
       <div className="chat-side">
         <section className="panel ustad-panel" aria-label="Ustad Kamil">
           <div className="ustad-figure"><ErrorBoundary silent><UstadKamil state={state} /></ErrorBoundary></div>
@@ -136,7 +128,7 @@ export default function Chat() {
         {figures.length > 0 && (
           <>
             <RelatedFigures figures={figures} />
-            <section className="panel"><Starters onPick={pick} /></section>
+            <section className="panel starters-panel"><Starters onPick={pick} /></section>
           </>
         )}
       </div>

@@ -1,52 +1,11 @@
 /* Original flat artwork shown while 3D loads, when it cannot run, and for reduced motion. */
 export function BackgroundFallback({ day }) {
-  return (
-    <>
-      <svg className="mk3d-scene-night" data-shown={!day} viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
-        <defs>
-          <linearGradient id="mkNightSky" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#0b1233" /><stop offset=".55" stopColor="#24306b" /><stop offset=".78" stopColor="#4a4f8f" />
-          </linearGradient>
-          <radialGradient id="mkMoonGlow"><stop offset="0" stopColor="#b9c3f0" stopOpacity=".55" /><stop offset="1" stopColor="#b9c3f0" stopOpacity="0" /></radialGradient>
-        </defs>
-        <rect width="1600" height="900" fill="url(#mkNightSky)" />
-        <g fill="#fff3cf">
-          {[[90, 110], [210, 60], [330, 190], [450, 90], [560, 240], [640, 50], [760, 150], [1040, 70], [1130, 210], [1240, 120], [1330, 50], [1420, 180], [1530, 90], [160, 270], [1490, 300], [980, 300]]
-            .map(([x, y], i) => <circle key={x} cx={x} cy={y} r={1.4 + (i % 3) * 0.7} />)}
-        </g>
-        <circle cx="890" cy="230" r="210" fill="url(#mkMoonGlow)" />
-        <circle cx="890" cy="230" r="78" fill="#e4e6ee" />
-        <g fill="#b9bed0"><circle cx="862" cy="205" r="17" /><circle cx="915" cy="250" r="22" /><circle cx="905" cy="185" r="9" /><circle cx="850" cy="258" r="10" /></g>
-        <Desert light="#b98a52" dark="#4c3345" far="#6d5768" sand="#6b4a42" near="#4a3238" />
-      </svg>
-      <svg className="mk3d-scene-day" data-shown={day} viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
-        <defs>
-          <linearGradient id="mkDaySky" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#3f7fbd" /><stop offset=".45" stopColor="#9cc7df" /><stop offset=".76" stopColor="#f8e0ab" />
-          </linearGradient>
-          <radialGradient id="mkSunGlow"><stop offset="0" stopColor="#fff6cf" /><stop offset=".3" stopColor="#ffe9a3" stopOpacity=".7" /><stop offset="1" stopColor="#ffe9a3" stopOpacity="0" /></radialGradient>
-        </defs>
-        <rect width="1600" height="900" fill="url(#mkDaySky)" />
-        <g fill="#fff" opacity=".6"><ellipse cx="300" cy="170" rx="210" ry="16" /><ellipse cx="420" cy="195" rx="150" ry="12" /><ellipse cx="1290" cy="140" rx="230" ry="15" /><ellipse cx="1180" cy="330" rx="160" ry="10" /></g>
-        <circle cx="890" cy="230" r="270" fill="url(#mkSunGlow)" />
-        <circle cx="890" cy="230" r="70" fill="#fffbe0" />
-        <Desert light="#e2ae62" dark="#9a6237" far="#dcb37a" sand="#d79a55" near="#bb7c3e" />
-      </svg>
-    </>
-  );
-}
-
-function Desert({ light, dark, far, sand, near }) {
-  return (
-    <>
-      <path d="M0 690Q230 610 470 680T960 660T1600 670V900H0Z" fill={far} />
-      <path d="M760 690 920 470 1090 690Z" fill={light} /><path d="M920 470 970 690H1090Z" fill={dark} />
-      <path d="M1080 720 1330 400 1570 720Z" fill={light} /><path d="M1330 400 1400 720H1570Z" fill={dark} />
-      <path d="M130 740 460 300 780 740Z" fill={light} /><path d="M460 300 560 740H780Z" fill={dark} />
-      <path d="M0 730Q300 660 640 735T1230 710T1600 735V900H0Z" fill={sand} />
-      <path d="M0 820Q270 730 600 815T1180 790T1600 830V900H0Z" fill={near} />
-    </>
-  );
+  return ['night', 'day'].map((time) => (
+    <div key={time} className={`sky mk3d-scene-${time}`} data-shown={time === 'night' || day}>
+      <div className="sky-orb" />
+      <div className="sky-land" />
+    </div>
+  ));
 }
 
 const USTAD_ARMS = {

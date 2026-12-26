@@ -1,9 +1,4 @@
-/* Backdrop: both skies are always there, the day one fades in and out. */
 .scene-layer { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-.sky { position: absolute; inset: 0; background: center bottom / cover no-repeat; }
-.sky-night { background-image: url("../assets/scene-night.svg"); }
-.sky-day { background-image: url("../assets/scene-day.svg"); opacity: 0; transition: opacity 800ms ease; }
-.light .sky-day { opacity: 1; }
 .high-contrast .scene-layer { opacity: .35; }
 
 /* Temple frame */

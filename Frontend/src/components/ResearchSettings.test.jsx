@@ -131,5 +131,6 @@ describe("ResearchSettings", () => {
     }
     expect(screen.getByLabelText(/research topic/i).maxLength).toBe(200);
     expect(screen.getByLabelText(/extra conditions/i).maxLength).toBe(1000);
+    expect(screen.getByLabelText(/extra conditions/i)).toHaveAccessibleDescription(/only when an AI writer is connected; direct quotes .* ignore this/i);
   });
 });
