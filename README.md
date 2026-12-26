@@ -24,7 +24,7 @@ npm run dev
 ```
 
 Open http://localhost:3000, create an account, add a PDF and ask a question. The first upload is slow because it
-downloads the search models (about 0.5 GB).
+downloads the search models (about 0.9 GB). An answer takes about 5 seconds on a laptop without a graphics card.
 
 **Already have a `Backend/.env`?** Add `APP_ENV=development`, or set a real `JWT_SECRET_KEY`. The server refuses to
 start with a missing or example key otherwise. `Backend/.env.example` explains every setting.
@@ -47,7 +47,7 @@ models labelled "Placeholder 3D model". See [public/models/README.md](public/mod
 
 1. A question that tries to change the rules or reach other people's files is refused.
 2. SciBERT and keyword search find passages, only in your own books and within your research settings.
-3. A cross-encoder scores each passage. Passages below the strictness threshold are dropped.
+3. A relevance model (mxbai) scores each passage. Passages below the strictness threshold are dropped.
 4. Passages outside your research topic are refused, and sentences that look like hidden orders are removed.
 5. The answer is quoted, or written by Groq, and each cited sentence is checked against its passage.
 6. Figures from the cited pages are shown only if they match the answer.
