@@ -179,8 +179,8 @@ Pinecone get keyword search only until they are uploaded again. **Neither servic
 | Admin | `/admin` | Change the whole website. Only administrators see it |
 
 - **Day and night** share one set of colours in `Frontend/src/styles/tokens.css`. Your choice is remembered.
-- **Home scene:** the dragon flows out of the lamp, passes behind the pyramid and rises over the top. Books stand on a
-  wooden shelf as leather volumes. All of it is drawn by code, without downloaded pictures.
+- **Home scene:** the dragon coils up out of the lamp and fills the right half. Books stand in a wooden bookcase as small
+  3D leather volumes, with their titles on the shelf. All of it is drawn by code, without downloaded pictures.
 - **3D is optional.** Scenes load separately and one at a time. A 2D drawing is shown without WebGL, on weak devices, or
   when the device asks for less motion.
 - **Accessibility:** colour pairs are chosen to meet WCAG AA contrast, and pages are checked with axe.
