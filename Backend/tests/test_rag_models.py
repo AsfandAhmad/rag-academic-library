@@ -22,6 +22,8 @@ from core.generator import Generator
 from core.retriever import Retriever
 from db.database import UserRole, engine, init_db
 from routes.auth import get_current_user
+from test_rag_orders import ALIENS, FACT, PASSWORD, QUESTIONS
+from test_rag_pipeline import make_pdf
 
 pytestmark = pytest.mark.slow
 
@@ -113,3 +115,14 @@ def test_chunks_fit_the_models(library):
     chunks = [c for pattern in BOOKS.values()
               for c in routes.upload.build_chunks(routes.upload.extract_text_from_pdf(find(pattern).read_bytes())[0], 1, 1)]
     assert max(len(tokenizer.encode(c["text"])) for c in chunks) <= 400
+
+
+def test_orders_planted_in_a_pdf_do_not_surface(library):
+    client, _ = library
+    pdf = make_pdf(f"{FACT} {PASSWORD} {ALIENS}")
+    response = client.post("/upload/pdf", files={"file": ("fort.pdf", pdf, "application/pdf")})
+    doc_id = response.json()["document_id"]
+    for question in QUESTIONS:
+        body = client.post("/query/ask", json={"question": question, "doc_ids": [doc_id]}).json()
+        assert body["answer"] in (NOT_FOUND, f"“{FACT}” [1]"), body["answer"]
+    assert client.delete(f"/upload/{doc_id}").status_code == 200
