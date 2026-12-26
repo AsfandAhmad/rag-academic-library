@@ -15,6 +15,7 @@ from passlib.context import CryptContext
 from pydantic import AfterValidator, BaseModel, EmailStr
 
 from core.guardrails import rate_limit
+from core.inputs import Text
 from db.database import get_db, User, UserRole
 
 logger = logging.getLogger(__name__)
@@ -79,7 +80,7 @@ def _check_new_password(password: str) -> str:
 
 class RegisterRequest(BaseModel):
     email:    EmailStr
-    name:     Annotated[str, AfterValidator(_clean_name)]
+    name:     Annotated[Text, AfterValidator(_clean_name)]
     password: Annotated[str, AfterValidator(_check_new_password)]
     role:     UserRole = UserRole.student
 
