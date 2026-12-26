@@ -10,11 +10,12 @@ import { UstadKamil } from '../three';
 
 const BLANK = { name: '', email: '', role: 'student', password: '', confirm: '' };
 
-function Field({ label, id, children, ...input }) {
+function Field({ label, id, hint, children, ...input }) {
   return (
     <div className="field">
       <label htmlFor={id}>{label}</label>
-      {children || <input id={id} name={id} required {...input} />}
+      {children || <input id={id} name={id} required aria-describedby={hint && `${id}-hint`} {...input} />}
+      {hint && <p id={`${id}-hint`} className="soft">{hint}</p>}
     </div>
   );
 }
@@ -85,7 +86,7 @@ export default function SignIn() {
           )}
           <Field
             label="Password" id="password" type="password" value={form.password} onChange={set('password')}
-            autoComplete={joining ? 'new-password' : 'current-password'}
+            autoComplete={joining ? 'new-password' : 'current-password'} hint={joining ? 'At least 8 characters' : undefined}
           />
           {joining && (
             <Field

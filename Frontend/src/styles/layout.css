@@ -33,12 +33,12 @@
 
 .content {
   position: relative; display: flex; flex-direction: column; flex: 1; min-width: 0;
-  width: 100%; max-width: 1360px; margin: 0 auto; padding: 108px calc(var(--pillar) + 24px) 28px;
+  width: 100%; max-width: 1400px; margin: 0 auto; padding: 108px calc(var(--pillar) + 14px) 28px;
 }
 main { flex: 1; min-width: 0; }
 .page { animation: page-in 380ms cubic-bezier(.2, .7, .3, 1); }
 @keyframes page-in { from { opacity: 0; transform: translateY(14px); } }
-.corner { position: absolute; z-index: 2; top: 116px; right: calc(var(--pillar) + 24px); }
+.corner { position: absolute; z-index: 2; top: 116px; right: calc(var(--pillar) + 14px); }
 .corner .theme-toggle { background: var(--panel-solid); }
 
 /* Navbar */
@@ -65,18 +65,21 @@ main { flex: 1; min-width: 0; }
 
 /* On wide screens this stands on the right pillar, clear of the page. Elsewhere it closes the page. */
 .ask-ustad {
-  align-self: flex-end; display: inline-flex; align-items: center; gap: 10px; margin-top: 16px; padding: 4px 18px 4px 4px;
-  font-weight: 700; color: var(--ink); text-decoration: none; background: var(--panel-solid);
+  align-self: flex-end; margin-top: 16px; background: var(--panel-solid);
   border: 2px solid var(--panel-line); border-radius: var(--radius-pill); box-shadow: 0 6px 18px rgb(0 0 0 / .4);
+}
+.ask-ustad a {
+  display: flex; align-items: center; gap: 10px; padding: 4px 18px 4px 4px; border-radius: inherit;
+  font-weight: 700; color: var(--ink); text-decoration: none;
 }
 .ask-ustad:hover { border-color: var(--focus); }
 .ustad-face { display: block; width: 52px; height: 52px; flex: none; }
 
 @media (min-width: 1240px) {
   .ask-ustad {
-    position: fixed; right: 10px; bottom: 14px; z-index: 9; width: 100px; margin: 0; padding: 0 0 6px;
-    flex-direction: column; gap: 0; border-radius: 50px 50px 16px 16px;
+    position: fixed; right: 10px; bottom: 14px; z-index: 9; width: 100px; margin: 0; border-radius: 50px 50px 16px 16px;
   }
+  .ask-ustad a { flex-direction: column; gap: 0; padding: 0 0 6px; }
   .ask-ustad .ustad-face { width: 84px; height: 84px; margin-top: 4px; }
 }
 @media (max-width: 1239px) {
@@ -104,9 +107,13 @@ main { flex: 1; min-width: 0; }
   .corner { top: 84px; right: 12px; }
   .navbar { padding: 6px 12px; margin-bottom: 12px; }
 }
+@media (max-width: 480px) {
+  .menu-button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .menu-button { padding-inline: 11px; }
+}
 @media (max-width: 400px) {
-  .brand { font-size: 1.2rem; gap: 7px; }
-  .brand img { width: 28px; height: 28px; }
+  .brand { font-size: 1.3rem; }
+  .brand img { display: none; }
   .navbar { gap: 6px; }
-  .theme-toggle, .menu-button { padding-inline: 10px; gap: 5px; }
+  .theme-toggle { padding-inline: 10px; gap: 5px; }
 }

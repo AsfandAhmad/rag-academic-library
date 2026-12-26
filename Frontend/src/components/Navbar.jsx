@@ -62,7 +62,7 @@ export default function Navbar() {
         type="button" className="menu-button" ref={menuButton} aria-expanded={open} aria-controls="main-menu"
         onClick={() => setOpen((now) => !now)}
       >
-        <Icon name={open ? 'close' : 'menu'} />Menu
+        <Icon name={open ? 'close' : 'menu'} /><span>Menu</span>
       </button>
       <div className="menu" id="main-menu">
         <nav aria-label="Main">

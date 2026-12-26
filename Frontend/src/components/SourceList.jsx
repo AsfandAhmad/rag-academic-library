@@ -5,7 +5,7 @@ export default function SourceList({ sources }) {
   if (!sources?.length) return null;
   return (
     <section className="sources" aria-label="Sources">
-      <h3>Sources</h3>
+      <h2>Sources</h2>
       <ol>
         {sources.map((source) => (
           <li key={source.index}>

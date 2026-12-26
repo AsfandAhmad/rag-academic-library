@@ -63,7 +63,9 @@ export default function Layout() {
             </div>
           </main>
           {showsMenu && pathname !== '/chat' && (
-            <Link to="/chat" className="ask-ustad"><UstadFace /><span>Ask Ustad</span></Link>
+            <aside className="ask-ustad" aria-label="Shortcut">
+              <Link to="/chat"><UstadFace /><span>Ask Ustad</span></Link>
+            </aside>
           )}
         </div>
       </div>

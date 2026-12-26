@@ -67,8 +67,12 @@ export default function Chat() {
   useEffect(() => {
     const last = log.current?.lastElementChild;
     if (!last || !messages.length) return;
-    if (log.current.scrollHeight > log.current.clientHeight + 1) log.current.scrollTop = last.offsetTop - 12;
-    else if (messages.length !== seen.current) last.scrollIntoView?.({ block: 'nearest' });
+    const asked = messages.at(-1).role === 'user' ? last : last.previousElementSibling;
+    if (log.current.scrollHeight > log.current.clientHeight + 1) log.current.scrollTop = asked.offsetTop - 12;
+    else if (messages.length !== seen.current) {
+      if (pending) last.scrollIntoView?.({ block: 'nearest' });
+      else asked?.scrollIntoView?.({ block: 'start' });
+    }
   }, [messages, pending]);
 
   useEffect(() => {
