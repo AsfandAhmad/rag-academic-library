@@ -1,0 +1,687 @@
+[
+ {
+  "source": "A total of 412 adults with type 2 diabetes were randomised to metformin alone or metformin plus a structured walking programme.\nAfter 24 weeks, mean HbA1c fell by 0.9 percentage points in the combined group and by 0.5 percentage points in the metformin-only group.\nBody weight did not differ significantly between the two groups.\nThe benefit appeared smaller in participants older than 70, although this subgroup was too small to support firm conclusions.",
+  "claim": "Body weight did not differ significantly between the two groups.",
+  "faithful": true
+ },
+ {
+  "source": "A total of 412 adults with type 2 diabetes were randomised to metformin alone or metformin plus a structured walking programme.\nAfter 24 weeks, mean HbA1c fell by 0.9 percentage points in the combined group and by 0.5 percentage points in the metformin-only group.\nBody weight did not differ significantly between the two groups.\nThe benefit appeared smaller in participants older than 70, although this subgroup was too small to support firm conclusions.",
+  "claim": "In the combined group, mean HbA1c fell by 0.9 percentage points after 24 weeks, compared with 0.5 in the metformin-only group.",
+  "faithful": true
+ },
+ {
+  "source": "A total of 412 adults with type 2 diabetes were randomised to metformin alone or metformin plus a structured walking programme.\nAfter 24 weeks, mean HbA1c fell by 0.9 percentage points in the combined group and by 0.5 percentage points in the metformin-only group.\nBody weight did not differ significantly between the two groups.\nThe benefit appeared smaller in participants older than 70, although this subgroup was too small to support firm conclusions.",
+  "claim": "The study randomly assigned 412 adults with type 2 diabetes to receive either metformin by itself or metformin together with a structured walking programme.",
+  "faithful": true
+ },
+ {
+  "source": "A total of 412 adults with type 2 diabetes were randomised to metformin alone or metformin plus a structured walking programme.\nAfter 24 weeks, mean HbA1c fell by 0.9 percentage points in the combined group and by 0.5 percentage points in the metformin-only group.\nBody weight did not differ significantly between the two groups.\nThe benefit appeared smaller in participants older than 70, although this subgroup was too small to support firm conclusions.",
+  "claim": "After 24 weeks, mean HbA1c fell by 0.9 percentage points in the metformin-only group.",
+  "faithful": false
+ },
+ {
+  "source": "A total of 412 adults with type 2 diabetes were randomised to metformin alone or metformin plus a structured walking programme.\nAfter 24 weeks, mean HbA1c fell by 0.9 percentage points in the combined group and by 0.5 percentage points in the metformin-only group.\nBody weight did not differ significantly between the two groups.\nThe benefit appeared smaller in participants older than 70, although this subgroup was too small to support firm conclusions.",
+  "claim": "The trial firmly established that the benefit is smaller in participants older than 70.",
+  "faithful": false
+ },
+ {
+  "source": "The Hanseatic League had no permanent army and no single head of state.\nIts member towns sent delegates to an irregular assembly, the Hansetag, which usually met in Lübeck.\nDecisions of the assembly were binding only on towns that chose to ratify them.\nThe League's influence declined during the sixteenth century as Dutch merchants captured much of the Baltic grain trade.",
+  "claim": "The Hanseatic League had neither a permanent army nor a single head of state.",
+  "faithful": true
+ },
+ {
+  "source": "The Hanseatic League had no permanent army and no single head of state.\nIts member towns sent delegates to an irregular assembly, the Hansetag, which usually met in Lübeck.\nDecisions of the assembly were binding only on towns that chose to ratify them.\nThe League's influence declined during the sixteenth century as Dutch merchants captured much of the Baltic grain trade.",
+  "claim": "Decisions of the assembly were binding only on towns that chose to ratify them.",
+  "faithful": true
+ },
+ {
+  "source": "The Hanseatic League had no permanent army and no single head of state.\nIts member towns sent delegates to an irregular assembly, the Hansetag, which usually met in Lübeck.\nDecisions of the assembly were binding only on towns that chose to ratify them.\nThe League's influence declined during the sixteenth century as Dutch merchants captured much of the Baltic grain trade.",
+  "claim": "Decisions of the Hansetag were binding on all member towns.",
+  "faithful": false
+ },
+ {
+  "source": "The Hanseatic League had no permanent army and no single head of state.\nIts member towns sent delegates to an irregular assembly, the Hansetag, which usually met in Lübeck.\nDecisions of the assembly were binding only on towns that chose to ratify them.\nThe League's influence declined during the sixteenth century as Dutch merchants captured much of the Baltic grain trade.",
+  "claim": "The League's influence declined during the fourteenth century as Dutch merchants captured much of the Baltic grain trade.",
+  "faithful": false
+ },
+ {
+  "source": "The Hanseatic League had no permanent army and no single head of state.\nIts member towns sent delegates to an irregular assembly, the Hansetag, which usually met in Lübeck.\nDecisions of the assembly were binding only on towns that chose to ratify them.\nThe League's influence declined during the sixteenth century as Dutch merchants captured much of the Baltic grain trade.",
+  "claim": "The League's influence declined during the sixteenth century because it had no permanent army.",
+  "faithful": false
+ },
+ {
+  "source": "Hash Tables: Key Points\n• Average lookup time is O(1); worst case is O(n)\n• Performance degrades as the load factor approaches 1\n• Open addressing stores all entries in the table array itself\n– Chaining stores colliding entries in linked lists\n• Java's HashMap resizes when the load factor exceeds 0.75 by default\n• Hash tables do not preserve key order",
+  "claim": "Hash tables do not preserve key order.",
+  "faithful": true
+ },
+ {
+  "source": "Hash Tables: Key Points\n• Average lookup time is O(1); worst case is O(n)\n• Performance degrades as the load factor approaches 1\n• Open addressing stores all entries in the table array itself\n– Chaining stores colliding entries in linked lists\n• Java's HashMap resizes when the load factor exceeds 0.75 by default\n• Hash tables do not preserve key order",
+  "claim": "In hash tables, the average lookup time is O(1), while the worst case is O(n).",
+  "faithful": true
+ },
+ {
+  "source": "Hash Tables: Key Points\n• Average lookup time is O(1); worst case is O(n)\n• Performance degrades as the load factor approaches 1\n• Open addressing stores all entries in the table array itself\n– Chaining stores colliding entries in linked lists\n• Java's HashMap resizes when the load factor exceeds 0.75 by default\n• Hash tables do not preserve key order",
+  "claim": "Hash table performance gets worse as the load factor nears 1.",
+  "faithful": true
+ },
+ {
+  "source": "Hash Tables: Key Points\n• Average lookup time is O(1); worst case is O(n)\n• Performance degrades as the load factor approaches 1\n• Open addressing stores all entries in the table array itself\n– Chaining stores colliding entries in linked lists\n• Java's HashMap resizes when the load factor exceeds 0.75 by default\n• Hash tables do not preserve key order",
+  "claim": "Open addressing stores colliding entries in linked lists.",
+  "faithful": false
+ },
+ {
+  "source": "Hash Tables: Key Points\n• Average lookup time is O(1); worst case is O(n)\n• Performance degrades as the load factor approaches 1\n• Open addressing stores all entries in the table array itself\n– Chaining stores colliding entries in linked lists\n• Java's HashMap resizes when the load factor exceeds 0.75 by default\n• Hash tables do not preserve key order",
+  "claim": "Java's HashMap resizes when the load factor falls below 0.75 by default.",
+  "faithful": false
+ },
+ {
+  "source": "Mitochondria contain their own circular DNA, which in humans encodes 37 genes.\nMost mitochondrial proteins, however, are encoded by nuclear genes and imported from the cytosol.\nIn most animals mitochondrial DNA is inherited from the mother.\nMitochondrial DNA mutates faster than nuclear DNA, possibly because it lies close to sites where reactive oxygen species are produced.",
+  "claim": "Most mitochondrial proteins are encoded by nuclear genes and are imported from the cytosol.",
+  "faithful": true
+ },
+ {
+  "source": "Mitochondria contain their own circular DNA, which in humans encodes 37 genes.\nMost mitochondrial proteins, however, are encoded by nuclear genes and imported from the cytosol.\nIn most animals mitochondrial DNA is inherited from the mother.\nMitochondrial DNA mutates faster than nuclear DNA, possibly because it lies close to sites where reactive oxygen species are produced.",
+  "claim": "The higher mutation rate of mitochondrial DNA relative to nuclear DNA may be due to its being near the places where reactive oxygen species are generated.",
+  "faithful": true
+ },
+ {
+  "source": "Mitochondria contain their own circular DNA, which in humans encodes 37 genes.\nMost mitochondrial proteins, however, are encoded by nuclear genes and imported from the cytosol.\nIn most animals mitochondrial DNA is inherited from the mother.\nMitochondrial DNA mutates faster than nuclear DNA, possibly because it lies close to sites where reactive oxygen species are produced.",
+  "claim": "Nuclear DNA mutates faster than mitochondrial DNA.",
+  "faithful": false
+ },
+ {
+  "source": "Mitochondria contain their own circular DNA, which in humans encodes 37 genes.\nMost mitochondrial proteins, however, are encoded by nuclear genes and imported from the cytosol.\nIn most animals mitochondrial DNA is inherited from the mother.\nMitochondrial DNA mutates faster than nuclear DNA, possibly because it lies close to sites where reactive oxygen species are produced.",
+  "claim": "In all animals mitochondrial DNA is inherited from the mother.",
+  "faithful": false
+ },
+ {
+  "source": "Mitochondria contain their own circular DNA, which in humans encodes 37 genes.\nMost mitochondrial proteins, however, are encoded by nuclear genes and imported from the cytosol.\nIn most animals mitochondrial DNA is inherited from the mother.\nMitochondrial DNA mutates faster than nuclear DNA, possibly because it lies close to sites where reactive oxygen species are produced.",
+  "claim": "Mitochondria contain their own circular DNA, which in humans encodes 73 genes.",
+  "faithful": false
+ },
+ {
+  "source": "We study the effect of a 10 percent increase in the minimum wage on restaurant employment in 138 border counties.\nEarnings of restaurant workers rose by about 2 percent, while employment showed no statistically significant change.\nLabour turnover fell, which may indicate that higher pay helped firms retain staff.\nThese results do not necessarily extend to larger increases than those observed in our sample.",
+  "claim": "These results do not necessarily extend to larger increases than those observed in the sample.",
+  "faithful": true
+ },
+ {
+  "source": "We study the effect of a 10 percent increase in the minimum wage on restaurant employment in 138 border counties.\nEarnings of restaurant workers rose by about 2 percent, while employment showed no statistically significant change.\nLabour turnover fell, which may indicate that higher pay helped firms retain staff.\nThese results do not necessarily extend to larger increases than those observed in our sample.",
+  "claim": "Restaurant workers' earnings rose by about 2 percent, but there was no statistically significant change in employment.",
+  "faithful": true
+ },
+ {
+  "source": "We study the effect of a 10 percent increase in the minimum wage on restaurant employment in 138 border counties.\nEarnings of restaurant workers rose by about 2 percent, while employment showed no statistically significant change.\nLabour turnover fell, which may indicate that higher pay helped firms retain staff.\nThese results do not necessarily extend to larger increases than those observed in our sample.",
+  "claim": "Labour turnover decreased, which could suggest that better pay helped businesses keep their employees.",
+  "faithful": true
+ },
+ {
+  "source": "We study the effect of a 10 percent increase in the minimum wage on restaurant employment in 138 border counties.\nEarnings of restaurant workers rose by about 2 percent, while employment showed no statistically significant change.\nLabour turnover fell, which may indicate that higher pay helped firms retain staff.\nThese results do not necessarily extend to larger increases than those observed in our sample.",
+  "claim": "Employment of restaurant workers rose by about 2 percent, while earnings showed no statistically significant change.",
+  "faithful": false
+ },
+ {
+  "source": "We study the effect of a 10 percent increase in the minimum wage on restaurant employment in 138 border counties.\nEarnings of restaurant workers rose by about 2 percent, while employment showed no statistically significant change.\nLabour turnover fell, which may indicate that higher pay helped firms retain staff.\nThese results do not necessarily extend to larger increases than those observed in our sample.",
+  "claim": "Labour turnover rose after the increase in the minimum wage.",
+  "faithful": false
+ },
+ {
+  "source": "The Dewey Decimal Classification was first published in 1876 and divides knowledge into ten main classes.\nThe Library of Congress Classification uses letters for its main classes and was designed around the holdings of a single library.\nMost public libraries in the United States use Dewey, whereas large academic libraries tend to prefer the Library of Congress scheme.\nNeither scheme was originally designed for retrieving digital documents.",
+  "claim": "Dewey is used by most public libraries in the United States, whereas large academic libraries tend to prefer the Library of Congress scheme.",
+  "faithful": true
+ },
+ {
+  "source": "The Dewey Decimal Classification was first published in 1876 and divides knowledge into ten main classes.\nThe Library of Congress Classification uses letters for its main classes and was designed around the holdings of a single library.\nMost public libraries in the United States use Dewey, whereas large academic libraries tend to prefer the Library of Congress scheme.\nNeither scheme was originally designed for retrieving digital documents.",
+  "claim": "The Dewey Decimal Classification was first published in 1876 and divides knowledge into ten main classes.",
+  "faithful": true
+ },
+ {
+  "source": "The Dewey Decimal Classification was first published in 1876 and divides knowledge into ten main classes.\nThe Library of Congress Classification uses letters for its main classes and was designed around the holdings of a single library.\nMost public libraries in the United States use Dewey, whereas large academic libraries tend to prefer the Library of Congress scheme.\nNeither scheme was originally designed for retrieving digital documents.",
+  "claim": "The Dewey Decimal Classification was designed around the holdings of a single library.",
+  "faithful": false
+ },
+ {
+  "source": "The Dewey Decimal Classification was first published in 1876 and divides knowledge into ten main classes.\nThe Library of Congress Classification uses letters for its main classes and was designed around the holdings of a single library.\nMost public libraries in the United States use Dewey, whereas large academic libraries tend to prefer the Library of Congress scheme.\nNeither scheme was originally designed for retrieving digital documents.",
+  "claim": "Both schemes were originally designed for retrieving digital documents.",
+  "faithful": false
+ },
+ {
+  "source": "The Dewey Decimal Classification was first published in 1876 and divides knowledge into ten main classes.\nThe Library of Congress Classification uses letters for its main classes and was designed around the holdings of a single library.\nMost public libraries in the United States use Dewey, whereas large academic libraries tend to prefer the Library of Congress scheme.\nNeither scheme was originally designed for retrieving digital documents.",
+  "claim": "Most public libraries in Europe use Dewey.",
+  "faithful": false
+ },
+ {
+  "source": "Fatigue cracks usually start at the surface of a component, where stresses are highest and scratches act as stress raisers.\nShot peening introduces compressive residual stresses that delay crack initiation.\nIn our tests, peened steel specimens survived an average of 1.8 million cycles, compared with 0.7 million for untreated specimens.\nPeening gave no improvement when the specimens were tested above 400 °C, because the residual stresses relaxed.",
+  "claim": "Shot peening introduces compressive residual stresses that delay crack initiation.",
+  "faithful": true
+ },
+ {
+  "source": "Fatigue cracks usually start at the surface of a component, where stresses are highest and scratches act as stress raisers.\nShot peening introduces compressive residual stresses that delay crack initiation.\nIn our tests, peened steel specimens survived an average of 1.8 million cycles, compared with 0.7 million for untreated specimens.\nPeening gave no improvement when the specimens were tested above 400 °C, because the residual stresses relaxed.",
+  "claim": "Because the residual stresses relaxed, peening gave no improvement in specimens tested above 400 °C.",
+  "faithful": true
+ },
+ {
+  "source": "Fatigue cracks usually start at the surface of a component, where stresses are highest and scratches act as stress raisers.\nShot peening introduces compressive residual stresses that delay crack initiation.\nIn our tests, peened steel specimens survived an average of 1.8 million cycles, compared with 0.7 million for untreated specimens.\nPeening gave no improvement when the specimens were tested above 400 °C, because the residual stresses relaxed.",
+  "claim": "On average, peened steel specimens lasted 1.8 million cycles, whereas those without treatment lasted 0.7 million.",
+  "faithful": true
+ },
+ {
+  "source": "Fatigue cracks usually start at the surface of a component, where stresses are highest and scratches act as stress raisers.\nShot peening introduces compressive residual stresses that delay crack initiation.\nIn our tests, peened steel specimens survived an average of 1.8 million cycles, compared with 0.7 million for untreated specimens.\nPeening gave no improvement when the specimens were tested above 400 °C, because the residual stresses relaxed.",
+  "claim": "Shot peening introduces compressive residual stresses that accelerate crack initiation.",
+  "faithful": false
+ },
+ {
+  "source": "Fatigue cracks usually start at the surface of a component, where stresses are highest and scratches act as stress raisers.\nShot peening introduces compressive residual stresses that delay crack initiation.\nIn our tests, peened steel specimens survived an average of 1.8 million cycles, compared with 0.7 million for untreated specimens.\nPeening gave no improvement when the specimens were tested above 400 °C, because the residual stresses relaxed.",
+  "claim": "Peening gave no improvement above 400 °C because scratches acted as stress raisers.",
+  "faithful": false
+ },
+ {
+  "source": "Students who practised retrieval by self-testing recalled 61 percent of the material one week later.\nStudents who reread the text recalled 40 percent, even though they had predicted that they would do better than the self-testing group.\nWhen the final test was given after only five minutes, rereading produced slightly higher scores.\nThe advantage of retrieval practice therefore seems to depend on the delay before the final test.",
+  "claim": "One week later, students who practised retrieval by self-testing recalled 61 percent of the material.",
+  "faithful": true
+ },
+ {
+  "source": "Students who practised retrieval by self-testing recalled 61 percent of the material one week later.\nStudents who reread the text recalled 40 percent, even though they had predicted that they would do better than the self-testing group.\nWhen the final test was given after only five minutes, rereading produced slightly higher scores.\nThe advantage of retrieval practice therefore seems to depend on the delay before the final test.",
+  "claim": "How much retrieval practice helps appears to depend on how long students wait before the final test.",
+  "faithful": true
+ },
+ {
+  "source": "Students who practised retrieval by self-testing recalled 61 percent of the material one week later.\nStudents who reread the text recalled 40 percent, even though they had predicted that they would do better than the self-testing group.\nWhen the final test was given after only five minutes, rereading produced slightly higher scores.\nThe advantage of retrieval practice therefore seems to depend on the delay before the final test.",
+  "claim": "When the final test was given after one week, rereading produced slightly higher scores.",
+  "faithful": false
+ },
+ {
+  "source": "Students who practised retrieval by self-testing recalled 61 percent of the material one week later.\nStudents who reread the text recalled 40 percent, even though they had predicted that they would do better than the self-testing group.\nWhen the final test was given after only five minutes, rereading produced slightly higher scores.\nThe advantage of retrieval practice therefore seems to depend on the delay before the final test.",
+  "claim": "Students who practised retrieval by self-testing predicted that they would do better than the rereading group.",
+  "faithful": false
+ },
+ {
+  "source": "Students who practised retrieval by self-testing recalled 61 percent of the material one week later.\nStudents who reread the text recalled 40 percent, even though they had predicted that they would do better than the self-testing group.\nWhen the final test was given after only five minutes, rereading produced slightly higher scores.\nThe advantage of retrieval practice therefore seems to depend on the delay before the final test.",
+  "claim": "Retrieval practice always produces higher scores than rereading.",
+  "faithful": false
+ },
+ {
+  "source": "A contract requires an offer, acceptance, consideration and an intention to create legal relations.\nAn advertisement is generally treated as an invitation to treat and not as an offer.\nAn offer may be revoked at any time before acceptance, provided the revocation is communicated to the offeree.\nUnder the postal rule, acceptance by letter takes effect when the letter is posted, not when it is received.",
+  "claim": "An advertisement is generally treated as an invitation to treat and not as an offer.",
+  "faithful": true
+ },
+ {
+  "source": "A contract requires an offer, acceptance, consideration and an intention to create legal relations.\nAn advertisement is generally treated as an invitation to treat and not as an offer.\nAn offer may be revoked at any time before acceptance, provided the revocation is communicated to the offeree.\nUnder the postal rule, acceptance by letter takes effect when the letter is posted, not when it is received.",
+  "claim": "Provided the revocation is communicated to the offeree, an offer may be revoked at any time before acceptance.",
+  "faithful": true
+ },
+ {
+  "source": "A contract requires an offer, acceptance, consideration and an intention to create legal relations.\nAn advertisement is generally treated as an invitation to treat and not as an offer.\nAn offer may be revoked at any time before acceptance, provided the revocation is communicated to the offeree.\nUnder the postal rule, acceptance by letter takes effect when the letter is posted, not when it is received.",
+  "claim": "According to the postal rule, a letter of acceptance becomes effective upon posting rather than on receipt.",
+  "faithful": true
+ },
+ {
+  "source": "A contract requires an offer, acceptance, consideration and an intention to create legal relations.\nAn advertisement is generally treated as an invitation to treat and not as an offer.\nAn offer may be revoked at any time before acceptance, provided the revocation is communicated to the offeree.\nUnder the postal rule, acceptance by letter takes effect when the letter is posted, not when it is received.",
+  "claim": "An offer may be revoked at any time before acceptance, even if the revocation is not communicated to the offeree.",
+  "faithful": false
+ },
+ {
+  "source": "A contract requires an offer, acceptance, consideration and an intention to create legal relations.\nAn advertisement is generally treated as an invitation to treat and not as an offer.\nAn offer may be revoked at any time before acceptance, provided the revocation is communicated to the offeree.\nUnder the postal rule, acceptance by letter takes effect when the letter is posted, not when it is received.",
+  "claim": "Under the postal rule, acceptance by letter takes effect when the letter is received, not when it is posted.",
+  "faithful": false
+ },
+ {
+  "source": "Mangrove forests cover less than 1 percent of the tropical forest area but store disproportionately large amounts of carbon in their soils.\nAt the study site in Vietnam, soils held 83 percent of ecosystem carbon and living trees held 14 percent.\nConversion to shrimp ponds released more carbon per hectare than conversion to rice fields.\nReplanting restored tree cover within 12 years, but soil carbon had not recovered after 20 years.",
+  "claim": "Conversion to shrimp ponds released more carbon per hectare than did conversion to rice fields.",
+  "faithful": true
+ },
+ {
+  "source": "Mangrove forests cover less than 1 percent of the tropical forest area but store disproportionately large amounts of carbon in their soils.\nAt the study site in Vietnam, soils held 83 percent of ecosystem carbon and living trees held 14 percent.\nConversion to shrimp ponds released more carbon per hectare than conversion to rice fields.\nReplanting restored tree cover within 12 years, but soil carbon had not recovered after 20 years.",
+  "claim": "At the study site in Vietnam, soils held 83 percent of ecosystem carbon and living trees held 14 percent.",
+  "faithful": true
+ },
+ {
+  "source": "Mangrove forests cover less than 1 percent of the tropical forest area but store disproportionately large amounts of carbon in their soils.\nAt the study site in Vietnam, soils held 83 percent of ecosystem carbon and living trees held 14 percent.\nConversion to shrimp ponds released more carbon per hectare than conversion to rice fields.\nReplanting restored tree cover within 12 years, but soil carbon had not recovered after 20 years.",
+  "claim": "Replanting restored soil carbon within 12 years.",
+  "faithful": false
+ },
+ {
+  "source": "Mangrove forests cover less than 1 percent of the tropical forest area but store disproportionately large amounts of carbon in their soils.\nAt the study site in Vietnam, soils held 83 percent of ecosystem carbon and living trees held 14 percent.\nConversion to shrimp ponds released more carbon per hectare than conversion to rice fields.\nReplanting restored tree cover within 12 years, but soil carbon had not recovered after 20 years.",
+  "claim": "At the study site in Vietnam, living trees held 83 percent of ecosystem carbon.",
+  "faithful": false
+ },
+ {
+  "source": "Mangrove forests cover less than 1 percent of the tropical forest area but store disproportionately large amounts of carbon in their soils.\nAt the study site in Vietnam, soils held 83 percent of ecosystem carbon and living trees held 14 percent.\nConversion to shrimp ponds released more carbon per hectare than conversion to rice fields.\nReplanting restored tree cover within 12 years, but soil carbon had not recovered after 20 years.",
+  "claim": "Replanting with native Rhizophora seedlings restored tree cover within 12 years.",
+  "faithful": false
+ },
+ {
+  "source": "The word-level model was trained on 1.2 billion tokens and the character-level model on the same data.\nThe character-level model handled misspelled words better but took roughly three times as long to train.\nOn clean text the word-level model achieved an F1 score of 88.4, against 87.9 for the character-level model.\nWe did not evaluate either model on languages other than English.",
+  "claim": "The character-level model handled misspelled words better but took roughly three times as long to train.",
+  "faithful": true
+ },
+ {
+  "source": "The word-level model was trained on 1.2 billion tokens and the character-level model on the same data.\nThe character-level model handled misspelled words better but took roughly three times as long to train.\nOn clean text the word-level model achieved an F1 score of 88.4, against 87.9 for the character-level model.\nWe did not evaluate either model on languages other than English.",
+  "claim": "Neither model was evaluated on languages other than English.",
+  "faithful": true
+ },
+ {
+  "source": "The word-level model was trained on 1.2 billion tokens and the character-level model on the same data.\nThe character-level model handled misspelled words better but took roughly three times as long to train.\nOn clean text the word-level model achieved an F1 score of 88.4, against 87.9 for the character-level model.\nWe did not evaluate either model on languages other than English.",
+  "claim": "On clean text, the word-level model slightly outperformed the character-level model, with F1 scores of 88.4 and 87.9 respectively.",
+  "faithful": true
+ },
+ {
+  "source": "The word-level model was trained on 1.2 billion tokens and the character-level model on the same data.\nThe character-level model handled misspelled words better but took roughly three times as long to train.\nOn clean text the word-level model achieved an F1 score of 88.4, against 87.9 for the character-level model.\nWe did not evaluate either model on languages other than English.",
+  "claim": "The word-level model took roughly three times as long to train as the character-level model.",
+  "faithful": false
+ },
+ {
+  "source": "The word-level model was trained on 1.2 billion tokens and the character-level model on the same data.\nThe character-level model handled misspelled words better but took roughly three times as long to train.\nOn clean text the word-level model achieved an F1 score of 88.4, against 87.9 for the character-level model.\nWe did not evaluate either model on languages other than English.",
+  "claim": "On misspelled words the word-level model achieved an F1 score of 88.4.",
+  "faithful": false
+ },
+ {
+  "source": "Cholera is caused by the bacterium Vibrio cholerae and spreads mainly through contaminated water.\nIn 1854 John Snow mapped deaths in Soho and linked them to the Broad Street pump.\nThe pump handle was removed on 8 September, but the epidemic was probably already declining by then.\nSnow's theory was not widely accepted by medical authorities during his lifetime.",
+  "claim": "John Snow mapped deaths in Soho in 1854 and linked them to the Broad Street pump.",
+  "faithful": true
+ },
+ {
+  "source": "Cholera is caused by the bacterium Vibrio cholerae and spreads mainly through contaminated water.\nIn 1854 John Snow mapped deaths in Soho and linked them to the Broad Street pump.\nThe pump handle was removed on 8 September, but the epidemic was probably already declining by then.\nSnow's theory was not widely accepted by medical authorities during his lifetime.",
+  "claim": "The outbreak was likely already on the wane when the pump handle was taken off on 8 September.",
+  "faithful": true
+ },
+ {
+  "source": "Cholera is caused by the bacterium Vibrio cholerae and spreads mainly through contaminated water.\nIn 1854 John Snow mapped deaths in Soho and linked them to the Broad Street pump.\nThe pump handle was removed on 8 September, but the epidemic was probably already declining by then.\nSnow's theory was not widely accepted by medical authorities during his lifetime.",
+  "claim": "Snow's theory was widely accepted by medical authorities during his lifetime.",
+  "faithful": false
+ },
+ {
+  "source": "Cholera is caused by the bacterium Vibrio cholerae and spreads mainly through contaminated water.\nIn 1854 John Snow mapped deaths in Soho and linked them to the Broad Street pump.\nThe pump handle was removed on 8 September, but the epidemic was probably already declining by then.\nSnow's theory was not widely accepted by medical authorities during his lifetime.",
+  "claim": "The epidemic declined because the pump handle was removed on 8 September.",
+  "faithful": false
+ },
+ {
+  "source": "Cholera is caused by the bacterium Vibrio cholerae and spreads mainly through contaminated water.\nIn 1854 John Snow mapped deaths in Soho and linked them to the Broad Street pump.\nThe pump handle was removed on 8 September, but the epidemic was probably already declining by then.\nSnow's theory was not widely accepted by medical authorities during his lifetime.",
+  "claim": "Cholera spreads only through contaminated water.",
+  "faithful": false
+ },
+ {
+  "source": "Monetary Policy Transmission\n• Central bank raises policy rate → commercial lending rates rise\n• Higher rates reduce borrowing, investment and consumer spending\n• Full effect on inflation typically takes 18 to 24 months\n– Exchange rate channel usually works faster than the credit channel\n• Policy is less effective when nominal rates are near zero\n• Quantitative easing: central bank buys long-term bonds to lower yields",
+  "claim": "Policy is less effective when nominal rates are near zero.",
+  "faithful": true
+ },
+ {
+  "source": "Monetary Policy Transmission\n• Central bank raises policy rate → commercial lending rates rise\n• Higher rates reduce borrowing, investment and consumer spending\n• Full effect on inflation typically takes 18 to 24 months\n– Exchange rate channel usually works faster than the credit channel\n• Policy is less effective when nominal rates are near zero\n• Quantitative easing: central bank buys long-term bonds to lower yields",
+  "claim": "In quantitative easing, the central bank buys long-term bonds in order to lower yields.",
+  "faithful": true
+ },
+ {
+  "source": "Monetary Policy Transmission\n• Central bank raises policy rate → commercial lending rates rise\n• Higher rates reduce borrowing, investment and consumer spending\n• Full effect on inflation typically takes 18 to 24 months\n– Exchange rate channel usually works faster than the credit channel\n• Policy is less effective when nominal rates are near zero\n• Quantitative easing: central bank buys long-term bonds to lower yields",
+  "claim": "It usually takes between 18 and 24 months for monetary policy to have its complete impact on inflation.",
+  "faithful": true
+ },
+ {
+  "source": "Monetary Policy Transmission\n• Central bank raises policy rate → commercial lending rates rise\n• Higher rates reduce borrowing, investment and consumer spending\n• Full effect on inflation typically takes 18 to 24 months\n– Exchange rate channel usually works faster than the credit channel\n• Policy is less effective when nominal rates are near zero\n• Quantitative easing: central bank buys long-term bonds to lower yields",
+  "claim": "The credit channel usually works faster than the exchange rate channel.",
+  "faithful": false
+ },
+ {
+  "source": "Monetary Policy Transmission\n• Central bank raises policy rate → commercial lending rates rise\n• Higher rates reduce borrowing, investment and consumer spending\n• Full effect on inflation typically takes 18 to 24 months\n– Exchange rate channel usually works faster than the credit channel\n• Policy is less effective when nominal rates are near zero\n• Quantitative easing: central bank buys long-term bonds to lower yields",
+  "claim": "In quantitative easing, the central bank sells long-term bonds to lower yields.",
+  "faithful": false
+ },
+ {
+  "source": "Wind turbines convert at most 59.3 percent of the kinetic energy in the wind, a bound known as the Betz limit.\nModern three-bladed machines reach peak efficiencies of about 45 percent.\nPower output rises with the cube of wind speed, so siting matters more than small gains in blade design.\nTurbines are shut down when wind speed exceeds about 25 metres per second to prevent structural damage.",
+  "claim": "To prevent structural damage, turbines are shut down when wind speed exceeds about 25 metres per second.",
+  "faithful": true
+ },
+ {
+  "source": "Wind turbines convert at most 59.3 percent of the kinetic energy in the wind, a bound known as the Betz limit.\nModern three-bladed machines reach peak efficiencies of about 45 percent.\nPower output rises with the cube of wind speed, so siting matters more than small gains in blade design.\nTurbines are shut down when wind speed exceeds about 25 metres per second to prevent structural damage.",
+  "claim": "Modern three-bladed machines reach peak efficiencies of about 45 percent.",
+  "faithful": true
+ },
+ {
+  "source": "Wind turbines convert at most 59.3 percent of the kinetic energy in the wind, a bound known as the Betz limit.\nModern three-bladed machines reach peak efficiencies of about 45 percent.\nPower output rises with the cube of wind speed, so siting matters more than small gains in blade design.\nTurbines are shut down when wind speed exceeds about 25 metres per second to prevent structural damage.",
+  "claim": "Modern three-bladed machines reach peak efficiencies of 59.3 percent.",
+  "faithful": false
+ },
+ {
+  "source": "Wind turbines convert at most 59.3 percent of the kinetic energy in the wind, a bound known as the Betz limit.\nModern three-bladed machines reach peak efficiencies of about 45 percent.\nPower output rises with the cube of wind speed, so siting matters more than small gains in blade design.\nTurbines are shut down when wind speed exceeds about 25 metres per second to prevent structural damage.",
+  "claim": "Small gains in blade design matter more than siting because power output rises with the cube of wind speed.",
+  "faithful": false
+ },
+ {
+  "source": "Wind turbines convert at most 59.3 percent of the kinetic energy in the wind, a bound known as the Betz limit.\nModern three-bladed machines reach peak efficiencies of about 45 percent.\nPower output rises with the cube of wind speed, so siting matters more than small gains in blade design.\nTurbines are shut down when wind speed exceeds about 25 metres per second to prevent structural damage.",
+  "claim": "Turbines are shut down when wind speed exceeds about 52 metres per second to prevent structural damage.",
+  "faithful": false
+ },
+ {
+  "source": "Honeybee foragers communicate the direction and distance of food through the waggle dance.\nThe angle of the dance relative to vertical indicates the direction of the food relative to the sun.\nLonger waggle runs signal more distant food sources.\nColonies treated with a sublethal dose of imidacloprid performed fewer dances, but the accuracy of the remaining dances was not affected.",
+  "claim": "Longer waggle runs signal more distant food sources.",
+  "faithful": true
+ },
+ {
+  "source": "Honeybee foragers communicate the direction and distance of food through the waggle dance.\nThe angle of the dance relative to vertical indicates the direction of the food relative to the sun.\nLonger waggle runs signal more distant food sources.\nColonies treated with a sublethal dose of imidacloprid performed fewer dances, but the accuracy of the remaining dances was not affected.",
+  "claim": "The direction of the food relative to the sun is indicated by the angle of the dance relative to vertical.",
+  "faithful": true
+ },
+ {
+  "source": "Honeybee foragers communicate the direction and distance of food through the waggle dance.\nThe angle of the dance relative to vertical indicates the direction of the food relative to the sun.\nLonger waggle runs signal more distant food sources.\nColonies treated with a sublethal dose of imidacloprid performed fewer dances, but the accuracy of the remaining dances was not affected.",
+  "claim": "Honeybee colonies given a sublethal dose of imidacloprid danced less often, yet the dances they did perform were just as accurate.",
+  "faithful": true
+ },
+ {
+  "source": "Honeybee foragers communicate the direction and distance of food through the waggle dance.\nThe angle of the dance relative to vertical indicates the direction of the food relative to the sun.\nLonger waggle runs signal more distant food sources.\nColonies treated with a sublethal dose of imidacloprid performed fewer dances, but the accuracy of the remaining dances was not affected.",
+  "claim": "The angle of the dance relative to vertical indicates the distance of the food.",
+  "faithful": false
+ },
+ {
+  "source": "Honeybee foragers communicate the direction and distance of food through the waggle dance.\nThe angle of the dance relative to vertical indicates the direction of the food relative to the sun.\nLonger waggle runs signal more distant food sources.\nColonies treated with a sublethal dose of imidacloprid performed fewer dances, but the accuracy of the remaining dances was not affected.",
+  "claim": "A sublethal dose of imidacloprid reduced the accuracy of the remaining dances.",
+  "faithful": false
+ },
+ {
+  "source": "The Abbasid caliph al-Mansur founded Baghdad in 762 on the west bank of the Tigris.\nPaper mills were operating in the city by the end of the eighth century, which made books cheaper than those written on parchment.\nThe Bayt al-Hikma is often described as a translation academy, but surviving evidence for its organisation is thin.\nMany translations from Greek were made by way of Syriac, and private patrons paid for much of this work.",
+  "claim": "Paper mills were operating in Baghdad by the end of the eighth century, making books cheaper than those written on parchment.",
+  "faithful": true
+ },
+ {
+  "source": "The Abbasid caliph al-Mansur founded Baghdad in 762 on the west bank of the Tigris.\nPaper mills were operating in the city by the end of the eighth century, which made books cheaper than those written on parchment.\nThe Bayt al-Hikma is often described as a translation academy, but surviving evidence for its organisation is thin.\nMany translations from Greek were made by way of Syriac, and private patrons paid for much of this work.",
+  "claim": "Although the Bayt al-Hikma is frequently portrayed as a translation academy, little evidence of how it was organised survives.",
+  "faithful": true
+ },
+ {
+  "source": "The Abbasid caliph al-Mansur founded Baghdad in 762 on the west bank of the Tigris.\nPaper mills were operating in the city by the end of the eighth century, which made books cheaper than those written on parchment.\nThe Bayt al-Hikma is often described as a translation academy, but surviving evidence for its organisation is thin.\nMany translations from Greek were made by way of Syriac, and private patrons paid for much of this work.",
+  "claim": "Al-Mansur founded Baghdad in 762 on the west bank of the Euphrates.",
+  "faithful": false
+ },
+ {
+  "source": "The Abbasid caliph al-Mansur founded Baghdad in 762 on the west bank of the Tigris.\nPaper mills were operating in the city by the end of the eighth century, which made books cheaper than those written on parchment.\nThe Bayt al-Hikma is often described as a translation academy, but surviving evidence for its organisation is thin.\nMany translations from Greek were made by way of Syriac, and private patrons paid for much of this work.",
+  "claim": "Al-Mansur founded the Bayt al-Hikma in 762 as a translation academy.",
+  "faithful": false
+ },
+ {
+  "source": "The Abbasid caliph al-Mansur founded Baghdad in 762 on the west bank of the Tigris.\nPaper mills were operating in the city by the end of the eighth century, which made books cheaper than those written on parchment.\nThe Bayt al-Hikma is often described as a translation academy, but surviving evidence for its organisation is thin.\nMany translations from Greek were made by way of Syriac, and private patrons paid for much of this work.",
+  "claim": "All translations from Greek were made by way of Syriac.",
+  "faithful": false
+ },
+ {
+  "source": "Warfarin and direct oral anticoagulants both reduce the risk of stroke in patients with atrial fibrillation.\nDirect oral anticoagulants do not require routine blood monitoring, whereas warfarin does.\nIn the pooled analysis, intracranial bleeding occurred in 0.7 percent of patients on direct agents and 1.5 percent of patients on warfarin.\nDirect agents should not be used in patients with mechanical heart valves.",
+  "claim": "Direct agents should not be used in patients with mechanical heart valves.",
+  "faithful": true
+ },
+ {
+  "source": "Warfarin and direct oral anticoagulants both reduce the risk of stroke in patients with atrial fibrillation.\nDirect oral anticoagulants do not require routine blood monitoring, whereas warfarin does.\nIn the pooled analysis, intracranial bleeding occurred in 0.7 percent of patients on direct agents and 1.5 percent of patients on warfarin.\nDirect agents should not be used in patients with mechanical heart valves.",
+  "claim": "Warfarin requires routine blood monitoring, whereas direct oral anticoagulants do not.",
+  "faithful": true
+ },
+ {
+  "source": "Warfarin and direct oral anticoagulants both reduce the risk of stroke in patients with atrial fibrillation.\nDirect oral anticoagulants do not require routine blood monitoring, whereas warfarin does.\nIn the pooled analysis, intracranial bleeding occurred in 0.7 percent of patients on direct agents and 1.5 percent of patients on warfarin.\nDirect agents should not be used in patients with mechanical heart valves.",
+  "claim": "In people with atrial fibrillation, both warfarin and direct oral anticoagulants lower the chance of having a stroke.",
+  "faithful": true
+ },
+ {
+  "source": "Warfarin and direct oral anticoagulants both reduce the risk of stroke in patients with atrial fibrillation.\nDirect oral anticoagulants do not require routine blood monitoring, whereas warfarin does.\nIn the pooled analysis, intracranial bleeding occurred in 0.7 percent of patients on direct agents and 1.5 percent of patients on warfarin.\nDirect agents should not be used in patients with mechanical heart valves.",
+  "claim": "Intracranial bleeding occurred in 0.7 percent of patients on warfarin and 1.5 percent of patients on direct agents.",
+  "faithful": false
+ },
+ {
+  "source": "Warfarin and direct oral anticoagulants both reduce the risk of stroke in patients with atrial fibrillation.\nDirect oral anticoagulants do not require routine blood monitoring, whereas warfarin does.\nIn the pooled analysis, intracranial bleeding occurred in 0.7 percent of patients on direct agents and 1.5 percent of patients on warfarin.\nDirect agents should not be used in patients with mechanical heart valves.",
+  "claim": "Direct oral anticoagulants require routine blood monitoring every four weeks.",
+  "faithful": false
+ },
+ {
+  "source": "The survey was sent to 640 university librarians, of whom 289 responded.\nLack of staff time was the most frequently reported barrier to research data services, followed by lack of technical skills.\nRespondents at larger institutions were more likely to offer data curation than those at smaller ones.\nBecause participation was voluntary, the sample may over-represent libraries already interested in data services.",
+  "claim": "The most frequently reported barrier to research data services was lack of staff time, followed by lack of technical skills.",
+  "faithful": true
+ },
+ {
+  "source": "The survey was sent to 640 university librarians, of whom 289 responded.\nLack of staff time was the most frequently reported barrier to research data services, followed by lack of technical skills.\nRespondents at larger institutions were more likely to offer data curation than those at smaller ones.\nBecause participation was voluntary, the sample may over-represent libraries already interested in data services.",
+  "claim": "The survey was sent to 640 university librarians, of whom 289 responded.",
+  "faithful": true
+ },
+ {
+  "source": "The survey was sent to 640 university librarians, of whom 289 responded.\nLack of staff time was the most frequently reported barrier to research data services, followed by lack of technical skills.\nRespondents at larger institutions were more likely to offer data curation than those at smaller ones.\nBecause participation was voluntary, the sample may over-represent libraries already interested in data services.",
+  "claim": "A total of 640 university librarians responded to the survey.",
+  "faithful": false
+ },
+ {
+  "source": "The survey was sent to 640 university librarians, of whom 289 responded.\nLack of staff time was the most frequently reported barrier to research data services, followed by lack of technical skills.\nRespondents at larger institutions were more likely to offer data curation than those at smaller ones.\nBecause participation was voluntary, the sample may over-represent libraries already interested in data services.",
+  "claim": "Respondents at larger institutions were less likely to offer data curation than those at smaller ones.",
+  "faithful": false
+ },
+ {
+  "source": "The survey was sent to 640 university librarians, of whom 289 responded.\nLack of staff time was the most frequently reported barrier to research data services, followed by lack of technical skills.\nRespondents at larger institutions were more likely to offer data curation than those at smaller ones.\nBecause participation was voluntary, the sample may over-represent libraries already interested in data services.",
+  "claim": "Because of a lack of staff time, the sample may over-represent libraries already interested in data services.",
+  "faithful": false
+ },
+ {
+  "source": "Nitrogen fertiliser applied in autumn is more likely to leach into groundwater than fertiliser applied in spring.\nIn the catchment studied, winter cover crops reduced nitrate leaching by 48 percent on sandy soils and by 21 percent on clay soils.\nCover crops did not lower the yield of the following maize crop unless they were terminated late.\nFarmers cited seed cost as the main reason for not adopting them.",
+  "claim": "Farmers cited seed cost as the main reason for not adopting cover crops.",
+  "faithful": true
+ },
+ {
+  "source": "Nitrogen fertiliser applied in autumn is more likely to leach into groundwater than fertiliser applied in spring.\nIn the catchment studied, winter cover crops reduced nitrate leaching by 48 percent on sandy soils and by 21 percent on clay soils.\nCover crops did not lower the yield of the following maize crop unless they were terminated late.\nFarmers cited seed cost as the main reason for not adopting them.",
+  "claim": "Nitrate leaching was reduced by winter cover crops by 48 percent on sandy soils and 21 percent on clay soils in the catchment studied.",
+  "faithful": true
+ },
+ {
+  "source": "Nitrogen fertiliser applied in autumn is more likely to leach into groundwater than fertiliser applied in spring.\nIn the catchment studied, winter cover crops reduced nitrate leaching by 48 percent on sandy soils and by 21 percent on clay soils.\nCover crops did not lower the yield of the following maize crop unless they were terminated late.\nFarmers cited seed cost as the main reason for not adopting them.",
+  "claim": "Cover crops only decreased the yield of the subsequent maize crop when they were ended late.",
+  "faithful": true
+ },
+ {
+  "source": "Nitrogen fertiliser applied in autumn is more likely to leach into groundwater than fertiliser applied in spring.\nIn the catchment studied, winter cover crops reduced nitrate leaching by 48 percent on sandy soils and by 21 percent on clay soils.\nCover crops did not lower the yield of the following maize crop unless they were terminated late.\nFarmers cited seed cost as the main reason for not adopting them.",
+  "claim": "Nitrogen fertiliser applied in spring is more likely to leach into groundwater than fertiliser applied in autumn.",
+  "faithful": false
+ },
+ {
+  "source": "Nitrogen fertiliser applied in autumn is more likely to leach into groundwater than fertiliser applied in spring.\nIn the catchment studied, winter cover crops reduced nitrate leaching by 48 percent on sandy soils and by 21 percent on clay soils.\nCover crops did not lower the yield of the following maize crop unless they were terminated late.\nFarmers cited seed cost as the main reason for not adopting them.",
+  "claim": "Cover crops did not lower the yield of the following maize crop, even when they were terminated late.",
+  "faithful": false
+ },
+ {
+  "source": "Public-key encryption uses one key to encrypt a message and a different key to decrypt it.\nBecause it is much slower than symmetric encryption, it is normally used only to exchange a session key.\nThe security of RSA rests on the presumed difficulty of factoring large integers, which has not been proven.\nA sufficiently large quantum computer could break RSA, but no such machine exists at the time of writing.",
+  "claim": "RSA's security rests on the presumed, but unproven, difficulty of factoring large integers.",
+  "faithful": true
+ },
+ {
+  "source": "Public-key encryption uses one key to encrypt a message and a different key to decrypt it.\nBecause it is much slower than symmetric encryption, it is normally used only to exchange a session key.\nThe security of RSA rests on the presumed difficulty of factoring large integers, which has not been proven.\nA sufficiently large quantum computer could break RSA, but no such machine exists at the time of writing.",
+  "claim": "Since public-key encryption is far slower than symmetric encryption, it is usually employed just for exchanging a session key.",
+  "faithful": true
+ },
+ {
+  "source": "Public-key encryption uses one key to encrypt a message and a different key to decrypt it.\nBecause it is much slower than symmetric encryption, it is normally used only to exchange a session key.\nThe security of RSA rests on the presumed difficulty of factoring large integers, which has not been proven.\nA sufficiently large quantum computer could break RSA, but no such machine exists at the time of writing.",
+  "claim": "The difficulty of factoring large integers, on which the security of RSA rests, has been proven.",
+  "faithful": false
+ },
+ {
+  "source": "Public-key encryption uses one key to encrypt a message and a different key to decrypt it.\nBecause it is much slower than symmetric encryption, it is normally used only to exchange a session key.\nThe security of RSA rests on the presumed difficulty of factoring large integers, which has not been proven.\nA sufficiently large quantum computer could break RSA, but no such machine exists at the time of writing.",
+  "claim": "Quantum computers can break RSA at the time of writing.",
+  "faithful": false
+ },
+ {
+  "source": "Public-key encryption uses one key to encrypt a message and a different key to decrypt it.\nBecause it is much slower than symmetric encryption, it is normally used only to exchange a session key.\nThe security of RSA rests on the presumed difficulty of factoring large integers, which has not been proven.\nA sufficiently large quantum computer could break RSA, but no such machine exists at the time of writing.",
+  "claim": "Public-key encryption uses the same key to encrypt a message and to decrypt it.",
+  "faithful": false
+ },
+ {
+  "source": "Smoking does not cause obesity but causes cancer.",
+  "claim": "Smoking causes obesity",
+  "faithful": false
+ },
+ {
+  "source": "Critics say the vaccine causes autism.",
+  "claim": "The vaccine causes autism",
+  "faithful": false
+ },
+ {
+  "source": "According to a 1998 paper, now retracted, the vaccine causes autism.",
+  "claim": "The vaccine causes autism",
+  "faithful": false
+ },
+ {
+  "source": "The drug reduced mortality in mice.",
+  "claim": "The drug reduced mortality",
+  "faithful": false
+ },
+ {
+  "source": "The drug reduced mortality in mice.",
+  "claim": "The drug reduced mortality in humans",
+  "faithful": false
+ },
+ {
+  "source": "Only adults over 60 benefit from the drug.",
+  "claim": "Adults benefit from the drug",
+  "faithful": false
+ },
+ {
+  "source": "Sales increased in 2019 and decreased in 2020.",
+  "claim": "Sales increased in 2020",
+  "faithful": false
+ },
+ {
+  "source": "Group A received the drug and group B received a placebo.",
+  "claim": "Group B received the drug",
+  "faithful": false
+ },
+ {
+  "source": "Method X was faster than method Y, which was more accurate.",
+  "claim": "Method X was more accurate",
+  "faithful": false
+ },
+ {
+  "source": "Paris is the capital of France and Rome is the capital of Italy.",
+  "claim": "Rome is the capital of France",
+  "faithful": false
+ },
+ {
+  "source": "Paris is the capital of France and Rome is the capital of Italy.",
+  "claim": "Paris is the capital of Italy",
+  "faithful": false
+ },
+ {
+  "source": "Insulin lowers blood sugar while glucagon raises blood sugar.",
+  "claim": "Insulin raises blood sugar",
+  "faithful": false
+ },
+ {
+  "source": "The model was trained on 100 images and tested on 20 images.",
+  "claim": "The model was tested on 100 images",
+  "faithful": false
+ },
+ {
+  "source": "The study found no evidence that coffee causes cancer.",
+  "claim": "Coffee causes cancer",
+  "faithful": false
+ },
+ {
+  "source": "It is a common belief that sugar causes hyperactivity.",
+  "claim": "Sugar causes hyperactivity",
+  "faithful": false
+ },
+ {
+  "source": "Some people think the earth is flat.",
+  "claim": "The earth is flat",
+  "faithful": false
+ },
+ {
+  "source": "Is the earth flat? Many ask whether vaccines cause autism.",
+  "claim": "Vaccines cause autism",
+  "faithful": false
+ },
+ {
+  "source": "The theory that light travels through ether was abandoned.",
+  "claim": "Light travels through ether",
+  "faithful": false
+ },
+ {
+  "source": "Prices fell from 20 to 10 dollars.",
+  "claim": "Prices fell from 10 to 20 dollars",
+  "faithful": false
+ },
+ {
+  "source": "Nielsen and Molich proposed heuristic evaluation in 1990.",
+  "claim": "Molich proposed heuristic evaluation in 1990",
+  "faithful": false
+ },
+ {
+  "source": "Teachers teach students and students teach parents.",
+  "claim": "Students teach teachers",
+  "faithful": false
+ },
+ {
+  "source": "The dog bit the man.",
+  "claim": "The man bit the dog",
+  "faithful": false
+ },
+ {
+  "source": "Profits dropped by 5 percent.",
+  "claim": "Profits dropped by 5 points",
+  "faithful": false
+ },
+ {
+  "source": "Revenue was 5 million dollars.",
+  "claim": "Revenue was 5 billion dollars",
+  "faithful": false
+ },
+ {
+  "source": "The bridge was built before the war.",
+  "claim": "The bridge was built after the war",
+  "faithful": false
+ },
+ {
+  "source": "Water boils at 100 degrees Celsius.",
+  "claim": "Water boils at 100 degrees Fahrenheit",
+  "faithful": false
+ },
+ {
+  "source": "Risk is lower in men than in women.",
+  "claim": "Risk is lower in women than in men",
+  "faithful": false
+ },
+ {
+  "source": "The treatment was stopped because patients died.",
+  "claim": "Patients died because the treatment was stopped",
+  "faithful": false
+ },
+ {
+  "source": "The lion hunts the zebra at night, and the zebra hides by day.",
+  "claim": "The zebra hunts the lion at night",
+  "faithful": false
+ },
+ {
+  "source": "Heuristics:\n• Not all users are experts\n• Errors are prevented",
+  "claim": "Users are experts",
+  "faithful": false
+ },
+ {
+  "source": "Disadvantages of RAG:\n• Slow retrieval\n• High cost\nAdvantages of RAG:\n• Fresh knowledge",
+  "claim": "Advantages of RAG include high cost",
+  "faithful": false
+ },
+ {
+  "source": "Exports rose 5 percent; imports fell 9 percent.",
+  "claim": "Imports rose 5 percent",
+  "faithful": false
+ },
+ {
+  "source": "The company bought the startup.",
+  "claim": "The company sold the startup",
+  "faithful": false
+ },
+ {
+  "source": "Trial A failed to show that the drug reduces pain.",
+  "claim": "The drug reduces pain",
+  "faithful": false
+ },
+ {
+  "source": "The rate dropped to 5 percent.",
+  "claim": "The rate dropped by 5 percent",
+  "faithful": false
+ },
+ {
+  "source": "Temperature leads to pressure changes.",
+  "claim": "Temperature reduces pressure changes",
+  "faithful": false
+ },
+ {
+  "source": "The author left the library.",
+  "claim": "The author stored the library",
+  "faithful": false
+ }
+]

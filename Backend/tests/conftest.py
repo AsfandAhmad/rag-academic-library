@@ -1,4 +1,4 @@
-"""Shared fixtures. Nothing here is autouse, so other test files may bring their own.
+"""Shared fixtures. Only the claim checker stand-in is autouse, so other test files may bring their own.
 
 The environment is set before any app module is imported: a temporary database, no API keys,
 and never the real Backend/storage.
@@ -85,6 +85,23 @@ class FakeCrossEncoder:
             import torch
             scores = activation_fct(torch.tensor(scores)).numpy()
         return scores[0] if single else scores
+
+
+class FakeEntailment:
+    """States a claim when every content word of it is in the premise, with the same negations."""
+
+    def score(self, premises, claim):
+        from core.text import NEGATIONS, content_stems
+
+        def negations(text):
+            return {w for w in words(text) if w in NEGATIONS}
+        return [float(content_stems(claim) <= content_stems(p) and negations(claim) == negations(p)) for p in premises]
+
+
+@pytest.fixture(autouse=True)
+def fake_claim_checker(request, monkeypatch):
+    if not request.node.get_closest_marker("slow"):
+        monkeypatch.setattr("core.claims.get_entailment_model", FakeEntailment)
 
 
 def reset_singletons():
