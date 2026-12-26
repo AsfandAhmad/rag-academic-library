@@ -80,7 +80,7 @@ describe('website settings', () => {
     open('/login', false);
     expect(await screen.findByRole('heading', { name: 'Dar ul Kutub' })).toBeTruthy();
     expect(screen.getByRole('note').textContent).toBe('Closed on Friday');
-    expect(document.title).toBe('Sign in | Dar ul Kutub');
+    await waitFor(() => expect(document.title).toBe('Sign in | Dar ul Kutub'));
     expect(document.documentElement.classList.contains('light')).toBe(true);
     expect(localStorage.getItem('mkTheme')).toBeNull();
     expect(screen.queryByRole('button', { name: /create an account/i })).toBeNull();
@@ -114,7 +114,7 @@ describe('website settings', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save website settings' }));
     expect(await screen.findByText(/^Saved/)).toBeTruthy();
     expect(api.saveSiteSettings).toHaveBeenCalledWith({ site_name: 'New Name', questions_per_minute: 5 });
-    expect(document.title).toBe('Admin | New Name');
+    await waitFor(() => expect(document.title).toBe('Admin | New Name'));
   });
 
   it('explains a failed save and keeps what was typed', async () => {
