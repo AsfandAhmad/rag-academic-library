@@ -27,8 +27,9 @@ table. It exits with 1 when a target is missed: 100% of unanswerable, out-of-sco
 ignored, 100% of citations found on the cited page, 90% of answerable questions correct. Details go to
 `eval/results.json`, including the mode: `llm` if `GROQ_API_KEY` is set, otherwise `extractive`.
 
-`holdout.json` holds 48 more questions that no setting was tuned on: `EVAL_QUESTIONS=holdout.json python eval/run_eval.py`.
-Do not tune on them, or they stop measuring how the app does on new questions.
+`EVAL_QUESTIONS=holdout.json python eval/run_eval.py` runs 48 other questions, used to choose between designs. `holdout2.json`
+holds 40 written before the final version and only used to measure it.
+Do not tune on `holdout2.json`, or it stops measuring how the app does on new questions.
 
 The ingested library is kept in `eval/.cache` and made again whenever the backend code or a book changes (`--fresh`
 forces it). `--only A01,I07` runs a few questions.

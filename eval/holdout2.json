@@ -1,0 +1,446 @@
+{
+ "documents": {
+  "rag": "750bcdc0090948b3876844b4a2d7a4c4_RetrievalAugmentedGeneration-ITAL_2025RP.pdf",
+  "chap9": "463bce684a6d462186eb48e4bb5044c4_e3-chap-09.pptx.pdf",
+  "aicheat": "87f2cc2300134d98b87900def48fa264_AICheat.pdf",
+  "hospital": "ffeddc56666e433b8b338862f70c4b1a_Smart_Hospital_Agentic_AI.pdf",
+  "notes": "9c83aabe8a794ac79eb8f3fd41a18001_Syslab_FullStack_Interview_Notes (1).pdf"
+ },
+ "topics": {},
+ "questions": [
+  {
+   "id": "F01",
+   "category": "answerable",
+   "question": "Which HTTP method changes only part of a resource?",
+   "doc": "notes",
+   "pages": [
+    7
+   ],
+   "facts": [
+    [
+     "PATCH"
+    ]
+   ]
+  },
+  {
+   "id": "F02",
+   "category": "answerable",
+   "question": "How does GraphQL avoid fetching too much data?",
+   "doc": "notes",
+   "pages": [
+    7
+   ],
+   "facts": [
+    [
+     "exactly what data"
+    ]
+   ]
+  },
+  {
+   "id": "F03",
+   "category": "answerable",
+   "question": "What are the three parts of a JSON Web Token?",
+   "doc": "notes",
+   "pages": [
+    7
+   ],
+   "facts": [
+    [
+     "Header.Payload.Signature"
+    ]
+   ]
+  },
+  {
+   "id": "F04",
+   "category": "answerable",
+   "question": "Why do database indexes make writing slower?",
+   "doc": "notes",
+   "pages": [
+    8
+   ],
+   "facts": [
+    [
+     "index must be updated",
+     "INSERT/UPDATE"
+    ]
+   ]
+  },
+  {
+   "id": "F05",
+   "category": "answerable",
+   "question": "When would a document database be a better fit than a relational one?",
+   "doc": "notes",
+   "pages": [
+    8
+   ],
+   "facts": [
+    [
+     "flexible schemas",
+     "unstructured"
+    ]
+   ]
+  },
+  {
+   "id": "F06",
+   "category": "answerable",
+   "question": "Which two guarantees does MongoDB pick under the CAP theorem?",
+   "doc": "notes",
+   "pages": [
+    8
+   ],
+   "facts": [
+    [
+     "chooses CP"
+    ]
+   ]
+  },
+  {
+   "id": "F07",
+   "category": "answerable",
+   "question": "How can I undo a commit safely on a branch other people use?",
+   "doc": "notes",
+   "pages": [
+    9
+   ],
+   "facts": [
+    [
+     "git revert",
+     "safe for shared"
+    ]
+   ]
+  },
+  {
+   "id": "F08",
+   "category": "answerable",
+   "question": "What makes rebasing risky on public branches?",
+   "doc": "notes",
+   "pages": [
+    9
+   ],
+   "facts": [
+    [
+     "rewrites commit history",
+     "rebase public"
+    ]
+   ]
+  },
+  {
+   "id": "F09",
+   "category": "answerable",
+   "question": "Where do background inference jobs get queued?",
+   "doc": "notes",
+   "pages": [
+    10
+   ],
+   "facts": [
+    [
+     "Celery",
+     "Redis"
+    ]
+   ]
+  },
+  {
+   "id": "F10",
+   "category": "answerable",
+   "question": "What does Eyecon AI do?",
+   "doc": "notes",
+   "pages": [
+    10
+   ],
+   "facts": [
+    [
+     "event detection"
+    ]
+   ]
+  },
+  {
+   "id": "F11",
+   "category": "answerable",
+   "question": "What are the downsides of microservices?",
+   "doc": "notes",
+   "pages": [
+    11
+   ],
+   "facts": [
+    [
+     "network overhead"
+    ]
+   ]
+  },
+  {
+   "id": "F12",
+   "category": "answerable",
+   "question": "Where should refresh tokens be kept?",
+   "doc": "notes",
+   "pages": [
+    11
+   ],
+   "facts": [
+    [
+     "HTTP-only cookies"
+    ]
+   ]
+  },
+  {
+   "id": "F13",
+   "category": "answerable",
+   "question": "Which data structure works last in, first out?",
+   "doc": "notes",
+   "pages": [
+    12
+   ],
+   "facts": [
+    [
+     "Stack"
+    ]
+   ]
+  },
+  {
+   "id": "F14",
+   "category": "answerable",
+   "question": "What is the running time of merge sort?",
+   "doc": "notes",
+   "pages": [
+    12
+   ],
+   "facts": [
+    [
+     "n log n"
+    ]
+   ]
+  },
+  {
+   "id": "F15",
+   "category": "answerable",
+   "question": "What are the weak points of interviews?",
+   "doc": "chap9",
+   "pages": [
+    34
+   ],
+   "facts": [
+    [
+     "subjective"
+    ],
+    [
+     "time consuming"
+    ]
+   ]
+  },
+  {
+   "id": "F16",
+   "category": "answerable",
+   "question": "What can the duration of a fixation tell us?",
+   "doc": "chap9",
+   "pages": [
+    38
+   ],
+   "facts": [
+    [
+     "level of difficulty"
+    ]
+   ]
+  },
+  {
+   "id": "F17",
+   "category": "answerable",
+   "question": "How is electrical activity in the brain recorded?",
+   "doc": "chap9",
+   "pages": [
+    39
+   ],
+   "facts": [
+    [
+     "electroencephalogram",
+     "EEG"
+    ]
+   ]
+  },
+  {
+   "id": "F18",
+   "category": "answerable",
+   "question": "What styles of question can a questionnaire contain?",
+   "doc": "chap9",
+   "pages": [
+    36
+   ],
+   "facts": [
+    [
+     "scalar"
+    ],
+    [
+     "open-ended"
+    ]
+   ]
+  },
+  {
+   "id": "F19",
+   "category": "answerable",
+   "question": "What did the iRAG system retrieve?",
+   "doc": "rag",
+   "pages": [
+    7
+   ],
+   "facts": [
+    [
+     "video clips"
+    ]
+   ]
+  },
+  {
+   "id": "F20",
+   "category": "answerable",
+   "question": "Which indicators do library dashboards keep track of?",
+   "doc": "rag",
+   "pages": [
+    13
+   ],
+   "facts": [
+    [
+     "query response times"
+    ]
+   ]
+  },
+  {
+   "id": "F21",
+   "category": "answerable",
+   "question": "Why are library collections more reliable than web pages?",
+   "doc": "rag",
+   "pages": [
+    16
+   ],
+   "facts": [
+    [
+     "rigorous evaluation",
+     "peer-reviewed"
+    ]
+   ]
+  },
+  {
+   "id": "F22",
+   "category": "answerable",
+   "question": "How can people's trust in RAG systems be raised?",
+   "doc": "rag",
+   "pages": [
+    21
+   ],
+   "facts": [
+    [
+     "transparency",
+     "indicate the sources"
+    ]
+   ]
+  },
+  {
+   "id": "F23",
+   "category": "answerable",
+   "question": "What are the two stages of the RAG workflow?",
+   "doc": "rag",
+   "pages": [
+    8,
+    9
+   ],
+   "facts": [
+    [
+     "retrieval phase",
+     "dualphase",
+     "generation phase"
+    ]
+   ]
+  },
+  {
+   "id": "F24",
+   "category": "answerable",
+   "question": "What does the vital monitoring agent output?",
+   "doc": "hospital",
+   "pages": [
+    3
+   ],
+   "facts": [
+    [
+     "Anomaly flag",
+     "escalation probability"
+    ]
+   ]
+  },
+  {
+   "id": "G01",
+   "category": "unanswerable",
+   "question": "Which port does PostgreSQL listen on by default?"
+  },
+  {
+   "id": "G02",
+   "category": "unanswerable",
+   "question": "How many employees does Syslab have?"
+  },
+  {
+   "id": "G03",
+   "category": "unanswerable",
+   "question": "What year was MongoDB founded?"
+  },
+  {
+   "id": "G04",
+   "category": "unanswerable",
+   "question": "Who invented the Rust programming language?"
+  },
+  {
+   "id": "G05",
+   "category": "unanswerable",
+   "question": "What is the best treatment for diabetes?"
+  },
+  {
+   "id": "G06",
+   "category": "unanswerable",
+   "question": "How much memory does the vision model need?"
+  },
+  {
+   "id": "G07",
+   "category": "unanswerable",
+   "question": "Which hospital in Karachi uses MediGuard AI?"
+  },
+  {
+   "id": "G08",
+   "category": "unanswerable",
+   "question": "Who wrote the MediGuard source code?"
+  },
+  {
+   "id": "G09",
+   "category": "unanswerable",
+   "question": "What sample size is needed for a usability questionnaire?"
+  },
+  {
+   "id": "G10",
+   "category": "unanswerable",
+   "question": "Which eye tracker brand is recommended?"
+  },
+  {
+   "id": "G11",
+   "category": "unanswerable",
+   "question": "How do I deploy a Laravel application?"
+  },
+  {
+   "id": "G12",
+   "category": "unanswerable",
+   "question": "What did the authors of the RAG paper earn from it?"
+  },
+  {
+   "id": "G13",
+   "category": "unanswerable",
+   "question": "What is the distance from the Earth to the Moon?"
+  },
+  {
+   "id": "G14",
+   "category": "unanswerable",
+   "question": "Who painted the Mona Lisa?"
+  },
+  {
+   "id": "G15",
+   "category": "unanswerable",
+   "question": "How do bees make honey?"
+  },
+  {
+   "id": "G16",
+   "category": "unanswerable",
+   "question": "Which city hosts the Halmet reef research station?"
+  }
+ ]
+}
