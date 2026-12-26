@@ -8,7 +8,7 @@ from typing import Callable, List, Optional
 
 from db.database import ResearchSettings
 
-THRESHOLDS = {"relaxed": 0.15, "balanced": 0.35, "strict": 0.6}
+THRESHOLDS = {"relaxed": 0.15, "balanced": 0.35, "strict": 0.7}
 MAX_TOKENS = {"short": 256, "medium": 700, "long": 1400}
 LENGTH_RULES = {
     "short": "Keep the answer to two or three sentences.",

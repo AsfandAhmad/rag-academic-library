@@ -180,7 +180,7 @@ def test_settings_are_saved_per_user(ann, ben):
 
     ctx = ann.context()
     assert ctx == ResearchContext(**wanted)
-    assert (ctx.threshold, ctx.max_tokens) == (0.6, 1400)
+    assert (ctx.threshold, ctx.max_tokens) == (0.7, 1400)
 
 
 def test_options_list_only_own_documents(ann, ben):
