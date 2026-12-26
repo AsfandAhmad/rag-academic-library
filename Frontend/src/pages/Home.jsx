@@ -1,4 +1,4 @@
-import { Fragment, useState } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { getHistory, getMyDocs } from '../apis/axios';
 import AskBox from '../components/AskBox';
@@ -6,20 +6,18 @@ import ErrorBoundary from '../components/ErrorBoundary';
 import { Loading, LoadError } from '../components/Status';
 import { useChat } from '../context/ChatContext';
 import { useSite } from '../context/SiteContext';
-import { useTheme } from '../context/ThemeContext';
 import { bookTitle, readPath } from '../lib/format';
 import { useLoad, useTitle } from '../lib/hooks';
 import { DragonLamp } from '../three';
 
 const newestFirst = (a, b) => String(b.uploaded_at || '').localeCompare(String(a.uploaded_at || ''));
 
-/* "DataMining" may break between its words on a narrow cover. */
-const words = (title) => title.split(/(?<=[a-z])(?=[A-Z])/).map((part, i) => <Fragment key={i}>{i > 0 && <wbr />}{part}</Fragment>);
+/* "DataMining" reads better, and wraps better on the shelf, as "Data Mining". */
+const words = (title) => title.replace(/([a-z])([A-Z])/g, '$1 $2');
 
 export default function Home() {
   useTitle('Home');
   const site = useSite();
-  const { theme } = useTheme();
   const navigate = useNavigate();
   const { ask, pending } = useChat();
   const [question, setQuestion] = useState('');
@@ -42,7 +40,7 @@ export default function Home() {
           value={question} onChange={setQuestion} onSubmit={submit} disabled={pending}
         />
       </section>
-      <div className="home-dragon"><ErrorBoundary silent><DragonLamp mode={theme} /></ErrorBoundary></div>
+      <div className="home-dragon"><ErrorBoundary silent><DragonLamp /></ErrorBoundary></div>
 
       <section className="panel shelf-panel">
         <div className="panel-head">
@@ -58,8 +56,9 @@ export default function Home() {
           <ul className="shelf">
             {shelf.map((doc, i) => (
               <li key={doc.id}>
-                <Link to={readPath(doc.id)} className={`cover cover-${i}`} title={bookTitle(doc.filename)}>
-                  <span>{words(bookTitle(doc.filename))}</span>
+                <Link to={readPath(doc.id)} className={`book book-${i}`} title={bookTitle(doc.filename)}>
+                  <span className="book-body" aria-hidden="true"><i className="book-front" /><i className="book-spine" /><i className="book-top" /></span>
+                  <span className="book-title">{words(bookTitle(doc.filename))}</span>
                 </Link>
               </li>
             ))}

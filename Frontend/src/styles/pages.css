@@ -9,63 +9,74 @@
 .ustad-figure { width: 100%; height: 300px; }
 
 /* Home */
-.home { display: grid; grid-template-columns: 7fr 3fr; gap: 20px; }
+.home { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 20px; }
 .home > * { min-width: 0; }
-.hero { position: relative; z-index: 1; grid-column: 1; align-self: start; display: grid; gap: 14px; max-width: 600px; }
+.hero { position: relative; z-index: 1; grid-column: 1 / 6; align-self: start; display: grid; gap: 14px; }
 .hero h1 { font-size: 2.6rem; line-height: 1.2; }
-.home-dragon { position: relative; pointer-events: none; height: clamp(320px, 48vh, 560px); margin-left: -22vw; }
+.home-dragon { position: relative; pointer-events: none; grid-column: 6 / 11; height: clamp(330px, 54vh, 620px); }
 .home-dragon button { pointer-events: auto; }
 /* Taller than its place in the page: the dragon rises behind the menu and stands behind the panels below. */
 .home-dragon .mk3d { position: absolute; inset: -12px 0 -34px; width: auto; height: auto; }
 .home-dragon .mk3d-skip { top: 20px; }
 .home-dragon .mk3d-canvas { mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent), linear-gradient(#000 93%, transparent); mask-composite: intersect; }
 .shelf-panel, .side-panel { position: relative; z-index: 1; }
-/* Books stand on a wooden board. Each part of the board belongs to its book, so it also works in several rows. */
-.shelf { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px 0; padding-top: 12px; }
-.shelf li { position: relative; padding: 0 18px 16px 4px; }
-.shelf li::after {
-  content: ""; position: absolute; inset: auto 0 0; height: 18px; border-top: 2px solid #c98f52;
-  background: repeating-linear-gradient(91deg, rgb(40 16 4 / .28) 0 2px, transparent 2px 13px, rgb(255 214 150 / .1) 13px 15px, transparent 15px 31px), linear-gradient(#8a5528, #55300f);
-  box-shadow: 0 8px 12px rgb(0 0 0 / .45);
-}
-.cover {
-  --leather: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='l'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='3' stitchTiles='stitch'/%3E%3CfeDiffuseLighting lighting-color='white' surfaceScale='1.1'%3E%3CfeDistantLight azimuth='225' elevation='58'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23l)'/%3E%3C/svg%3E");
-  position: relative; z-index: 1; display: flex; height: 200px; padding: 26px 8px 18px 22px; text-align: center; text-decoration: none;
-  font: 1rem/1.3 var(--font-display); color: #fff4d6; border-radius: 3px 2px 2px 3px; 
-  box-shadow: inset 0 0 14px rgb(0 0 0 / .4), inset -1px 1px 0 rgb(255 255 255 / .25), -5px 5px 10px rgb(0 0 0 / .45);
-  transform-origin: 50% 100%; transition: transform 220ms ease;
-}
-/* Rounded spine with raised gilt bands, and a gilt frame pressed into the board. */
-.cover::before {
-  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+.shelf-panel { grid-column: 1 / 8; }
+/* A bookcase. Every row of the list paints its own shelf: back wall, floor and front rail, so it can wrap. */
+.shelf {
+  --row: 232px; --rail: 68px; --grain: repeating-linear-gradient(90.6deg, rgb(30 12 2 / .22) 0 2px, transparent 2px 9px, rgb(255 210 150 / .07) 9px 11px, transparent 11px 23px);
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: var(--row);
+  border: 12px solid; border-color: #9a6233 #6b3d19 #55300f #7c4a21; border-radius: 4px;
   background:
-    linear-gradient(#e7bd5c, #9c6a1c) 0 14% / 14px 3px, linear-gradient(#e7bd5c, #9c6a1c) 0 24% / 14px 3px,
-    linear-gradient(#e7bd5c, #9c6a1c) 0 76% / 14px 3px, linear-gradient(#e7bd5c, #9c6a1c) 0 86% / 14px 3px,
-    linear-gradient(90deg, rgb(0 0 0 / .5), rgb(255 255 255 / .26) 35%, rgb(0 0 0 / .1) 70%, rgb(0 0 0 / .55) 88%, rgb(255 255 255 / .14)) 0 0 / 17px 100%,
-    linear-gradient(#d9a63a, #d9a63a) 21px 8px / calc(100% - 27px) 1px, linear-gradient(#d9a63a, #d9a63a) 21px calc(100% - 8px) / calc(100% - 27px) 1px,
-    linear-gradient(#d9a63a, #d9a63a) 21px 8px / 1px calc(100% - 16px), linear-gradient(#d9a63a, #d9a63a) calc(100% - 6px) 8px / 1px calc(100% - 16px);
-  background-repeat: no-repeat;
+    var(--grain),
+    linear-gradient(90deg, rgb(0 0 0 / .55), transparent 26px, transparent calc(100% - 26px), rgb(0 0 0 / .55)),
+    linear-gradient(
+      rgb(0 0 0 / .75), rgb(0 0 0 / .2) 26px, transparent 60px, transparent 132px, #1f0e04 132px,
+      #6a3d1a 136px, #a56c38 163px, #d9a066 164px, #7a4720 167px, #5d3311 224px, #2a1306 232px
+    ) 0 0 / 100% var(--row),
+    #3b2110;
+  box-shadow: 0 14px 22px rgb(0 0 0 / .5), inset 0 0 0 2px rgb(20 8 0 / .55);
 }
-/* The pages, seen from above and from the side. */
-.cover::after {
-  content: ""; position: absolute; z-index: -1; inset: -12px -12px 0 0; pointer-events: none;
-  clip-path: polygon(0 12px, 12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, calc(100% - 12px) 12px);
-  background:
-    linear-gradient(90deg, rgb(60 30 10 / .5), transparent 5px) right / 12px 100% no-repeat,
-    repeating-linear-gradient(90deg, #f6ead0 0 1px, #cdb88f 1px 2px) right / 12px 100% no-repeat,
-    repeating-linear-gradient(#fbf2dc 0 1px, #d8c59d 1px 2px);
+.shelf li { min-width: 0; }
+.book { perspective: 520px; perspective-origin: 50% -45%; display: flex; flex-direction: column; align-items: center; height: 100%; color: #fff4d6; text-decoration: none; }
+.book-body {
+  --w: 76px; --h: 112px; --d: 26px; --turn: 36deg;
+  position: relative; flex: none; width: var(--w); height: var(--h); margin-top: calc(var(--row) - var(--rail) - 14px - var(--h)); margin-left: 12px;
+  transform-style: preserve-3d; transform: rotateY(var(--turn)); transition: transform 260ms ease;
 }
-.cover:hover { transform: translateY(-7px) rotate(-1.2deg); }
-.cover span {
-  flex: 1; align-self: flex-start; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5;
-  overflow: hidden; overflow-wrap: anywhere; hyphens: auto; text-shadow: 0 1px 1px rgb(0 0 0 / .7);
+.book:hover .book-body, .book:focus-visible .book-body { transform: translateY(-6px) translateZ(22px) rotateY(12deg); }
+.book-body i { position: absolute; display: block; }
+.book-front, .book-spine { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='l'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='3' stitchTiles='stitch'/%3E%3CfeDiffuseLighting lighting-color='white' surfaceScale='1.1'%3E%3CfeDistantLight azimuth='225' elevation='58'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23l)'/%3E%3C/svg%3E"), var(--cover); background-blend-mode: multiply; }
+.book-front { inset: 0; border-radius: 1px 3px 3px 1px; transform: translateZ(calc(var(--d) / 2)); box-shadow: inset 5px 0 5px -3px rgb(0 0 0 / .6), inset 0 0 10px rgb(0 0 0 / .35); }
+/* Gilt frame and a small medallion. */
+.book-front::before { content: ""; position: absolute; inset: 7px 6px 7px 10px; border: 1.5px solid #e0b04c; border-radius: 2px; }
+.book-front::after { content: ""; position: absolute; left: calc(50% + 2px); top: 50%; width: 20px; height: 20px; border: 1.5px solid #e0b04c; background: rgb(224 176 76 / .3); transform: translate(-50%, -50%) rotate(45deg); }
+.book-spine {
+  left: calc(var(--d) / -2); top: 0; width: var(--d); height: 100%; transform: rotateY(-90deg);
+  box-shadow: inset 6px 0 7px -2px rgb(0 0 0 / .65), inset -5px 0 6px -3px rgb(0 0 0 / .4);
 }
-.cover-0 { background: var(--leather), linear-gradient(120deg, #9a2417, #7a1a10); background-blend-mode: multiply; }
-.cover-1 { background: var(--leather), linear-gradient(120deg, #234272, #162c50); background-blend-mode: multiply; }
-.cover-2 { background: var(--leather), linear-gradient(120deg, #7f5312, #67420d); background-blend-mode: multiply; }
-.cover-3 { background: var(--leather), linear-gradient(120deg, #245c4c, #18443a); background-blend-mode: multiply; }
-.cover-4 { background: var(--leather), linear-gradient(120deg, #663047, #4b2136); background-blend-mode: multiply; }
-.side-panel { display: grid; align-content: start; justify-items: start; gap: 12px; }
+.book-spine::before {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(#f0cb6d, #a06f1f) 0 13% / 100% 3px no-repeat, linear-gradient(#f0cb6d, #a06f1f) 0 25% / 100% 3px no-repeat, linear-gradient(#f0cb6d, #a06f1f) 0 77% / 100% 3px no-repeat, linear-gradient(#f0cb6d, #a06f1f) 0 89% / 100% 3px no-repeat;
+}
+.book-top {
+  left: 1px; top: calc(var(--d) / -2); width: calc(100% - 3px); height: var(--d); transform: rotateX(90deg);
+  background: linear-gradient(90deg, rgb(70 35 10 / .55), transparent 8px), repeating-linear-gradient(#fbf2dc 0 1px, #cdb88f 1px 2.5px);
+}
+.book-title {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; width: 100%; margin-top: 22px; padding: 0 5px; overflow: hidden;
+  font-size: 1rem; line-height: 1.2; text-align: center; overflow-wrap: anywhere; text-shadow: 0 1px 2px #000;
+}
+.book:hover .book-title { text-decoration: underline; }
+.book-0 { --cover: linear-gradient(120deg, #b02c1c, #83200f); }
+.book-1 { --cover: linear-gradient(120deg, #2c538d, #1b3763); }
+.book-2 { --cover: linear-gradient(120deg, #9a681c, #7a500f); }
+.book-3 { --cover: linear-gradient(120deg, #2d735f, #1d5245); }
+.book-4 { --cover: linear-gradient(120deg, #7f3d59, #5c2a43); }
+.book-1 .book-body { --h: 104px; --d: 30px; }
+.book-2 .book-body { --h: 118px; --d: 20px; }
+.book-3 .book-body { --h: 108px; }
+.book-4 .book-body { --h: 115px; --d: 28px; }
+.side-panel { grid-column: 8 / 11; display: grid; align-content: start; justify-items: start; gap: 12px; }
 .recent { display: grid; gap: 2px; width: 100%; }
 .recent a { display: block; padding: 6px 0; color: var(--ink); overflow-wrap: anywhere; }
 
@@ -172,7 +183,8 @@
 @media (max-width: 1239px) {
   .home { grid-template-columns: 1fr 1fr; }
   .shelf-panel, .side-panel { grid-column: 1 / -1; }
-  .home-dragon { margin-left: 0; height: 340px; }
+  .hero { grid-column: 1; }
+  .home-dragon { grid-column: 2; height: 380px; }
 }
 @media (max-width: 980px) {
   .chat { grid-template-columns: minmax(0, 1fr); }
@@ -211,7 +223,6 @@
   .sign-in-card { padding: 18px 16px; }
   .sign-in-brand { font-size: 1.75rem; gap: 10px; }
   .shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .cover { height: 180px; }
   .filters { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .row { flex-direction: column; align-items: stretch; padding: 12px 14px; }
   .row-actions { justify-content: flex-end; }
