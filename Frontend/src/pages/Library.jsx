@@ -1,261 +1,136 @@
-import { useRef, useState, useEffect } from 'react';
-import { getAllDocs, deleteDocById, uploadPDFWithProgress } from '../apis/axios';
-import Navbar from '../components/Navbar';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import API, { deleteDoc, getMyDocs, toggleFavorite } from '../apis/axios';
+import ConfirmDialog from '../components/ConfirmDialog';
+import Icon from '../components/Icon';
+import { Loading, LoadError } from '../components/Status';
+import { bookTitle, errorMessage, plural, readPath, subjectOf } from '../lib/format';
+import { useLoad, useTitle } from '../lib/hooks';
 
-const DownloadIcon = () => (
-  <svg viewBox="0 0 24 24" aria-hidden="true" className="action-icon-svg">
-    <path d="M12 3v11" />
-    <path d="M7 10l5 5 5-5" />
-    <path d="M5 20h14" />
-  </svg>
-);
+const sizeOf = (doc) => (doc.page_count ? plural(doc.page_count, 'page') : plural(doc.chunk_count || 0, 'part'));
 
-const DeleteIcon = () => (
-  <svg viewBox="0 0 24 24" aria-hidden="true" className="action-icon-svg">
-    <path d="M4 7h16" />
-    <path d="M10 11v6" />
-    <path d="M14 11v6" />
-    <path d="M6 7l1 15h10l1-15" />
-    <path d="M9 7V4h6v3" />
-  </svg>
-);
+async function download(doc) {
+  const { data } = await API.get(`/upload/${doc.id}/download`, { responseType: 'blob' });
+  const url = URL.createObjectURL(data);
+  const link = Object.assign(document.createElement('a'), { href: url, download: doc.filename });
+  link.click();
+  URL.revokeObjectURL(url);
+}
 
 export default function Library() {
-  const fileInputRef = useRef(null);
-  const [docs, setDocs] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState('all');
-  const [uploadStatus, setUploadStatus] = useState(null);
-  const apiBaseUrl = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+  useTitle('My library');
+  const { data: docs, loading, error, reload, setData } = useLoad(getMyDocs, 'We could not load your books.');
+  const [search, setSearch] = useState('');
+  const [subject, setSubject] = useState('');
+  const [deleting, setDeleting] = useState(null);
+  const [problem, setProblem] = useState('');
+  const [note, setNote] = useState('');
 
-  useEffect(() => {
-    fetchDocs();
-  }, []);
+  const subjects = [...new Set((docs || []).map(subjectOf))].sort();
+  const words = search.trim().toLowerCase();
+  const shown = (docs || []).filter((doc) =>
+    (!subject || subjectOf(doc) === subject) && (!words || bookTitle(doc.filename).toLowerCase().includes(words)));
 
-  const fetchDocs = async () => {
+  const attempt = async (action, fallback) => {
+    setProblem('');
     try {
-      const res = await getAllDocs();
-      setDocs(res.data || []);
-    } catch (e) {
-      setDocs([]);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleDelete = async (id, name) => {
-    if (!confirm(`Delete "${name}"?`)) return;
-    try {
-      await deleteDocById(id);
-      setDocs(docs.filter(d => d.id !== id));
-    } catch (e) {
-      alert('Delete failed');
-    }
-  };
-
-  const handleUploadNew = () => {
-    if (uploadStatus?.state === 'uploading' || uploadStatus?.state === 'processing') return;
-    fileInputRef.current?.click();
-  };
-
-  const handleFileSelected = async (e) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-
-    if (!file) return;
-    if (!file.name.toLowerCase().endsWith('.pdf')) {
-      setUploadStatus({
-        state: 'error',
-        fileName: file.name,
-        progress: 0,
-        message: 'Please choose a PDF file.',
-      });
-      return;
-    }
-
-    setUploadStatus({
-      state: 'uploading',
-      fileName: file.name,
-      progress: 0,
-      message: 'Starting upload',
-    });
-
-    try {
-      const res = await uploadPDFWithProgress(file, (progress) => {
-        setUploadStatus({
-          state: progress >= 100 ? 'processing' : 'uploading',
-          fileName: file.name,
-          progress,
-          message: progress >= 100 ? 'Indexing document' : `${progress}% uploaded`,
-        });
-      });
-
-      await fetchDocs();
-      setUploadStatus({
-        state: 'complete',
-        fileName: res.data.filename || file.name,
-        progress: 100,
-        message: `${res.data.chunks || 0} chunks indexed`,
-      });
-
-      window.setTimeout(() => {
-        setUploadStatus((current) =>
-          current?.fileName === (res.data.filename || file.name) ? null : current
-        );
-      }, 3500);
+      await action();
     } catch (err) {
-      setUploadStatus({
-        state: 'error',
-        fileName: file.name,
-        progress: 0,
-        message: err.response?.data?.detail || err.message || 'Upload failed',
-      });
+      setProblem(errorMessage(err, fallback));
     }
   };
-
-  const categories = [...new Set(docs.map(d => d.category || 'Uncategorized'))];
-  const filteredDocs = filter === 'all' 
-    ? docs 
-    : docs.filter(d => (d.category || 'Uncategorized') === filter);
+  const favourite = (doc) => attempt(async () => {
+    const { data } = await toggleFavorite(doc.id);
+    setData((now) => now.map((item) => (item.id === doc.id ? { ...item, is_favorite: data.is_favorite } : item)));
+  }, 'We could not update that book. Please try again.');
 
   return (
-    <>
-      <Navbar />
-      <div className="page-container">
-        <div className="page-header">
-          <div className="page-header-row">
-            <div>
-              <h1 className="page-title">Document Library</h1>
-              <p className="page-description">Manage your uploaded documents</p>
-            </div>
-            <button
-              className="btn-primary"
-              onClick={handleUploadNew}
-              disabled={uploadStatus?.state === 'uploading' || uploadStatus?.state === 'processing'}
-            >
-              {uploadStatus?.state === 'uploading' || uploadStatus?.state === 'processing'
-                ? 'Uploading...'
-                : 'Upload New'}
-            </button>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept=".pdf"
-              className="sr-only-file"
-              onChange={handleFileSelected}
-            />
-          </div>
-        </div>
-
-        <div className="page-content">
-          {uploadStatus && (
-            <div className={`library-upload-status ${uploadStatus.state}`}>
-              <div className="upload-status-row">
-                <span className="upload-status-name">{uploadStatus.fileName}</span>
-                <span className="upload-status-percent">{uploadStatus.progress}%</span>
-              </div>
-              <div
-                className="upload-progress-track"
-                role="progressbar"
-                aria-valuenow={uploadStatus.progress}
-                aria-valuemin="0"
-                aria-valuemax="100"
-              >
-                <div
-                  className="upload-progress-fill"
-                  style={{ width: `${uploadStatus.progress}%` }}
-                />
-              </div>
-              <div className="upload-status-message">{uploadStatus.message}</div>
-            </div>
-          )}
-
-          {/* Stats */}
-          <div className="stats-row">
-            <div className="stat-card">
-              <div className="stat-card-value">{docs.length}</div>
-              <div className="stat-card-label">Total Documents</div>
-            </div>
-            <div className="stat-card">
-              <div className="stat-card-value">{categories.length}</div>
-              <div className="stat-card-label">Categories</div>
-            </div>
-            <div className="stat-card">
-              <div className="stat-card-value">
-                {docs.reduce((acc, d) => acc + (d.chunk_count || 0), 0)}
-              </div>
-              <div className="stat-card-label">Indexed Chunks</div>
-            </div>
-            <div className="stat-card">
-              <div className="stat-card-value">
-                {docs.filter(d => d.auto).length}
-              </div>
-              <div className="stat-card-label">Auto-categorized</div>
-            </div>
-          </div>
-
-          {/* Category Filter */}
-          <div className="category-filter">
-            <button 
-              className={`filter-btn ${filter === 'all' ? 'active' : ''}`}
-              onClick={() => setFilter('all')}
-            >
-              All
-            </button>
-            {categories.map(cat => (
-              <button 
-                key={cat}
-                className={`filter-btn ${filter === cat ? 'active' : ''}`}
-                onClick={() => setFilter(cat)}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
-
-          {/* Document Grid */}
-          <div className="doc-grid">
-            {loading ? (
-              <div className="loading-spinner"></div>
-            ) : filteredDocs.length === 0 ? (
-              <div className="empty-state">No documents found</div>
-            ) : (
-              filteredDocs.map(doc => (
-                <div key={doc.id} className="library-card">
-                  <div className="library-card-icon">PDF</div>
-                  {doc.auto && <span className="auto-badge">auto</span>}
-                  <div className="library-card-name">{doc.filename}</div>
-                  <span className="library-card-category">{doc.category || 'Uncategorized'}</span>
-                  <div className="library-card-meta">
-                    <span>{doc.chunk_count || 0} chunks</span>
-                    <span>{new Date(doc.uploaded_at).toLocaleDateString()}</span>
-                  </div>
-                  <div className="library-card-actions">
-                    <a 
-                      href={`${apiBaseUrl}/upload/docs/${doc.id}/download`}
-                      className="btn-icon"
-                      title="Download"
-                      aria-label={`Download ${doc.filename}`}
-                    >
-                      <DownloadIcon />
-                    </a>
-                    {doc.can_delete && (
-                      <button 
-                        className="btn-icon danger"
-                        onClick={() => handleDelete(doc.id, doc.filename)}
-                        title="Delete"
-                        aria-label={`Delete ${doc.filename}`}
-                      >
-                        <DeleteIcon />
-                      </button>
-                    )}
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
-        </div>
+    <section className="panel tall">
+      <div className="panel-head">
+        <h1>My library</h1>
+        <Link to="/upload" className="btn">Add a book</Link>
       </div>
-    </>
+
+      {loading && !docs && <Loading>Fetching your books</Loading>}
+      {error && <LoadError message={error} onRetry={reload} />}
+      {docs?.length === 0 && (
+        <div className="empty-state">
+          <h2>Your shelves are empty</h2>
+          <p>Add a PDF and Ustad Kamil can start answering from it.</p>
+          <Link to="/upload" className="btn">Add your first book</Link>
+        </div>
+      )}
+
+      {docs?.length > 0 && (
+        <>
+          <div className="filters">
+            <div className="field">
+              <label htmlFor="book-search">Search by title</label>
+              <input id="book-search" type="search" value={search} onChange={(event) => setSearch(event.target.value)} />
+            </div>
+            <div className="field">
+              <label htmlFor="book-subject">Subject</label>
+              <select id="book-subject" value={subject} onChange={(event) => setSubject(event.target.value)}>
+                <option value="">All subjects</option>
+                {subjects.map((name) => <option key={name}>{name}</option>)}
+              </select>
+            </div>
+          </div>
+          <p className="sr-only" role="status">{note || `${plural(shown.length, 'book')} shown`}</p>
+          {problem && <p className="error-text" role="alert">{problem}</p>}
+          {shown.length === 0 ? (
+            <div className="empty-state">
+              <p>No books match your search.</p>
+              <button type="button" className="btn btn-quiet" onClick={() => { setSearch(''); setSubject(''); }}>Show all books</button>
+            </div>
+          ) : (
+            <ul className="rows">
+              {shown.map((doc) => {
+                const title = bookTitle(doc.filename);
+                return (
+                  <li key={doc.id} className="row">
+                    <div className="row-text">
+                      <h2>{title}</h2>
+                      <p>{subjectOf(doc)}, {sizeOf(doc)}</p>
+                    </div>
+                    <div className="row-actions">
+                      <button
+                        type="button" className="icon-button" aria-pressed={Boolean(doc.is_favorite)}
+                        aria-label={`Favourite ${title}`} title="Favourite" onClick={() => favourite(doc)}
+                      >
+                        <Icon name="star" filled={doc.is_favorite} />
+                      </button>
+                      <button
+                        type="button" className="icon-button" aria-label={`Download ${title}`} title="Download"
+                        onClick={() => attempt(() => download(doc), 'We could not download that book. Please try again.')}
+                      >
+                        <Icon name="download" />
+                      </button>
+                      <button type="button" className="icon-button" aria-label={`Delete ${title}`} title="Delete" onClick={() => setDeleting(doc)}>
+                        <Icon name="trash" />
+                      </button>
+                      <Link className="btn" to={readPath(doc.id)} aria-label={`Open ${title}`}>Open</Link>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </>
+      )}
+
+      {deleting && (
+        <ConfirmDialog
+          title="Delete this book?" confirmLabel="Delete book" onClose={() => setDeleting(null)}
+          onConfirm={async () => {
+            await deleteDoc(deleting.id);
+            setData((now) => now.filter((doc) => doc.id !== deleting.id));
+            setNote(`${bookTitle(deleting.filename)} was deleted`);
+          }}
+        >
+          <p><strong>{bookTitle(deleting.filename)}</strong> will be removed from your library, and Ustad Kamil will stop using it. This cannot be undone.</p>
+        </ConfirmDialog>
+      )}
+    </section>
   );
 }

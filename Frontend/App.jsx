@@ -1,52 +1,57 @@
-import { useEffect } from "react";
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
-import LoginNew from "./src/pages/LoginNew";
-import Upload from "./src/pages/Upload";
-import Dashboard from "./src/pages/Dashboard";
-import Chat from "./src/pages/Chat";
-import Library from "./src/pages/Library";
-import SavedChats from "./src/pages/SavedChats";
-import Settings from "./src/pages/Settings";
-import { ThemeProvider } from "./src/context/ThemeContext";
+import { lazy } from 'react';
+import { BrowserRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom';
+import { ThemeProvider } from './src/context/ThemeContext';
+import { AuthProvider, useAuth } from './src/context/AuthContext';
+import { ChatProvider } from './src/context/ChatContext';
+import Layout from './src/components/Layout';
+import SignIn from './src/pages/SignIn';
+import Home from './src/pages/Home';
 
-const PrivateRoute = ({ children }) => {
-  const token = localStorage.getItem("token");
-  return token ? children : <Navigate to="/login" />;
-};
+const Chat = lazy(() => import('./src/pages/Chat'));
+const Library = lazy(() => import('./src/pages/Library'));
+const Upload = lazy(() => import('./src/pages/Upload'));
+const SavedChats = lazy(() => import('./src/pages/SavedChats'));
+const SavedChat = lazy(() => import('./src/pages/SavedChat'));
+const Settings = lazy(() => import('./src/pages/Settings'));
+const Read = lazy(() => import('./src/pages/Read'));
+const NotFound = lazy(() => import('./src/pages/NotFound'));
 
-const ScrollToTop = () => {
-  const { pathname } = useLocation();
+function Start() {
+  const { signedIn } = useAuth();
+  return <Navigate to={signedIn ? '/dashboard' : '/login'} replace />;
+}
 
-  useEffect(() => {
-    window.scrollTo(0, 0);
-    window.requestAnimationFrame(() => {
-      document
-        .querySelectorAll(".chat-layout, .page-container, .upload-page, .bayt-root")
-        .forEach((element) => {
-          element.scrollTop = 0;
-        });
-    });
-  }, [pathname]);
-
-  return null;
-};
+function MembersOnly() {
+  const { signedIn } = useAuth();
+  return signedIn ? <Outlet /> : <Navigate to="/login" replace />;
+}
 
 export default function App() {
   return (
     <ThemeProvider>
-      <BrowserRouter>
-        <ScrollToTop />
-        <Routes>
-          <Route path="/login"    element={<LoginNew />} />
-          <Route path="/dashboard" element={<PrivateRoute><Dashboard /></PrivateRoute>} />
-          <Route path="/upload"   element={<PrivateRoute><Upload /></PrivateRoute>} />
-          <Route path="/chat"     element={<PrivateRoute><Chat /></PrivateRoute>} />
-          <Route path="/library"  element={<PrivateRoute><Library /></PrivateRoute>} />
-          <Route path="/saved"    element={<PrivateRoute><SavedChats /></PrivateRoute>} />
-          <Route path="/settings" element={<PrivateRoute><Settings /></PrivateRoute>} />
-          <Route path="*"         element={<Navigate to={localStorage.getItem("token") ? "/dashboard" : "/login"} />} />
-        </Routes>
-      </BrowserRouter>
+      <AuthProvider>
+        <ChatProvider>
+          <BrowserRouter>
+            <Routes>
+              <Route element={<Layout />}>
+                <Route index element={<Start />} />
+                <Route path="/login" element={<SignIn />} />
+                <Route element={<MembersOnly />}>
+                  <Route path="/dashboard" element={<Home />} />
+                  <Route path="/chat" element={<Chat />} />
+                  <Route path="/library" element={<Library />} />
+                  <Route path="/upload" element={<Upload />} />
+                  <Route path="/saved" element={<SavedChats />} />
+                  <Route path="/saved/:id" element={<SavedChat />} />
+                  <Route path="/settings" element={<Settings />} />
+                  <Route path="/read/:docId" element={<Read />} />
+                </Route>
+                <Route path="*" element={<NotFound />} />
+              </Route>
+            </Routes>
+          </BrowserRouter>
+        </ChatProvider>
+      </AuthProvider>
     </ThemeProvider>
   );
 }
