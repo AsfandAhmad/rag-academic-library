@@ -125,7 +125,7 @@ export default function Library() {
           onConfirm={async () => {
             await deleteDoc(deleting.id);
             setData((now) => now.filter((doc) => doc.id !== deleting.id));
-            setNote(`${bookTitle(deleting.filename)} was deleted`);
+            setNote('Book deleted');
           }}
         >
           <p><strong>{bookTitle(deleting.filename)}</strong> will be removed from your library, and Ustad Kamil will stop using it. This cannot be undone.</p>

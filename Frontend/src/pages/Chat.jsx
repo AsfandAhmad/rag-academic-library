@@ -38,7 +38,7 @@ function Thinking() {
   return (
     <div className="message from-ustad">
       <UstadFace />
-      <div className="bubble thinking">
+      <div className="bubble thinking" role="status">
         <p>Searching your books<span aria-hidden="true"><i /><i /><i /></span></p>
         {slow && <p>Still reading. The first question about a book can take a minute or two.</p>}
       </div>

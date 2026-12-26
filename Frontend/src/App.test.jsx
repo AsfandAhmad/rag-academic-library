@@ -179,7 +179,7 @@ describe('library, upload and saved chats', () => {
     expect(screen.queryByRole('alert')).toBeNull();
     fireEvent.change(screen.getByLabelText('Subject (optional)'), { target: { value: 'History' } });
     fireEvent.click(screen.getByRole('button', { name: 'Add to my library' }));
-    expect(await screen.findByText('My Book is in your library')).toBeTruthy();
+    expect(await screen.findByText('My Book was added to your library')).toBeTruthy();
     expect(api.uploadPDFWithProgress.mock.calls[0][2]).toBe('History');
     expect(screen.getByRole('link', { name: 'Open the book' }).getAttribute('href')).toBe('/read/8');
   });

@@ -70,7 +70,7 @@ export default function Upload() {
       <section className="panel tall">
         <h1>Add a book</h1>
         <div className="empty-state" role="status">
-          <h2>{bookTitle(added.filename)} is in your library</h2>
+          <h2>{bookTitle(added.filename)} was added to your library</h2>
           <p>Ustad Kamil read {details} and can now answer from it.</p>
           <div className="button-row">
             <Link className="btn" to="/chat" onClick={() => setDocIds([added.document_id])}>Ask about this book</Link>
