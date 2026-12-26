@@ -15,8 +15,9 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from core.guardrails import MAX_UPLOAD_BYTES
-from db.database import init_db
-from routes import auth, upload, query, feedback, settings, figures
+from core.site import load_site
+from db.database import AsyncSessionLocal, init_db
+from routes import auth, upload, query, feedback, settings, figures, admin
 
 logger = logging.getLogger(__name__)
 
@@ -25,6 +26,8 @@ logger = logging.getLogger(__name__)
 async def lifespan(app: FastAPI):
     # Startup
     await init_db()
+    async with AsyncSessionLocal() as db:
+        await load_site(db)     # applies the rate limits chosen by an administrator
     print("✅ Database initialized")
     yield
     # Shutdown
@@ -189,6 +192,8 @@ app.include_router(query.router,    prefix="/query",    tags=["Query"])
 app.include_router(feedback.router, prefix="/feedback", tags=["Feedback"])
 app.include_router(settings.router, prefix="/settings", tags=["Settings"])
 app.include_router(figures.router,  prefix="/figures",  tags=["Figures"])
+app.include_router(admin.public,                        tags=["Site"])
+app.include_router(admin.router,    prefix="/admin",    tags=["Admin"])
 
 @app.get("/")
 async def root():
