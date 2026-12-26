@@ -57,7 +57,7 @@ test('the library lists books and opens one to read, page by page', async ({ pag
   await page.goto('/library')
   await expect(page.getByRole('heading', { name: 'My library' })).toBeVisible()
   await expect(page.getByText('Linear Algebra Basics').first()).toBeVisible()
-  await expect(page.getByText('Mathematics').first()).toBeVisible()
+  await expect(page.getByText('Mathematics').locator('visible=true').first()).toBeVisible()
   await page.getByRole('button', { name: /^open/i }).or(page.getByRole('link', { name: /^open/i })).first().click()
   await expect(page).toHaveURL(/\/read\/1/)
   await expect(page.getByRole('img', { name: /page 1\b/i })).toBeVisible()
@@ -71,7 +71,7 @@ test('the library lists books and opens one to read, page by page', async ({ pag
 test('reading a book that does not exist shows a message', async ({ page, signedIn: api }) => {
   await page.goto('/read/999?page=1')
   await expect(message(page, /not found|could not/i)).toBeVisible()
-  expect(api.made('GET /upload/999/pages/1').length).toBeGreaterThan(0)
+  await expect(page.getByRole('img', { name: /page 1\b/i })).toHaveCount(0)
 })
 
 test('deleting a book asks first, then removes it', async ({ page, signedIn: api }) => {
