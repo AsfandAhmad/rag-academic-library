@@ -303,6 +303,16 @@ def test_a_cost_must_be_an_amount_of_money(text):
     assert answer(f"{text} It costs 9 million rupees every year to run.") != NOT_FOUND
 
 
+def test_shortlist_keeps_what_either_ranking_likes(monkeypatch):
+    found = [{"id": i, "text": f"passage {i}"} for i in range(30)]
+    monkeypatch.setattr(routes.query, "get_matcher", lambda: SimpleNamespace(
+        score=lambda q, texts: [1.0 if t == "passage 29" else 0.1 for t in texts]))
+    kept = [c["id"] for c in routes.query._shortlist("question", found)]
+    assert len(kept) == len(set(kept)) == routes.query.MAX_CANDIDATES
+    assert 29 in kept and set(range(6)) <= set(kept)
+    assert routes.query._shortlist("question", found[:5]) == found[:5]
+
+
 def test_a_bibliography_ranks_below_text():
     references = ("Gupta, S., Ranjan, R., & Singh, S. N. (2024). A Survey of Beekeeping: Evolution and Future. arXiv preprint arXiv:2410.12837.\n"
                   "Dong, G., & Wen, J. (2023). What bees need: Beekeeping in cities. Journal of Insects, 12(3), 14-29. https://doi.org/10.1/x")

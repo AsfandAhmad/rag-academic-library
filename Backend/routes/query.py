@@ -45,12 +45,22 @@ class QueryResponse(BaseModel):
     response_time:  float
 
 
+def _shortlist(question: str, found: List[dict]) -> List[dict]:
+    """The candidates worth the slow model: the best of the search and the best of the fast model, in turns."""
+    if len(found) <= MAX_CANDIDATES:
+        return found
+    scores = get_matcher().score(question, [c["text"] for c in found])
+    by_match = sorted(range(len(found)), key=lambda i: scores[i], reverse=True)
+    turns = [i for pair in zip(range(len(found)), by_match) for i in pair]
+    return [found[i] for i in list(dict.fromkeys(turns))[:MAX_CANDIDATES]]
+
+
 def _retrieve(question: str, user_id: int, doc_ids: List[int], threshold: float) -> List[dict]:
     """Passages relevant enough to count as evidence, best first. Judged on the cleaned text, which is all we use."""
     found  = get_retriever().search(question, user_id=user_id, doc_ids=doc_ids)
     # Titles in a bibliography match many questions word for word and answer none, so they come last.
-    found  = sorted(found, key=lambda c: is_reference_list(c["text"]))[:MAX_CANDIDATES]
-    ranked = get_reranker().rerank(question, remove_orders(found, sanitize_passage), top_k=MAX_PASSAGES)
+    found  = sorted(remove_orders(found, sanitize_passage), key=lambda c: is_reference_list(c["text"]))
+    ranked = get_reranker().rerank(question, _shortlist(question, found), top_k=MAX_PASSAGES)
     return [c for c in ranked if c["rerank_score"] >= threshold]
 
 
