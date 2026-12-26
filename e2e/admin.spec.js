@@ -13,7 +13,7 @@ test('an administrator changes the whole website', async ({ page, api }) => {
   await page.getByLabel('Announcement').fill('Closed on Friday')
   await page.getByRole('group', { name: 'Adding books' }).getByRole('radio', { name: 'Off' }).check()
   await page.getByRole('button', { name: 'Save website settings' }).click()
-  await expect(page.getByText(/^Saved/)).toBeVisible()
+  await expect(page.getByText('Saved. The whole website now uses these settings.')).toBeVisible()
   expect(JSON.parse(api.made('PUT /admin/settings')[0].body)).toEqual({
     site_name: 'Dar ul Kutub', announcement: 'Closed on Friday', uploads_enabled: false,
   })
