@@ -19,16 +19,25 @@ const PAGES = {
   'saved chats': { path: '/saved', text: 'What is the capital of France?' },
   'one saved chat': { path: '/saved/7', text: /maps each term/ },
   settings: { path: '/settings', text: /topic/i },
+  admin: { path: '/admin', role: 'admin', text: 'Accounts', before: (page) => page.getByLabel('Role of Sara Longname-Example').waitFor() },
+  'an announcement': {
+    path: '/dashboard', role: 'admin', text: 'Closed on Friday',
+    setup: (api) => Object.assign(api.site, { announcement: 'Closed on Friday', site_name: 'The Longest Name for a Library', uploads_enabled: false }),
+  },
+  'sign in with an announcement and no new accounts': {
+    path: '/login', visitor: true, text: 'New accounts are turned off',
+    setup: (api) => Object.assign(api.site, { announcement: 'Closed on Friday for repairs to the reading room', allow_registration: false }),
+  },
   'reading a page': { path: '/read/1?page=4', text: /page 4|4 of 21/i },
 }
 
 for (const [name, target] of Object.entries(PAGES)) {
   test(`${name}: readable, accessible and inside the screen`, async ({ page, api }) => {
     if (!target.visitor) {
-      await page.addInitScript(() => {
+      await page.addInitScript((role) => {
         localStorage.setItem('token', 'test-token')
-        localStorage.setItem('user', JSON.stringify({ id: 1, name: 'Demo User', email: 'demo@example.com', role: 'faculty' }))
-      })
+        localStorage.setItem('user', JSON.stringify({ id: 1, name: 'Demo User', email: 'demo@example.com', role }))
+      }, target.role || 'faculty')
     }
     target.setup?.(api)
     await page.goto(target.path)

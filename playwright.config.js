@@ -25,7 +25,7 @@ const site = {
 
 export default defineConfig({
   testDir: './e2e',
-  testMatch: LIVE ? 'live.spec.js' : ['auth', 'ask', 'library', 'settings', 'pages'].map((name) => `${name}.spec.js`),
+  testMatch: LIVE ? 'live.spec.js' : ['auth', 'ask', 'library', 'settings', 'pages', 'admin'].map((name) => `${name}.spec.js`),
   timeout: LIVE ? 240_000 : 30_000,
   expect: { timeout: 7_000 },
   workers: Number(process.env.E2E_WORKERS || 3),

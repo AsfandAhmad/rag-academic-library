@@ -45,6 +45,13 @@ export class MockApi {
       { ...response(7, 'What is an inverted index?', { answer: longAnswer }), created_at: '2026-12-24T09:30:00' },
       { ...response(6, 'What is the capital of France?', refusal(NOT_FOUND, 'not_found')), created_at: '2026-12-23T09:30:00' },
     ]
+    this.site = {
+      site_name: 'Maktab e Kamil', tagline: 'Every answer comes from your books, with the page number.', announcement: '',
+      allow_registration: true, uploads_enabled: true, asking_enabled: true, max_upload_mb: 20, default_theme: 'dark', show_3d: true,
+    }
+    this.siteLimits = { questions_per_minute: null, uploads_per_hour: null, default_strictness: 'balanced', default_answer_length: 'medium' }
+    this.users = [{ id: 1, name: USER.name, email: USER.email, role: 'admin', books: 2, questions: 2 },
+      { id: 2, name: 'Sara Longname-Example', email: 'sara@example.com', role: 'student', books: 0, questions: 1 }]
     this.settings = { doc_ids: [], subjects: [], topic: '', conditions: '', strictness: 'balanced', answer_length: 'medium' }
   }
 
@@ -80,6 +87,7 @@ export class MockApi {
     const ok = (body) => ({ body })
     const missing = (what) => ({ status: 404, body: { detail: `${what} not found` } })
     const key = `${method} ${path}`
+    if (key === 'GET /site') return ok(this.site)
     const isAuth = path === '/auth/login' || path === '/auth/register'
     if (!isAuth && !request.headers().authorization) {
       return { status: 401, body: { detail: 'Please sign in again.' } }
@@ -147,6 +155,24 @@ export class MockApi {
       return ok({ message: 'Chat deleted' })
     }
     if (key === 'POST /feedback/') return ok({ id: 1, message: 'Thank you!' })
+
+    if (key === 'GET /admin/overview') {
+      return ok({ users: 2, books: 2, questions: 3, helpful: 1, not_helpful: 0, answers_by: 'quotes', vectors_in: 'local',
+        server_limits: { questions_per_minute: '20 every 1 minute', uploads_per_hour: '30 every 60 minutes' } })
+    }
+    if (key === 'GET /admin/settings') return ok({ ...this.site, ...this.siteLimits })
+    if (key === 'PUT /admin/settings') {
+      for (const [name, value] of Object.entries(JSON.parse(request.postData()))) {
+        (name in this.site ? this.site : this.siteLimits)[name] = value
+      }
+      return ok({ ...this.site, ...this.siteLimits })
+    }
+    if (key === 'GET /admin/users') return ok({ total: this.users.length, users: this.users })
+    if (/^\/admin\/users\/\d+\/role$/.test(path)) {
+      const user = find(this.users, 'id')
+      user.role = JSON.parse(request.postData()).role
+      return ok({ id: user.id, role: user.role })
+    }
 
     if (key === 'GET /settings/research') return ok(this.settings)
     if (key === 'PUT /settings/research') return ok((this.settings = JSON.parse(request.postData())))
