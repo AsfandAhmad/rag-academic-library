@@ -51,7 +51,7 @@ export function UstadFallback({ state }) {
   );
 }
 
-export function DragonFallback({ lampOnly }) {
+export function DragonFallback({ day, lampOnly }) {
   return (
     <svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid meet" data-lamp-only={lampOnly}>
       <defs>
@@ -66,6 +66,16 @@ export function DragonFallback({ lampOnly }) {
             <path d="M222 318Q258 276 196 258Q92 244 72 204Q62 164 138 158Q226 156 236 122Q238 88 176 82" stroke="url(#mkGold)" strokeWidth="34" />
             <path d="M222 318Q258 276 196 258Q92 244 72 204Q62 164 138 158Q226 156 236 122Q238 88 176 82" stroke="#fff0c0" strokeOpacity=".6" strokeWidth="22" strokeDasharray="2 9" strokeLinecap="butt" />
           </g>
+        </>
+      )}
+      <g className="mk-pyramid">
+        <path d="M150 138 20 376H170Z" fill={day ? '#d9a860' : '#8a6248'} /><path d="M150 138 290 376H170Z" fill={day ? '#a97a3e' : '#5a3f3a'} />
+        <path d="M133 170 156 176 169 170M116 201 158 210 187 201M98 233 161 244 206 233M81 265 163 278 224 265M63 297 165 312 243 297" fill="none" stroke="#3a2418" strokeOpacity=".3" strokeWidth="2" />
+      </g>
+      {!lampOnly && (
+        <>
+          <path d="M196 158Q234 150 236 122Q238 88 176 82" fill="none" stroke="#8a4a14" strokeWidth="40" strokeLinecap="round" />
+          <path d="M196 158Q234 150 236 122Q238 88 176 82" fill="none" stroke="url(#mkGold)" strokeWidth="34" strokeLinecap="round" />
           <g fill="#c2321c">
             <path d="M190 62Q226 40 252 52Q236 58 230 70Q256 70 268 88Q242 84 226 92Q246 104 246 120Q222 100 194 100Z" />
             <path d="M52 188 34 176 56 172ZM56 224 36 226 58 208ZM110 146 112 126 128 144ZM168 142 178 124 184 143Z" />

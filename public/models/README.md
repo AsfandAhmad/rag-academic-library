@@ -1,11 +1,11 @@
 # 3D models
 
-The app looks for three files here. If one is missing or unreadable it shows a 3D placeholder built from code, labelled "Placeholder 3D model". The label goes away once the files are in place (the dragon scene needs both `dragon.glb` and `lamp.glb`). No code change is needed: add the file and reload.
+The app looks for three files here. If one is missing or unreadable it shows a 3D placeholder built from code. No code change is needed: add the file and reload.
 
 | File | Shown as | Scaled to (units) | Animation clips |
 |---|---|---|---|
 | `ustad.glb` | Ustad Kamil | 4.15 high | `idle`, `listening`, `thinking`, `speaking` |
-| `dragon.glb` | Dragon rising from the lamp | 4.6 high | `rise` (played once, 3.6 s or less), `idle` |
+| `dragon.glb` | Dragon rising from the lamp, in front of the pyramid | 6 high | `rise` (played once, 3.6 s or less), `idle` |
 | `lamp.glb` | Brass lamp | 1.5 high | none, or `idle` |
 
 - **Format:** glTF 2.0 binary (`.glb`), textures embedded. Draco, Meshopt and KTX2 compression are not supported.

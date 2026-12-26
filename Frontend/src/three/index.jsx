@@ -26,13 +26,12 @@ class SceneBoundary extends Component {
 }
 
 /* Shows the 2D fallback until `scene` reports its first frame, and again if WebGL is lost. */
-function SceneShell({ className, fallback, scene, placeholderLabel, onVisible, children }) {
+function SceneShell({ className, fallback, scene, onVisible, children }) {
   const ref = useRef(null);
   const reducedMotion = useReducedMotion();
   const [capable] = useState(() => hasWebGL() && !isLowPower());
   const [failed, setFailed] = useState(false);
   const [drawn, setDrawn] = useState(false);
-  const [placeholder, setPlaceholder] = useState(false);
   const onScreen = useOnScreen(ref);
   const { show_3d: allowed } = useSite();
   const wants3d = allowed && capable && !failed && !reducedMotion;
@@ -54,12 +53,11 @@ function SceneShell({ className, fallback, scene, placeholderLabel, onVisible, c
           <SceneBoundary onError={() => setFailed(true)}>
             <Suspense fallback={null}>
               <div className="mk3d-canvas">
-                {scene({ active: onScreen, onReady, onLost, onPlaceholder: setPlaceholder })}
+                {scene({ active: onScreen, onReady, onLost })}
               </div>
             </Suspense>
           </SceneBoundary>
         )}
-        {placeholderLabel && shows3d && placeholder && <span className="mk3d-label">Placeholder 3D model</span>}
       </div>
       {children}
     </div>
@@ -83,14 +81,14 @@ export function UstadKamil({ state = 'idle', className = '' }) {
   return (
     <SceneShell
       className={className}
-      placeholderLabel
       fallback={<UstadFallback state={current} />}
       scene={(props) => <UstadScene state={current} {...props} />}
     />
   );
 }
 
-export function DragonLamp({ className = '' }) {
+export function DragonLamp({ mode = 'night', className = '' }) {
+  const day = mode === 'day' || mode === 'light';
   // pending -> playing -> done
   const [intro, setIntro] = useState(() => (hasSeenIntro() ? 'done' : 'pending'));
   const reducedMotion = useReducedMotion();
@@ -113,10 +111,9 @@ export function DragonLamp({ className = '' }) {
   return (
     <SceneShell
       className={className}
-      placeholderLabel
       onVisible={onVisible}
-      fallback={<DragonFallback lampOnly={lampOnly} />}
-      scene={(props) => <DragonScene intro={intro} introMs={INTRO_MS} {...props} />}
+      fallback={<DragonFallback day={day} lampOnly={lampOnly} />}
+      scene={(props) => <DragonScene day={day} intro={intro} introMs={INTRO_MS} {...props} />}
     >
       {intro === 'playing' && !reducedMotion && (
         <button type="button" className="mk3d-skip" onClick={() => setIntro('done')}>Skip intro</button>

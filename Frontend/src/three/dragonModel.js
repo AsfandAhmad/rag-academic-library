@@ -4,12 +4,15 @@ import {
   MeshStandardMaterial, Object3D, SphereGeometry, Vector3,
 } from 'three';
 import { SPOUT } from './lampModel';
+import { PYRAMID } from './pyramidModel';
 import { canvasTexture, clamp01, lock, loft, merge, mix, ramp, random, smooth, sweep, tubeGeometry, v3, writeRing } from './shapes';
 
+/* Out of the lamp, round the back of the pyramid, once across its face and up over the top. */
 const PATH = [
-  SPOUT, v3(1.5, 1.45, 0.2), v3(1.12, 1.98, 0.5), v3(0.1, 2.02, 0.62), v3(-0.98, 2.12, 0.4), v3(-1.5, 2.66, -0.05),
-  v3(-1.05, 3.2, -0.5), v3(0, 3.26, -0.55), v3(0.98, 3.44, -0.3), v3(1.36, 4.05, 0.05), v3(1.02, 4.72, 0.35), v3(0.36, 4.92, 0.6),
+  SPOUT, v3(2.1, 1.3, -0.3), v3(3.2, 1.6, -2.2), v3(3.0, 1.9, -5.2), v3(1.2, 2.2, -7.1), v3(-1.5, 2.4, -6.9), v3(-2.8, 2.55, -4.9),
+  v3(-2.2, 2.75, -2.8), v3(-0.3, 3.0, -2.2), v3(1.5, 3.45, -2.8), v3(2.0, 4.2, -4.3), v3(1.1, 4.85, -5.0), v3(0.0, 5.15, -4.1), v3(-0.6, 5.2, -3.1),
 ];
+const GIRTH = 1.45;
 const SAMPLES = 400;
 const RINGS = 150;
 const SIDES = 20;
@@ -20,7 +23,7 @@ function bodyRadius(u) {
   const i = Math.max(1, RADIUS.findIndex(([at]) => at >= u));
   const [a, ra] = RADIUS[i - 1];
   const [b, rb] = RADIUS[i];
-  return mix(ra, rb, smooth(a, b, u));
+  return GIRTH * mix(ra, rb, smooth(a, b, u));
 }
 
 /* One tile of skin: v = 0 is the spine, v = 0.5 the belly. Rows of overlapping scales, plates underneath. */
@@ -251,7 +254,7 @@ export function buildDragon() {
   const path = curve.getSpacedPoints(SAMPLES);
 
   const group = new Group();
-  const bodyGeometry = tubeGeometry(RINGS, SIDES, 13);
+  const bodyGeometry = tubeGeometry(RINGS, SIDES, 18);
   const body = new Mesh(bodyGeometry, mats.skin);
   body.frustumCulled = false;
   group.add(body);
@@ -327,7 +330,7 @@ export function buildDragon() {
       }
       for (let i = RINGS - 1; i >= 0; i -= 1) {
         // The spine faces up, or outwards where the body climbs.
-        wanted.set(centers[i].x * 0.9, 0.9, centers[i].z * 0.5);
+        wanted.set(centers[i].x * 0.9, 0.9, (centers[i].z - PYRAMID.z) * 0.5);
         if (i < RINGS - 1) wanted.normalize().multiplyScalar(0.12).add(spines[i + 1]);
         spines[i].copy(wanted).addScaledVector(tangents[i], -wanted.dot(tangents[i])).normalize();
         side.crossVectors(tangents[i], spines[i]);
@@ -352,7 +355,7 @@ export function buildDragon() {
         holder.matrixAutoUpdate = false;
         holder.matrixWorldNeedsUpdate = true;
         leg.position.set(s * radii[i] * 0.55, -radii[i] * 0.35, 0);
-        leg.scale.setScalar(Math.max(0.01, smooth(0.6, 1.8, headAt - (1 - u) * total)) * 0.95);
+        leg.scale.setScalar(Math.max(0.01, smooth(0.6, 1.8, headAt - (1 - u) * total)) * 0.95 * GIRTH);
         leg.rotation.set(Math.sin(time * 1.5 + u * 9 + s) * 0.16, 0, Math.sin(time * 1.2 + s * 1.4) * 0.08);
       });
 
@@ -366,7 +369,7 @@ export function buildDragon() {
       headY.crossVectors(headZ, headX);
       head.matrixAutoUpdate = false;
       head.matrix.makeBasis(headX, headY, headZ).setPosition(centers[last]);
-      const size = 1.12 * mix(0.2, 1, smooth(0, 0.42, out));
+      const size = 1.12 * GIRTH * mix(0.2, 1, smooth(0, 0.42, out));
       head.matrix.multiply(scaling.makeScale(size, size, size));
       head.matrixWorldNeedsUpdate = true;
 
