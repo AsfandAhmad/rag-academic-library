@@ -4,7 +4,8 @@ import os
 import secrets
 import threading
 
-from core.citations import NOT_FOUND, content_stems, is_order, units
+from core.citations import NOT_FOUND, content_stems, units
+from core.orders import is_order
 
 # Quoting without a language model
 QUOTE_PASSAGES = 3
