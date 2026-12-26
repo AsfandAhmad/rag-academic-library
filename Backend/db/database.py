@@ -80,6 +80,13 @@ class ResearchSettings(Base):
     data    = Column(Text, nullable=False)             # JSON, see docs/CONTRACTS.md
 
 
+class SiteSettings(Base):
+    __tablename__ = "site_settings"
+
+    id   = Column(Integer, primary_key=True)           # always 1
+    data = Column(Text, nullable=False)                # JSON, see core/site.py
+
+
 class Feedback(Base):
     __tablename__ = "feedbacks"
 

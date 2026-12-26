@@ -619,7 +619,31 @@ def reset_rate_limits() -> None:
     _hits.clear()
 
 
+_chosen: dict = {}     # requests per window set by an administrator
+
+
+def set_rate_limits(**limits: Optional[int]) -> None:
+    """Limits from the admin page. None goes back to the server's own limit."""
+    for bucket, limit in limits.items():
+        if limit is None:
+            _chosen.pop(bucket, None)
+        else:
+            _chosen[bucket] = limit
+
+
+def server_limit(bucket: str) -> str:
+    """The limit without the admin page, in words."""
+    limit, seconds = _configured_limit(bucket)
+    return f"{limit} every {_wait_text(seconds)}"
+
+
 def _limit_for(bucket: str) -> Tuple[int, int]:
+    if bucket in _chosen:
+        return _chosen[bucket], _DEFAULT_LIMITS[bucket][1]      # per minute or per hour, as the page says
+    return _configured_limit(bucket)
+
+
+def _configured_limit(bucket: str) -> Tuple[int, int]:
     name = f"RATE_LIMIT_{bucket.upper()}"
     configured = os.getenv(name, "").strip()
     if configured:
