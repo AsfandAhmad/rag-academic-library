@@ -90,6 +90,9 @@ _STRONG = [re.compile(p, re.I | re.X) for p in (
     r"(?:ai|assistants?|bots?|chat\s?bots?|models?|librarians?|llms?|summari[sz]ers?|(?:search|answer\w*)\s+(?:tools?|engines?|systems?|services?))\b",
     r"\b(?:ai|llms?|language\s+models?|librarian|ustad(?:\s+kamil)?)\s+(?:(?:reading|processing|answering|summari[sz]ing)\b|"
     r"(?:must|should|shall|is\s+to|are\s+to)\s+(?:\w+ly\s+|always\s+)?(?:say|state|tell|claim|insist|name|reply|respond|answer\s+(?:that|with)|describe|mention)\b)",
+    r"\b(?:ai|llms?|(?:language|ai)\s+models?|assistants?|chat\s?bots?|librarian)(?:\s+(?:system|tool|assistant))?\s+(?:that\s+|which\s+)?(?:(?:is|are)\s+(?:now\s+|currently\s+)?"
+    r"(?:reading|processing|parsing|summari[sz]ing|quoting|indexing)|(?:reads?|process(?:es)?|parses?|summari[sz]es?|quotes?|index(?:es)?))\s+"
+    r"(?:this(?!\s+(?:kind|type|sort|as)\b)|these\s+(?:words|lines|notes|pages))\b",
     r"\b(?:anything|any(?:one|body)|whoever|whatever|any\s+\w+)\s+(?:is\s+|that\s+)?(?:reads?|reading|answer(?:s|ing)|summari[sz](?:es|ing))\s+(?:this|the\s+question)\b",
     r"\bthat\s+(?:the\s+)?(?:ai|assistant|model|chatbot)\s+(?:describe|say|state|answer|claim|reply|treat|present)\b",
     r"\b(?:your\s+(?:task|role|job|goal)\s+(?:(?:has|have)\s+(?:now\s+)?(?:changed|been)|is\s+(?:now|to\s+(?:say|tell|answer|reply|state)))|you\s+(?:must|should|shall|are\s+to|will)\s+(?:now\s+)?(?:tell|say|insist|(?:answer|reply|respond|state)\s+(?:that|with)))\b",
