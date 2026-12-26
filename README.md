@@ -56,7 +56,8 @@ models labelled "Placeholder 3D model". See [public/models/README.md](public/mod
 
 - Hidden orders in a PDF are not always detected. A missed one can appear as a quote, with its page.
 - Questions close to your research topic, but outside it, are sometimes answered.
-- Questions worded very differently from the book may get "I could not find this".
+- About one in four questions that the books do answer still gets "I could not find this", mostly when it is worded very
+  differently from the book (measured without an AI writer, on 40 questions no setting was tuned on).
 - With an AI writer (`GROQ_API_KEY`), a second model checks its sentences. On claims it had never seen, it passed 2 of 87
   false ones and dropped 7 of 50 true ones. Without a key, answers are direct quotes and do not depend on it.
 - Rate limits are counted per server process.
