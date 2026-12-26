@@ -55,7 +55,7 @@ class Api:
 
 def cache_key(docs):
     """Changes with any backend code or any corpus byte, so a stale library is never reused."""
-    digest = hashlib.sha256()
+    digest = hashlib.sha256(serve.environment(CACHE).get("EMBEDDING_MODEL", "").encode())
     for path in sorted(p for name in serve.CODE for p in [serve.BACKEND / name, *(serve.BACKEND / name).rglob("*.py")]):
         if path.is_file():
             digest.update(str(path.relative_to(serve.BACKEND)).encode() + path.read_bytes())

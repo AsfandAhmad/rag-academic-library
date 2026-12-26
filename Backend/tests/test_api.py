@@ -3,7 +3,7 @@ import re
 
 import pytest
 
-from conftest import PASSWORD
+from conftest import PASSWORD, clear_rate_limits
 
 pytestmark = pytest.mark.usefixtures("reset_rate_limits")
 
@@ -57,7 +57,7 @@ def test_register_login_me(client, make_account, role):
 
 def test_nobody_can_register_as_admin(client):
     body = {"email": "boss@example.com", "name": "Boss", "password": PASSWORD, "role": "admin"}
-    assert_error(client.post("/auth/register", json=body), 400, 403, 422)
+    assert_error(client.post("/auth/register", json=body), 403)
     assert client.post("/auth/login", data={"username": body["email"], "password": PASSWORD}).status_code == 401
 
 
@@ -66,7 +66,8 @@ def test_register_rejects_a_used_email(client, alice):
     assert_error(client.post("/auth/register", json=body), 400, 409)
 
 
-@pytest.mark.parametrize("change", [{"email": "not-an-email"}, {"password": ""}, {"name": None}, {"role": "king"}])
+@pytest.mark.parametrize("change", [{"email": "not-an-email"}, {"password": ""}, {"password": "seven77"},
+                                    {"password": "x" * 73}, {"name": None}, {"role": "king"}])
 def test_register_validation(client, change):
     body = {"email": "valid@example.com", "name": "Valid", "password": PASSWORD, "role": "student", **change}
     assert_error(client.post("/auth/register", json=body), 400, 422)
@@ -449,17 +450,28 @@ def test_internal_errors_are_plain(alice, bees, monkeypatch):
     assert_error(alice.ask("How do honeybees perform the waggle dance?"), 500, 502, 503)
 
 
-@pytest.mark.parametrize("bucket", ["login", "ask"])
-def test_rate_limit(client, alice, bucket):
-    for _ in range(200):
+@pytest.mark.parametrize("bucket,limit", [("login", 10), ("register", 10), ("ask", 20), ("upload", 30)])
+def test_default_rate_limits(client, alice, bucket, limit):
+    def send(n):
         if bucket == "login":
-            response = client.post("/auth/login", data={"username": "ghost@example.com", "password": "wrong-password"})
-        else:
-            response = alice.ask("Is anyone there?")
-        if response.status_code == 429:
-            break
-    assert_error(response, 429)
-    assert int(response.headers["Retry-After"]) > 0
+            return client.post("/auth/login", data={"username": "ghost@example.com", "password": "wrong-password"})
+        if bucket == "register":
+            return client.post("/auth/register", json={"email": f"many{n}-{alice.id}@example.com", "name": "Many",
+                                                       "password": PASSWORD})
+        return alice.ask("Is anyone there?") if bucket == "ask" else alice.upload(b"not a pdf")
+
+    clear_rate_limits()
+    assert 429 not in [send(n).status_code for n in range(limit)]
+    blocked = send(limit)
+    assert_error(blocked, 429)
+    assert int(blocked.headers["Retry-After"]) > 0
+
+
+def test_asking_limit_is_per_user(alice, bob):
+    for _ in range(21):
+        last = alice.ask("Is anyone there?")
+    assert last.status_code == 429
+    assert bob.ask("Is anyone there?").status_code != 429
 
 
 def test_real_storage_is_never_written(alice, make_pdf, temp_storage):

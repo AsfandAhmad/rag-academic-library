@@ -20,11 +20,15 @@ TMP = Path(tempfile.mkdtemp(prefix="maktab-tests-"))
 
 os.environ["APP_ENV"] = "test"
 os.environ["DATABASE_URL"] = f"sqlite+aiosqlite:///{TMP}/test.db"
+os.environ["STORAGE_DIR"] = str(TMP / "storage")
+os.environ["FIGURES_DIR"] = str(TMP / "storage" / "figures")
 os.environ["JWT_SECRET_KEY"] = "test-only-secret-key-that-is-long-enough-0123456789"
 os.environ["VECTOR_BACKEND"] = "local"
 # Empty rather than unset: load_dotenv() then cannot bring in a developer's real keys.
 os.environ["GROQ_API_KEY"] = ""
 os.environ["PINECONE_API_KEY"] = ""
+for name in ("ASK", "UPLOAD", "LOGIN", "REGISTER"):
+    os.environ.pop(f"RATE_LIMIT_{name}", None)  # the defaults are what the tests prove
 
 PASSWORD = "Correct-Horse-42"
 

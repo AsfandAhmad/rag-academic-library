@@ -30,6 +30,7 @@ export default defineConfig({
   reporter: [['list']],
   use: {
     baseURL: `http://localhost:${PORT}`,
+    actionTimeout: 7_000,
     channel: 'chrome',
     launchOptions: { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] },
     contextOptions: { reducedMotion: 'reduce' },
