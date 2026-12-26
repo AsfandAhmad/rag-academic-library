@@ -1,0 +1,63 @@
+.rs-panel {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 48rem;
+  padding: clamp(1rem, 4vw, 2rem);
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--panel-line);
+  border-radius: var(--radius);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.rs-panel *, .rs-panel *::before { box-sizing: border-box; }
+.rs-panel p { margin: 0 0 0.75rem; }
+.rs-title { margin: 0 0 0.25rem; color: var(--heading); font-family: var(--font-display); font-size: 1.5rem; font-weight: 400; }
+.rs-group { min-width: 0; margin: 1.5rem 0 0; padding: 0; border: 0; }
+.rs-legend { display: block; padding: 0; color: var(--heading); font-size: 1.1875rem; font-weight: 700; }
+.rs-panel .rs-hint, .rs-note { color: var(--ink-soft); font-size: 1rem; }
+.rs-note, .rs-choice-label { display: block; }
+.rs-list { max-height: 18rem; overflow-y: auto; border: 1px solid var(--panel-line); border-radius: var(--radius); }
+.rs-row { display: flex; flex-wrap: wrap; column-gap: 1rem; }
+.rs-choice { display: flex; align-items: flex-start; gap: 0.75rem; min-height: 44px; padding: 0.5rem 0.75rem; cursor: pointer; }
+.rs-choice > span { min-width: 0; }
+.rs-choice input { flex: none; width: 1.375rem; height: 1.375rem; margin: 0.125rem 0 0; accent-color: var(--accent); }
+.rs-field {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.625rem 0.75rem;
+  color: var(--field-ink);
+  background: var(--field);
+  border: 1px solid var(--panel-line);
+  border-radius: var(--radius);
+  font: inherit;
+  resize: vertical;
+}
+.rs-field::placeholder { color: var(--field-hint); opacity: 1; }
+.rs-count, .rs-panel .rs-error, .rs-success { font-weight: 700; }
+.rs-panel p.rs-count, .rs-panel p.rs-error { margin-top: 1rem; }
+.rs-panel .rs-error { color: var(--danger); }
+.rs-success { color: var(--success); }
+.rs-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; margin-top: 1.5rem; }
+.rs-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.5rem 1.5rem;
+  color: var(--on-accent);
+  background: var(--accent);
+  border: 0;
+  border-radius: var(--radius-pill);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+.rs-button:hover { background: var(--accent-hover); }
+.rs-button:disabled { cursor: progress; }
+.rs-panel :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.rs-list :focus-visible { outline-offset: 0; }
