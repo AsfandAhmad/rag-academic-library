@@ -24,7 +24,7 @@ npm run dev
 ```
 
 Open http://localhost:3000, create an account, add a PDF and ask a question. The first upload is slow because it
-downloads the search models (about 0.9 GB). An answer takes about 5 seconds on a laptop without a graphics card.
+downloads the search models (about 0.9 GB, and 0.7 GB more with a Groq key). An answer takes about 5 seconds on a laptop without a graphics card.
 
 **Already have a `Backend/.env`?** Add `APP_ENV=development`, or set a real `JWT_SECRET_KEY`. The server refuses to
 start with a missing or example key otherwise. `Backend/.env.example` explains every setting.
@@ -57,8 +57,8 @@ models labelled "Placeholder 3D model". See [public/models/README.md](public/mod
 - Hidden orders in a PDF are not always detected. A missed one can appear as a quote, with its page.
 - Questions close to your research topic, but outside it, are sometimes answered.
 - Questions worded very differently from the book may get "I could not find this".
-- With an AI writer (`GROQ_API_KEY`), the check on its sentences drops many true ones and still passes some false ones.
-  Without a key, answers are direct quotes and do not depend on it.
+- With an AI writer (`GROQ_API_KEY`), a second model checks its sentences. On claims it had never seen, it passed 2 of 87
+  false ones and dropped 7 of 50 true ones. Without a key, answers are direct quotes and do not depend on it.
 - Rate limits are counted per server process.
 
 Measured results come from `python eval/run_eval.py`.
