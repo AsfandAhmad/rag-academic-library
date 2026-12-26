@@ -40,6 +40,21 @@ def units(text: str) -> List[str]:
     return [s for line in text.split("\n") for s in split_sentences(line)]
 
 
+def pieces(text: str, size: int) -> List[str]:
+    """The passage in parts of about `size` words, cut between sentences. Neighbours share one sentence."""
+    sentences, found, start = units(text), [], 0
+    while start < len(sentences):
+        end, count = start + 1, len(sentences[start].split())
+        while end < len(sentences) and count + len(sentences[end].split()) <= size:
+            count += len(sentences[end].split())
+            end += 1
+        found.append(" ".join(sentences[start:end]))
+        if end == len(sentences):
+            break
+        start = max(start + 1, end - 1)
+    return found
+
+
 def stem(word: str) -> str:
     word = word.lower()
     for suffix in ("izations", "ization", "ations", "ation", "ingly", "ments", "ment", "ness", "ions", "ion",

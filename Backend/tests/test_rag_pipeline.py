@@ -38,7 +38,8 @@ from core.context import ResearchContext
 from core.generator import Generator
 from core.pdf_reader import PdfError
 from core.retriever import Retriever
-from core.text import content_stems
+from core.text import content_stems, pieces
+from core.reranker import Reranker
 from db.database import QueryLog, UserRole, engine, init_db
 from routes.auth import get_current_user
 from routes.upload import build_chunks, chunk_units, count_tokens, extract_text_from_pdf, join_lines
@@ -288,6 +289,29 @@ def test_a_question_about_an_amount_needs_a_number_in_the_answer(question):
 def test_a_question_about_a_term_needs_no_number(question):
     chunk = {"text": "The hospital assigns beds, budgets and staff by clinical urgency every morning.", "rerank_score": 0.9}
     assert Generator()._quote(question, [chunk], lambda q, texts: [0.9] * len(texts), 700) != NOT_FOUND
+
+
+def test_pieces_cover_a_passage_and_share_a_sentence():
+    sentences = [f"Sentence number {i} has exactly seven words." for i in range(12)]
+    parts = pieces("\n".join(sentences), 21)
+    assert all(any(s in part for part in parts) for s in sentences)
+    assert all(len(part.split()) <= 21 for part in parts)
+    assert all(a.split(". ")[-1].rstrip(".") in b for a, b in zip(parts, parts[1:]))
+    assert pieces("One " * 90, 60) == [("One " * 90).strip()] and pieces("", 60) == []
+
+
+def test_a_passage_counts_as_much_as_its_best_piece():
+    class Scorer(Reranker):
+        def __init__(self):
+            pass
+
+        def score(self, query, texts):
+            return [0.9 if "closure" in t and len(t.split()) <= 60 else 0.1 for t in texts]
+
+    filler = "\n".join(f"Bullet {i} explains some other term of the language in a few words." for i in range(20))
+    dense, other = {"text": f"{filler}\nA closure remembers its scope.\n{filler}"}, {"text": filler}
+    ranked = Scorer().rerank("What is a closure?", [other, dense])
+    assert ranked[0] is dense and [c["rerank_score"] for c in ranked] == [0.9, 0.1]
 
 
 def test_unrelated_question_is_not_found(client):
