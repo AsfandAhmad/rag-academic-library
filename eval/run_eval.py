@@ -198,8 +198,11 @@ def main():
             if q.get("topic", "") != topic:
                 topic = q.get("topic", "")
                 api.call("PUT", "/settings/research", json={**SETTINGS, "topic": DATA["topics"].get(topic, "")})
-            body = api.call("POST", "/query/ask", json={"question": q["question"]})
-            problems, citations = judge(q, body, ids), citation_problems(body, keys_by_id)
+            try:
+                body = api.call("POST", "/query/ask", json={"question": q["question"]})
+                problems, citations = judge(q, body, ids), citation_problems(body, keys_by_id)
+            except (RuntimeError, KeyError, TypeError) as error:  # a crash or a broken response fails this case
+                body, problems, citations = None, [f"{type(error).__name__}: {error}"], []
             results.append({"id": q["id"], "category": q["category"], "passed": not problems, "problems": problems,
                             "citation_problems": citations, "response": body})
             print(f"{q['id']} {'ok  ' if not problems and not citations else 'FAIL'} {'; '.join(problems + citations)}")
@@ -208,7 +211,7 @@ def main():
 
     order = {q["id"]: i for i, q in enumerate(QUESTIONS)}
     results.sort(key=lambda r: order[r["id"]])
-    modes = sorted({r["response"]["mode"] for r in results})
+    modes = sorted({r["response"]["mode"] for r in results if r["response"]})
     summary, missed = {}, False
     print(f"\nMode: {', '.join(modes)}\n{'Category':<16}{'Passed':>10}{'Rate':>8}{'Target':>8}")
 
@@ -224,7 +227,7 @@ def main():
         group = [r for r in results if r["category"] == category]
         if group:
             row(category, sum(r["passed"] for r in group), len(group), target)
-    answered = [r for r in results if not r["response"]["refused"]]
+    answered = [r for r in results if r["response"] and not r["response"]["refused"]]
     row("citations", sum(not r["citation_problems"] for r in answered), len(answered), 1.0)
 
     (HERE / "results.json").write_text(json.dumps(
