@@ -71,7 +71,7 @@ export default function Navbar() {
               const current = within.some((path) => pathname.startsWith(path));
               return (
                 <li key={to}>
-                  <NavLink to={to} className={({ isActive }) => (isActive || current ? 'nav-link is-active' : 'nav-link')}>
+                  <NavLink to={to} onClick={() => setOpen(false)} className={({ isActive }) => (isActive || current ? 'nav-link is-active' : 'nav-link')}>
                     {label}
                   </NavLink>
                 </li>
