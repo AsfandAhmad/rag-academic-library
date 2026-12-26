@@ -46,7 +46,7 @@ export default defineConfig({
       ],
   webServer: LIVE
     ? [
-        { command: `${PYTHON} eval/serve.py --port ${API_PORT}`, url: `http://127.0.0.1:${API_PORT}/health`, timeout: 180_000, gracefulShutdown: { signal: 'SIGTERM', timeout: 15_000 } },
+        { command: `${PYTHON} eval/serve.py --port ${API_PORT}`, url: `http://127.0.0.1:${API_PORT}/health`, timeout: 180_000 },
         vite,
       ]
     : vite,

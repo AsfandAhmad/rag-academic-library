@@ -8,7 +8,6 @@ import shutil
 import signal
 import subprocess
 import sys
-import tempfile
 import time
 import urllib.error
 import urllib.request
@@ -89,14 +88,15 @@ def main():
     parser.add_argument("--port", type=int, default=8972)
     port = parser.parse_args().port
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
-    with tempfile.TemporaryDirectory(prefix="maktab-live-") as folder:
-        workdir = Path(folder)
-        copy_code(workdir)
-        process = start(workdir, port)
-        try:
-            process.wait()
-        finally:
-            stop(process)
+    workdir = Path(__file__).resolve().parent / ".live"
+    shutil.rmtree(workdir, ignore_errors=True)  # Playwright may kill this script before it can tidy up
+    copy_code(workdir)
+    process = start(workdir, port)
+    try:
+        process.wait()
+    finally:
+        stop(process)
+        shutil.rmtree(workdir, ignore_errors=True)
 
 
 if __name__ == "__main__":

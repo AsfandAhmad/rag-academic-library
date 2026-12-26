@@ -13,7 +13,7 @@ No Groq or Pinecone key is needed. The real database, `Backend/storage` and Pine
 | Browser, real backend and models | `LIVE=1 PYTHON=/path/to/venv/bin/python npm run e2e` | minutes |
 | RAG evaluation | `python eval/run_eval.py` | 2 to 5 min |
 
-Playwright needs Node 20 or newer and Google Chrome. One look and size only:
+Playwright uses the installed Google Chrome. One look and size only:
 `npm run e2e -- --project=mobile-day` (also `mobile-night`, `desktop-day`, `desktop-night`).
 The live browser test needs ports 3001 and 8972 free.
 

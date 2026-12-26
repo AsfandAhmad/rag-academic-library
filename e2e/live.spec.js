@@ -1,10 +1,11 @@
 // The real app end to end: real backend, real models, a real PDF. Run with LIVE=1 (see eval/README.md).
 import { readdirSync } from 'node:fs'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { test, expect } from '@playwright/test'
 import { ask, field, message, navLink } from './fixtures.js'
 
-const STORAGE = join(import.meta.dirname ?? new URL('.', import.meta.url).pathname, '../Backend/storage')
+const STORAGE = fileURLToPath(new URL('../Backend/storage', import.meta.url))
 const SLIDES = join(STORAGE, readdirSync(STORAGE).find((name) => name.includes('e3-chap-09')))
 
 test('register, add a real book, ask, open the cited page', async ({ page }) => {

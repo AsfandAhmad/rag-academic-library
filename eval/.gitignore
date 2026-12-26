@@ -1,3 +1,4 @@
 .cache/
+.live/
 results.json
 __pycache__/

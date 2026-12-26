@@ -32,7 +32,7 @@ for (const [name, target] of Object.entries(PAGES)) {
     target.setup?.(api)
     await page.goto(target.path)
     await target.before?.(page)
-    await expect(page.getByText(target.text).filter({ visible: true }).first()).toBeVisible()
+    await expect(page.getByText(target.text).locator('visible=true').first()).toBeVisible()
     await page.waitForTimeout(700) // the 500 ms theme fade would otherwise be measured half way
 
     await test.step('no sideways scrolling', async () => {
