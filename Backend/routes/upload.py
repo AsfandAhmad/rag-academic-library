@@ -1,7 +1,7 @@
 from fastapi import APIRouter, UploadFile, File, Depends, HTTPException, Form
 from fastapi.responses import FileResponse, Response
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, delete
+from sqlalchemy import delete, select, update
 from collections import Counter
 import asyncio
 import json
@@ -10,13 +10,15 @@ import os
 import re
 import uuid
 from pathlib import Path
+from weakref import WeakValueDictionary
 
 from db.database import get_db, DocChunk, FavoriteDoc, UploadedDoc
-from core.citations import split_sentences
 from core.figures import delete_figures, extract_figures, save_figures
 from core.guardrails import rate_limit, validate_upload
+from core.inputs import RowId, Text, drop_broken_characters
 from core.pdf_reader import PdfError, draw_page, read_pages
 from core.retriever import RetrieverError, get_retriever
+from core.text import split_sentences
 from routes.auth import get_current_user, User
 
 router = APIRouter()
@@ -24,6 +26,7 @@ router = APIRouter()
 # Sizes in estimated model tokens. Both models stop reading at 512, including the question.
 CHUNK_SIZE    = 220
 CHUNK_OVERLAP = 45
+NO_TEXT = "No text was found in this PDF. Scanned pages without a text layer cannot be read."
 MAX_UPLOAD_BYTES = 20 * 1024 * 1024
 UPLOAD_INDEX_TIMEOUT_SECONDS = int(os.getenv("UPLOAD_INDEX_TIMEOUT_SECONDS", "600"))
 
@@ -165,62 +168,129 @@ def _stored_file(doc: UploadedDoc) -> Path:
     return path
 
 
-async def _index(db: AsyncSession, doc: UploadedDoc, pages: list[dict]) -> int:
-    """Store vectors and DocChunk rows of a document (caller commits). Returns the chunk count."""
+async def _delete_vectors(ids: list[str]) -> None:
+    if ids:
+        await run_blocking_upload_step("deleting the document", lambda: get_retriever().delete_by_ids(ids))
+
+
+async def _index(db: AsyncSession, doc: UploadedDoc, pages: list[dict], page_count: int) -> int:
+    """Store the vectors and DocChunk rows of a document and commit. Returns the chunk count.
+
+    409 if the document was deleted, or indexed by someone else, in the meantime. A failure leaves no vectors.
+    """
     chunks = build_chunks(pages, doc.user_id, doc.id)
-    # Known before the slow step, so a failure can be cleaned up.
-    doc.pinecone_ids = json.dumps([c["id"] for c in chunks])
-    await run_blocking_upload_step("indexing the text", lambda: get_retriever().upsert_chunks(chunks))
-    db.add_all([
-        DocChunk(id=c["id"], user_id=doc.user_id, doc_id=doc.id, page=c["metadata"]["page"],
-                 chunk_index=c["metadata"]["chunk"], text=c["text"])
-        for c in chunks
-    ])
-    doc.chunk_count = len(chunks)
+    ids, before = [c["id"] for c in chunks], doc.pinecone_ids
+    try:
+        await run_blocking_upload_step("indexing the text", lambda: get_retriever().upsert_chunks(chunks))
+        claimed = await db.execute(
+            update(UploadedDoc)
+            .where(UploadedDoc.id == doc.id, UploadedDoc.pinecone_ids.is_not_distinct_from(before))
+            .values(pinecone_ids=json.dumps(ids), chunk_count=len(chunks), page_count=page_count)
+            .execution_options(synchronize_session=False)
+        )
+        if not claimed.rowcount:
+            await db.commit()       # nothing was written; a rollback would expire the objects of this request
+            raise HTTPException(status_code=409, detail="This document was deleted while it was being added.")
+        db.add_all([
+            DocChunk(id=c["id"], user_id=doc.user_id, doc_id=doc.id, page=c["metadata"]["page"],
+                     chunk_index=c["metadata"]["chunk"], text=c["text"])
+            for c in chunks
+        ])
+        await db.commit()
+    except Exception:
+        await db.rollback()
+        try:
+            await _delete_vectors(ids)
+        except HTTPException as exc:
+            print(f"Vectors of document {doc.id} could not be removed: {exc.detail}")
+        raise
     return len(chunks)
 
 
-async def index_older_documents(db: AsyncSession, docs: list[UploadedDoc]) -> None:
-    """Re-index documents uploaded before DocChunk existed; without this they could not be searched."""
+_older_locks: WeakValueDictionary[int, asyncio.Lock] = WeakValueDictionary()
+
+
+async def index_older_documents(db: AsyncSession, docs: list[UploadedDoc]) -> dict[int, str]:
+    """Re-index documents uploaded before DocChunk existed; without this they could not be searched.
+
+    Returns {doc id: explanation} for those that cannot be read. They are remembered and not tried again.
+    """
     older = [d for d in docs if d.pinecone_ids]
     if not older:
-        return
+        return {}
     result = await db.execute(select(DocChunk.doc_id).where(DocChunk.doc_id.in_([d.id for d in older])).distinct())
     indexed = set(result.scalars().all())
+    unreadable = {}
     for doc in older:
-        if doc.id in indexed or not doc.stored_path or not Path(doc.stored_path).is_file():
+        if doc.id in indexed:
             continue
-        old_ids = json.loads(doc.pinecone_ids)
-        data = await asyncio.to_thread(Path(doc.stored_path).read_bytes)
-        pages, doc.page_count = await run_blocking_upload_step("reading an older PDF", extract_text_from_pdf, data)
-        await _index(db, doc, pages)
+        problem = doc.problem
+        if not problem:
+            lock = _older_locks.setdefault(doc.id, asyncio.Lock())
+            async with lock:        # simultaneous questions wait for the first one
+                problem = await _index_older(db, doc)
+        if problem:
+            unreadable[doc.id] = f"“{doc.filename}” cannot be searched. {problem}"
+    return unreadable
+
+
+async def _index_older(db: AsyncSession, doc: UploadedDoc) -> str | None:
+    """Returns what is wrong with the document, if anything."""
+    now = (await db.execute(
+        select(UploadedDoc).where(UploadedDoc.id == doc.id).execution_options(populate_existing=True)
+    )).scalar_one_or_none()
+    done = await db.scalar(select(DocChunk.id).where(DocChunk.doc_id == doc.id).limit(1))
+    if now is None or done or now.problem:
+        return now and now.problem
+    old_ids = json.loads(doc.pinecone_ids)
+    try:
+        data = await asyncio.to_thread(Path(doc.stored_path or "").read_bytes)
+        pages, page_count = await run_blocking_upload_step("reading an older PDF", extract_text_from_pdf, data)
+        problem = None if pages else NO_TEXT
+    except OSError:
+        problem = "Its file is no longer available. Please delete it and upload it again."
+    except HTTPException as exc:
+        print(f"Older document {doc.id} skipped: {exc.detail}")
+        if exc.status_code != 400:
+            return exc.detail      # not the PDF's fault, so the next question tries again
+        problem = exc.detail
+    if problem:
+        await db.execute(update(UploadedDoc).where(UploadedDoc.id == doc.id).values(problem=problem))
         await db.commit()
-        await asyncio.to_thread(get_retriever().delete_by_ids, old_ids)
+        return problem
+    try:
+        await _index(db, doc, pages, page_count)
+    except HTTPException as exc:
+        if exc.status_code == 409:
+            return None      # deleted in the meantime
+        raise
+    await _delete_vectors(old_ids)
+    return None
 
 
-async def _remove(db: AsyncSession, doc: UploadedDoc, vector_ids: str | None) -> None:
+async def _remove(db: AsyncSession, doc: UploadedDoc) -> None:
     """Delete a document and everything derived from it."""
-    ids = json.loads(vector_ids or "[]")
-    if ids:
-        await run_blocking_upload_step("deleting the document", lambda: get_retriever().delete_by_ids(ids))
+    ids = json.loads(doc.pinecone_ids or "[]")
+    await _delete_vectors(ids)
+    # The row goes first: from here on nobody can finish indexing it.
+    latest = await db.scalar(delete(UploadedDoc).where(UploadedDoc.id == doc.id).returning(UploadedDoc.pinecone_ids))
     await delete_figures(db, doc.id)
     await db.execute(delete(DocChunk).where(DocChunk.doc_id == doc.id))
     await db.execute(delete(FavoriteDoc).where(FavoriteDoc.doc_id == doc.id))
-    await db.execute(delete(UploadedDoc).where(UploadedDoc.id == doc.id))
-    stored_path = doc.stored_path
     await db.commit()
-    if stored_path:
+    await _delete_vectors([i for i in json.loads(latest or "[]") if i not in ids])      # indexed a moment ago
+    if doc.stored_path:
         try:
-            Path(stored_path).unlink(missing_ok=True)
+            Path(doc.stored_path).unlink(missing_ok=True)
         except OSError as exc:
-            print(f"Could not delete {stored_path}: {exc}")
+            print(f"Could not delete {doc.stored_path}: {exc}")
 
 
 @router.post("/pdf", dependencies=[Depends(rate_limit("upload"))])
 async def upload_pdf(
     file:         UploadFile = File(...),
-    category:     str | None = Form(None),
-    description:  str | None = Form(None),
+    category:     Text | None = Form(None),
+    description:  Text | None = Form(None),
     current_user: User = Depends(get_current_user),
     db:           AsyncSession = Depends(get_db)
 ):
@@ -231,15 +301,15 @@ async def upload_pdf(
             status_code=413, detail=f"This file is too large (the limit is {MAX_UPLOAD_BYTES // 1024 // 1024} MB).")
     # The limited reader goes first: validate_upload parses real PDFs inside the server process.
     reading = "reading the PDF"
+    name = drop_broken_characters(file.filename or "")
     if b"%PDF-" in file_bytes[:1024]:
         pages, page_count = await run_blocking_upload_step(reading, extract_text_from_pdf, file_bytes)
-        filename = await run_blocking_upload_step(reading, validate_upload, file.filename or "", file_bytes)
+        filename = await run_blocking_upload_step(reading, validate_upload, name, file_bytes)
     else:
-        await run_blocking_upload_step(reading, validate_upload, file.filename or "", file_bytes)
+        await run_blocking_upload_step(reading, validate_upload, name, file_bytes)
         raise HTTPException(status_code=400, detail="This file is not a PDF.")
     if not pages:
-        raise HTTPException(
-            status_code=400, detail="No text was found in this PDF. Scanned pages without a text layer cannot be read.")
+        raise HTTPException(status_code=400, detail=NO_TEXT)
 
     # The user's filename is only for display and never becomes part of a path.
     stored_path = STORAGE_DIR / f"{uuid.uuid4().hex}.pdf"
@@ -251,26 +321,22 @@ async def upload_pdf(
     db.add(doc)
     # Committed before the slow steps so that indexing does not hold SQLite's write lock.
     await db.commit()
+    db.expunge(doc)     # stays readable after a rollback
 
     try:
         await run_blocking_upload_step("saving the file", _write_file, stored_path, file_bytes)
-        chunk_count = await _index(db, doc, pages)
-        await db.commit()
+        chunk_count = await _index(db, doc, pages, page_count)
     except Exception:
-        vector_ids = doc.pinecone_ids
-        await db.rollback()
-        await db.refresh(doc)
-        try:
-            await _remove(db, doc, vector_ids)
-        except HTTPException:
-            # The vector service is down: still remove our own rows, so nothing can point at the stray vectors.
-            await _remove(db, doc, None)
+        await _remove(db, doc)
         raise
 
     figure_count = 0
     try:
         figures = await run_blocking_upload_step("reading the figures", extract_figures, file_bytes)
         figure_count = await save_figures(db, current_user.id, doc.id, figures)
+        await db.flush()
+        if await db.scalar(select(UploadedDoc.id).where(UploadedDoc.id == doc.id)) is None:
+            await delete_figures(db, doc.id)
         await db.commit()
     except Exception as exc:
         # The text is already searchable; missing figures must not lose the document.
@@ -380,7 +446,7 @@ async def get_stats(
 
 @router.get("/{doc_id}/preview")
 async def get_doc_preview(
-    doc_id:       int,
+    doc_id:       RowId,
     current_user: User = Depends(get_current_user),
     db:           AsyncSession = Depends(get_db)
 ):
@@ -393,8 +459,8 @@ async def get_doc_preview(
 
 @router.get("/{doc_id}/pages/{number}")
 async def get_page_image(
-    doc_id:       int,
-    number:       int,
+    doc_id:       RowId,
+    number:       RowId,
     current_user: User = Depends(get_current_user),
     db:           AsyncSession = Depends(get_db)
 ):
@@ -410,7 +476,7 @@ async def get_page_image(
 @router.get("/{doc_id}/download")
 @router.get("/docs/{doc_id}/download")
 async def download_doc(
-    doc_id:       int,
+    doc_id:       RowId,
     current_user: User = Depends(get_current_user),
     db:           AsyncSession = Depends(get_db)
 ):
@@ -424,7 +490,7 @@ async def download_doc(
 
 @router.post("/{doc_id}/favorite")
 async def toggle_favorite(
-    doc_id:       int,
+    doc_id:       RowId,
     current_user: User = Depends(get_current_user),
     db:           AsyncSession = Depends(get_db)
 ):
@@ -450,12 +516,12 @@ async def toggle_favorite(
 @router.delete("/{doc_id}")
 @router.delete("/docs/{doc_id}")
 async def delete_doc(
-    doc_id:       int,
+    doc_id:       RowId,
     current_user: User = Depends(get_current_user),
     db:           AsyncSession = Depends(get_db)
 ):
     doc = await _own_doc(db, current_user, doc_id)
     filename = doc.filename
-    await _remove(db, doc, doc.pinecone_ids)
+    await _remove(db, doc)
 
     return {"message": f"Document '{filename}' deleted successfully"}

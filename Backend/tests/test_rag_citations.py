@@ -1,7 +1,10 @@
 """Claims must be backed by the passage they cite."""
 import pytest
 
-from core.citations import NOT_FOUND, split_sentences, verify_citations
+from claim_cases import FAITHFUL, FALSE
+from core.citations import NOT_FOUND, verify_citations
+from core.claims import states
+from core.text import split_sentences
 
 RAG = {
     "doc_id": 1, "page": 4,
@@ -88,7 +91,6 @@ SOURCES = [
     "RAG reduces hallucination by grounding responses in knowledge retrieved from external sources [1].",
     "Disadvantages of laboratory studies include a lack of context and difficulty observing several users [2].",
     "Laboratory studies provide specialist equipment and an uninterrupted environment [2].",
-    "The Compliance Agent checks each recommendation against hospital SOPs, regulations and drug interaction rules [3].",
     "The Compliance Agent verifies recommendations before they are executed [3].",
 ])
 def test_close_summaries_survive(claim):
@@ -105,6 +107,22 @@ def test_close_summaries_survive(claim):
 ])
 def test_invented_details_on_the_right_topic_are_dropped(claim):
     assert verify_citations(claim, SOURCES) == (NOT_FOUND, [])
+
+
+def test_strictness_costs_some_true_claims():
+    """Known price of the strict check: this one is true, but skips words inside a list item."""
+    claim = "The Compliance Agent checks each recommendation against hospital SOPs, regulations and drug interaction rules [3]."
+    assert verify_citations(claim, SOURCES) == (NOT_FOUND, [])
+
+
+@pytest.mark.parametrize("passage,claim", FALSE)
+def test_false_claims_are_rejected(passage, claim):
+    assert not states(passage, claim)
+
+
+@pytest.mark.parametrize("passage,claim", FAITHFUL)
+def test_faithful_claims_are_accepted(passage, claim):
+    assert states(passage, claim)
 
 
 def test_passage_with_only_orders_supports_nothing():

@@ -8,7 +8,7 @@ from reportlab.lib.utils import ImageReader
 from reportlab.pdfgen import canvas
 
 import routes.figures
-from core.citations import content_stems
+from core.text import content_stems
 from test_rag_pipeline import DANCE, FakeReranker, app, ask, client, login, upload  # noqa: F401  (fixtures)
 
 pytestmark = pytest.mark.skipif(

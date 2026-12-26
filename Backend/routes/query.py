@@ -12,6 +12,7 @@ from core.context import load_context, out_of_scope_reason, prompt_conditions, r
 from core.figures import related_figures
 from core.generator import GenerationError, get_generator
 from core.guardrails import check_question, rate_limit, sanitize_passage
+from core.inputs import RowId, Text
 from core.reranker import get_reranker
 from core.retriever import RetrieverError, get_retriever
 from routes.auth import get_current_user, User
@@ -26,7 +27,7 @@ EMPTY_LIBRARY = "Your library is empty. Please upload a PDF first, then ask your
 
 
 class QueryRequest(BaseModel):
-    question: str
+    question: Text
     doc_ids:  Optional[List[int]] = None  # optional: search only these documents
 
 
@@ -83,7 +84,9 @@ async def _answer(db: AsyncSession, user: User, question: str, requested: Option
     if not doc_ids:
         return refuse("not_found")
 
-    await index_older_documents(db, [d for d in docs if d.id in doc_ids])
+    unreadable = await index_older_documents(db, [d for d in docs if d.id in doc_ids])
+    if len(unreadable) == len(doc_ids):
+        return refuse("not_found", " ".join(unreadable.values()))
     passages = await asyncio.to_thread(_retrieve, question, user.id, doc_ids, ctx.threshold)
     outside = await asyncio.to_thread(out_of_scope_reason, question, ctx, scorer, passages)
     if outside:
@@ -210,7 +213,7 @@ async def get_query_history(
 
 @router.get("/history/{query_id}")
 async def get_query_history_item(
-    query_id:     int,
+    query_id:     RowId,
     current_user: User = Depends(get_current_user),
     db:           AsyncSession = Depends(get_db)
 ):
@@ -219,7 +222,7 @@ async def get_query_history_item(
 
 @router.delete("/history/{query_id}")
 async def delete_query_history_item(
-    query_id:      int,
+    query_id:      RowId,
     current_user: User = Depends(get_current_user),
     db:           AsyncSession = Depends(get_db)
 ):

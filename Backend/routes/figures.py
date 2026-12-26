@@ -4,6 +4,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from core.figures import figure_path
+from core.inputs import RowId
 from db.database import Figure, User, get_db
 from routes.auth import get_current_user
 
@@ -12,7 +13,7 @@ router = APIRouter()
 
 @router.get("/{figure_id}/image")
 async def get_figure_image(
-    figure_id:    int,
+    figure_id:    RowId,
     current_user: User = Depends(get_current_user),
     db:           AsyncSession = Depends(get_db)
 ):

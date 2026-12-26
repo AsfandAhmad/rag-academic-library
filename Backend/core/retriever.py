@@ -8,7 +8,7 @@ import time
 
 import numpy as np
 
-from core.citations import STOPWORDS, words
+from core.text import STOPWORDS, words
 from core.embedder import get_embedder
 from db.database import engine
 

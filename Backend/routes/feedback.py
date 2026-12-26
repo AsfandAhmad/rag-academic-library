@@ -4,6 +4,7 @@ from sqlalchemy import select, func
 from pydantic import BaseModel, Field
 from typing import Optional
 
+from core.inputs import Text
 from db.database import get_db, Feedback, QueryLog
 from routes.auth import get_current_user, require_role, User, UserRole
 
@@ -14,7 +15,7 @@ MAX_COMMENT_LENGTH = 1000
 class FeedbackRequest(BaseModel):
     query_id: int = Field(ge=1, le=2**63 - 1)
     rating:   int             # 1 = thumbs up, 0 = thumbs down
-    comment:  Optional[str] = Field(None, max_length=MAX_COMMENT_LENGTH)
+    comment:  Optional[Text] = Field(None, max_length=MAX_COMMENT_LENGTH)
 
 class FeedbackResponse(BaseModel):
     id:      int

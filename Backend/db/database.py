@@ -109,6 +109,7 @@ class UploadedDoc(Base):
     downloads    = Column(Integer, default=0)
     read_count   = Column(Integer, default=0)
     page_count   = Column(Integer, default=0)
+    problem      = Column(Text, nullable=True)        # why an older document could not be read
 
 
 class FavoriteDoc(Base):
@@ -138,6 +139,7 @@ async def _ensure_columns(conn):
         "uploaded_docs": {
             "category": "VARCHAR", "description": "TEXT", "preview_text": "TEXT", "stored_path": "VARCHAR",
             "downloads": "INTEGER DEFAULT 0", "read_count": "INTEGER DEFAULT 0", "page_count": "INTEGER DEFAULT 0",
+            "problem": "TEXT",
         },
         "query_logs": {"payload": "TEXT"},
     }

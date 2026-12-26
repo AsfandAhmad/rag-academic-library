@@ -12,7 +12,9 @@ import json
 import resource
 import sqlite3
 import threading
+import time
 import zlib
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -31,10 +33,12 @@ import core.pdf_reader
 import core.retriever
 import routes.query
 import routes.upload
-from core.citations import NOT_FOUND, content_stems
+from core.citations import NOT_FOUND
 from core.context import ResearchContext
 from core.generator import Generator
+from core.pdf_reader import PdfError
 from core.retriever import Retriever
+from core.text import content_stems
 from db.database import QueryLog, UserRole, engine, init_db
 from routes.auth import get_current_user
 from routes.upload import build_chunks, chunk_units, count_tokens, extract_text_from_pdf, join_lines
@@ -253,6 +257,19 @@ def test_extractive_answer_quotes_the_part_that_was_asked_for(client):
     pdf.save()
     upload(client, out.getvalue(), "studies.pdf")
     assert "lack of context" in ask(client, "What are the disadvantages of laboratory studies?")["answer"]
+
+
+def test_titles_and_references_are_not_quoted_instead_of_an_answer():
+    title = "Waggle Dance Communication of Honeybees Among Flowers"
+    entry = "Seeley, T. D. (2010). Honeybees communicate the location of flowers. Journal of Bee Dance, 12(3), 45-67."
+    fact = "Honeybees communicate the location of flowers by dancing on the comb."
+    page = {"doc_id": 1, "page": 1, "rerank_score": 0.99}
+
+    def quote(*lines):
+        return Generator()._quote(DANCE, [{**page, "text": "\n".join(lines)}], FakeReranker().score, 700)
+    assert quote(entry, fact) == quote(fact, entry) == f"“{fact}” [1]"
+    assert quote(title, entry, fact) == f"“{fact}” [1]"
+    assert quote(entry) != NOT_FOUND       # still quoted when there is nothing better
 
 
 def test_unrelated_question_is_not_found(client):
@@ -682,6 +699,101 @@ def test_slow_work_does_not_block_other_requests(client, monkeypatch):
         release.set()
         worker.join()
     assert result["chunks"] == 2
+
+
+def make_older(*doc_ids):
+    """Turn documents into ones uploaded before chunks were stored."""
+    conn = sqlite3.connect(engine.url.database)
+    with conn:
+        for doc_id in doc_ids:
+            conn.execute("DELETE FROM doc_chunks WHERE doc_id = ?", (doc_id,))
+            conn.execute("DELETE FROM chunk_vectors WHERE id LIKE ?", (f"{doc_id}-%",))
+            conn.execute("UPDATE uploaded_docs SET pinecone_ids = ?, page_count = 0 WHERE id = ?", (f'["old_{doc_id}"]', doc_id))
+    conn.close()
+
+
+def vectors_of(doc_id):
+    return rows("SELECT id FROM chunk_vectors WHERE id LIKE ?", f"{doc_id}-%")
+
+
+def test_unreadable_older_document_does_not_stop_the_others(client, monkeypatch):
+    bees, broken = upload(client)["document_id"], upload(client, VOLCANO, "broken.pdf")["document_id"]
+    make_older(bees, broken)
+    real, read = routes.upload.extract_text_from_pdf, []
+
+    def reader(data):
+        read.append(data)
+        if data == VOLCANO:
+            raise PdfError("This PDF is too long. The limit is 500 pages.")
+        return real(data)
+    monkeypatch.setattr(routes.upload, "extract_text_from_pdf", reader)
+
+    assert ask(client, DANCE)["sources"][0]["doc_id"] == bees
+    assert ask(client, DANCE)["refused"] is False
+    assert read.count(VOLCANO) == 1       # remembered
+    alone = ask(client, "Why does basaltic lava flow quickly?", doc_ids=[broken])
+    assert alone["refused"] and alone["sources"] == []
+    assert alone["answer"] == "“broken.pdf” cannot be searched. This PDF is too long. The limit is 500 pages."
+    assert read.count(VOLCANO) == 1
+
+
+def test_older_document_whose_file_is_gone_is_explained(client, tmp_path):
+    doc_id = upload(client)["document_id"]
+    make_older(doc_id)
+    for path in tmp_path.glob("*.pdf"):
+        path.unlink()
+    assert "Its file is no longer available" in ask(client, DANCE)["answer"]
+
+
+def test_simultaneous_questions_index_an_older_document_once(client, monkeypatch):
+    doc_id = upload(client)["document_id"]
+    make_older(doc_id)
+    real, read = routes.upload.extract_text_from_pdf, []
+
+    def slow(data):
+        read.append(data)
+        time.sleep(0.3)
+        return real(data)
+    monkeypatch.setattr(routes.upload, "extract_text_from_pdf", slow)
+    with ThreadPoolExecutor(6) as pool:
+        answers = list(pool.map(lambda _: ask(client, DANCE), range(6)))
+    assert all(not a["refused"] for a in answers)
+    assert len(read) == 1
+    assert rows("SELECT count(*) FROM doc_chunks WHERE doc_id = ?", doc_id) == [(2,)]
+    assert len(vectors_of(doc_id)) == 2
+    assert client.delete(f"/upload/{doc_id}").status_code == 200
+    assert vectors_of(doc_id) == []
+
+
+@pytest.mark.parametrize("older", [False, True])
+def test_deleting_a_document_while_it_is_indexed(client, monkeypatch, older):
+    if older:
+        make_older(upload(client)["document_id"])
+    started, release = threading.Event(), threading.Event()
+    real = Retriever.upsert_chunks
+
+    def slow(self, chunks):
+        real(self, chunks)
+        started.set()
+        assert release.wait(10)
+    monkeypatch.setattr(Retriever, "upsert_chunks", slow)
+    send = (lambda: client.post("/query/ask", json={"question": DANCE})) if older else (
+        lambda: client.post("/upload/pdf", files={"file": ("bees.pdf", BEES, "application/pdf")}))
+    with ThreadPoolExecutor(1) as pool:
+        busy = pool.submit(send)
+        assert started.wait(10)
+        try:
+            doc_id = client.get("/upload/my-docs").json()[0]["id"]
+            assert client.delete(f"/upload/{doc_id}").status_code == 200
+        finally:
+            release.set()
+        response = busy.result()
+    if older:
+        assert response.json()["refused"]
+    else:
+        assert (response.status_code, response.json()["detail"]) == (409, "This document was deleted while it was being added.")
+    assert client.get("/upload/my-docs").json() == [] and vectors_of(doc_id) == []
+    assert rows("SELECT count(*) FROM doc_chunks WHERE doc_id = ?", doc_id) == [(0,)]
 
 
 # ─── History ──────────────────────────────────────────────

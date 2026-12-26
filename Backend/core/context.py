@@ -6,6 +6,7 @@ from dataclasses import dataclass, field, fields
 from functools import lru_cache
 from typing import Callable, List, Optional
 
+from core.inputs import drop_broken_characters
 from db.database import ResearchSettings
 
 THRESHOLDS = {"relaxed": 0.15, "balanced": 0.35, "strict": 0.7}
@@ -36,12 +37,20 @@ class ResearchContext:
         return MAX_TOKENS[self.answer_length]
 
 
+def _repaired(value):
+    if isinstance(value, list):
+        return [_repaired(v) for v in value]
+    return drop_broken_characters(value) if isinstance(value, str) else value
+
+
 async def load_context(db, user_id: int) -> ResearchContext:
     row = await db.get(ResearchSettings, user_id)
     if row is None:
         return ResearchContext()
     names = {f.name for f in fields(ResearchContext)}
-    return ResearchContext(**{k: v for k, v in json.loads(row.data).items() if k in names})
+    # Text saved before broken characters were rejected would make every question fail.
+    saved = {k: _repaired(v) for k, v in json.loads(row.data).items() if k in names}
+    return ResearchContext(**saved)
 
 
 def subject_key(subject: Optional[str]) -> str:
