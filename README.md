@@ -7,7 +7,7 @@ When the evidence is missing, it says "I could not find this in your library."
 
 **Contents:** [Run it](#run-it) · [Architecture](#architecture) · [Adding a book](#pipeline-1-adding-a-book) ·
 [Answering a question](#pipeline-2-answering-a-question) · [Tech stack](#tech-stack) · [What was added](#what-was-added-to-the-original-project) ·
-[User interface](#user-interface) · [Security](#security) · [API](#api) · [Results](#measured-results) ·
+[User interface](#user-interface) · [Admin panel](#admin-panel) · [Security](#security) · [API](#api) · [Results](#measured-results) ·
 [Known limits](#known-limits) · [Tests](#tests) · [Folders](#where-things-are)
 
 ## Run it
@@ -211,6 +211,7 @@ Pinecone get keyword search only until they are uploaded again. **Neither servic
 | Book choice in chat | Ignored | Respected |
 | Hidden orders in PDFs | No protection | Detected and removed, though not always |
 | Privacy | Users could list and download each other's files | Books, figures, chats and settings are private |
+| Website settings | Only in code | Admin panel |
 | Interface | Upload page was broken | Rebuilt with day and night looks, phone layout and 3D |
 | Tests | Scripts that needed keys | Automated tests and a question set that measures answers |
 
@@ -234,6 +235,7 @@ Pinecone get keyword search only until they are uploaded again. **Neither servic
 | Read | `/read/:docId` | Read a book page by page. Citations open the cited page |
 | Saved chats | `/saved` | Open or delete earlier answers |
 | Settings | `/settings` | Theme, text size, contrast and research settings |
+| Admin | `/admin` | Change the whole website. Only administrators see it |
 
 - **Day and night** share one set of colours in `Frontend/src/styles/tokens.css`. Your choice is remembered.
 - **3D is optional.** Scenes load separately and one at a time. A 2D drawing is shown without WebGL, on weak devices, or
@@ -243,6 +245,34 @@ Pinecone get keyword search only until they are uploaded again. **Neither servic
 
 **3D models:** `dragon.glb`, `ustad.glb` and `lamp.glb` go in `public/models/`. Until they are there, the site shows built-in
 models labelled "Placeholder 3D model". See [public/models/README.md](public/models/README.md).
+
+## Admin panel
+
+Administrators get an extra **Admin** page. Changes apply to the whole website at once, without a restart.
+
+![Admin panel](docs/images/admin-night.jpg)
+
+| Part | What can be changed |
+|---|---|
+| Website | Name, line under the welcome title, and an announcement on every page |
+| Access | Turn new accounts, adding books or asking questions on and off |
+| Look | Theme for new visitors, and 3D scenes on or off |
+| Answers | Strictness and answer length for readers without research settings of their own |
+| Limits | Largest book (up to 20 MB), questions per minute, books per hour |
+| Accounts | Search accounts and make someone a student, faculty member or administrator |
+
+It also shows how many accounts, books, questions and votes there are, and whether Groq and Pinecone are in use.
+API keys are never shown or changed there; they stay in `Backend/.env`.
+
+**Make the first administrator:** create an account on the website, then run this in `Backend` with the virtual
+environment active. Sign out and in again to see the page.
+
+```bash
+python make_admin.py you@example.com
+```
+
+Nobody can register as an administrator, and the last one cannot be removed. Administrators cannot read other people's
+books or chats.
 
 ## Security
 
@@ -264,6 +294,8 @@ models labelled "Placeholder 3D model". See [public/models/README.md](public/mod
 | `GET` and `PUT /settings/research` | Research settings |
 | `GET /figures/{id}/image` | One figure |
 | `POST /feedback/` | Rate an answer |
+| `GET /site` | Public website settings |
+| `GET` and `PUT /admin/settings`, `GET /admin/overview`, `GET /admin/users`, `PUT /admin/users/{id}/role` | Administrators only |
 
 FastAPI's interactive list is at http://localhost:8000/docs. Exact shapes are in [docs/CONTRACTS.md](docs/CONTRACTS.md).
 

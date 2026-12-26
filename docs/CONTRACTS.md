@@ -17,6 +17,9 @@ GET /settings/research/options -> `{documents: [{id, filename, category}], subje
 POST /upload/pdf (multipart file, category, description) -> `{message, filename, pages, chunks, figures, document_id}`
 GET /upload/docs/all, /upload/my-docs -> own documents only, each adds `page_count`
 GET /upload/{id}/pages/{n} -> PNG of that page. GET /figures/{id}/image -> PNG
+GET /site (no sign-in) -> `{site_name, tagline, announcement, allow_registration, uploads_enabled, asking_enabled, max_upload_mb, default_theme, show_3d}`
+Administrators only (others get 403): GET|PUT /admin/settings -> the above plus `{questions_per_minute, uploads_per_hour, default_strictness, default_answer_length}`;
+GET /admin/overview; GET /admin/users?search= -> `{total, users: [{id, name, email, role, books, questions}]}`; PUT /admin/users/{id}/role `{role}`
 Existing auth, stats, delete, favourite, feedback routes keep their shapes. Self-registration: student or faculty only.
 
 ## Python interfaces (stubs exist; the owner fills them in, everyone else calls them)
