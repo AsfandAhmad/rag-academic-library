@@ -8,6 +8,7 @@ import asyncio, json, re, time
 
 from db.database import get_db, QueryLog, UploadedDoc
 from core.citations import NOT_FOUND, remove_orders, verify_citations
+from core.site import load_site
 from core.context import load_context, out_of_scope_reason, prompt_conditions, resolve_doc_ids
 from core.figures import related_figures
 from core.generator import GenerationError, get_generator
@@ -141,6 +142,9 @@ async def ask_question(
     if len(question) > MAX_QUESTION_LENGTH:
         raise HTTPException(
             status_code=400, detail=f"This question is too long (the limit is {MAX_QUESTION_LENGTH} characters).")
+
+    if not (await load_site(db)).asking_enabled:
+        raise HTTPException(status_code=403, detail="Asking questions is turned off at the moment. Please try again later.")
 
     start_time = time.time()
     try:

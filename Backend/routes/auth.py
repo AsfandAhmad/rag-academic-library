@@ -16,6 +16,7 @@ from pydantic import AfterValidator, BaseModel, EmailStr
 
 from core.guardrails import rate_limit
 from core.inputs import Text
+from core.site import load_site
 from db.database import get_db, User, UserRole
 
 logger = logging.getLogger(__name__)
@@ -167,6 +168,8 @@ async def find_accounts(db: AsyncSession, email: str) -> list[User]:
 async def register(data: RegisterRequest, db: AsyncSession = Depends(get_db)):
     if data.role not in (UserRole.student, UserRole.faculty):
         raise HTTPException(status_code=403, detail="You can only register as a student or faculty member.")
+    if not (await load_site(db)).allow_registration:
+        raise HTTPException(status_code=403, detail="New accounts are turned off at the moment.")
 
     already_registered = HTTPException(status_code=400, detail="This email is already registered. Please sign in instead.")
     if await find_accounts(db, data.email):

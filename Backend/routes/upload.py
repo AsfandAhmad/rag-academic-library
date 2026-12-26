@@ -17,6 +17,7 @@ from core.figures import delete_figures, extract_figures, save_figures
 from core.guardrails import rate_limit, validate_upload
 from core.inputs import RowId, Text, drop_broken_characters
 from core.pdf_reader import PdfError, draw_page, read_pages
+from core.site import load_site
 from core.retriever import RetrieverError, get_retriever
 from core.text import split_sentences
 from routes.auth import get_current_user, User
@@ -294,11 +295,15 @@ async def upload_pdf(
     current_user: User = Depends(get_current_user),
     db:           AsyncSession = Depends(get_db)
 ):
+    site = await load_site(db)
+    if not site.uploads_enabled:
+        raise HTTPException(status_code=403, detail="Adding books is turned off at the moment. Please try again later.")
     # One byte over the limit is enough to know that the file is too large.
-    file_bytes = await file.read(MAX_UPLOAD_BYTES + 1)
-    if len(file_bytes) > MAX_UPLOAD_BYTES:
+    max_bytes = min(site.max_upload_mb * 1024 * 1024, MAX_UPLOAD_BYTES)
+    file_bytes = await file.read(max_bytes + 1)
+    if len(file_bytes) > max_bytes:
         raise HTTPException(
-            status_code=413, detail=f"This file is too large (the limit is {MAX_UPLOAD_BYTES // 1024 // 1024} MB).")
+            status_code=413, detail=f"This file is too large (the limit is {max_bytes // 1024 // 1024} MB).")
     # The limited reader goes first: validate_upload parses real PDFs inside the server process.
     reading = "reading the PDF"
     name = drop_broken_characters(file.filename or "")

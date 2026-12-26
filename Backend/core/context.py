@@ -7,6 +7,7 @@ from functools import lru_cache
 from typing import Callable, List, Optional
 
 from core.inputs import drop_broken_characters
+from core.site import load_site
 from db.database import ResearchSettings
 
 THRESHOLDS = {"relaxed": 0.15, "balanced": 0.3, "strict": 0.5}
@@ -46,7 +47,8 @@ def _repaired(value):
 async def load_context(db, user_id: int) -> ResearchContext:
     row = await db.get(ResearchSettings, user_id)
     if row is None:
-        return ResearchContext()
+        site = await load_site(db)
+        return ResearchContext(strictness=site.default_strictness, answer_length=site.default_answer_length)
     names = {f.name for f in fields(ResearchContext)}
     # Text saved before broken characters were rejected would make every question fail.
     saved = {k: _repaired(v) for k, v in json.loads(row.data).items() if k in names}
