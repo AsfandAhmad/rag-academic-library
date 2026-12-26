@@ -31,10 +31,11 @@ import core.pdf_reader
 import core.retriever
 import routes.query
 import routes.upload
-from core.citations import NOT_FOUND, content_stems
+from core.citations import NOT_FOUND
 from core.context import ResearchContext
 from core.generator import Generator
 from core.retriever import Retriever
+from core.text import content_stems
 from db.database import QueryLog, UserRole, engine, init_db
 from routes.auth import get_current_user
 from routes.upload import build_chunks, chunk_units, count_tokens, extract_text_from_pdf, join_lines

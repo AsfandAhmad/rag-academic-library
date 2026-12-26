@@ -12,11 +12,11 @@ import uuid
 from pathlib import Path
 
 from db.database import get_db, DocChunk, FavoriteDoc, UploadedDoc
-from core.citations import split_sentences
 from core.figures import delete_figures, extract_figures, save_figures
 from core.guardrails import rate_limit, validate_upload
 from core.pdf_reader import PdfError, draw_page, read_pages
 from core.retriever import RetrieverError, get_retriever
+from core.text import split_sentences
 from routes.auth import get_current_user, User
 
 router = APIRouter()
