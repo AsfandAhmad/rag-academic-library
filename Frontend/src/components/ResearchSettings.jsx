@@ -219,7 +219,8 @@ export default function ResearchSettings() {
         <div className="rs-group">
           <label className="rs-legend" htmlFor="rs-conditions">Extra conditions (optional)</label>
           <p className="rs-hint" id="rs-conditions-hint">
-            How you would like answers written. {form.conditions.length} of {CONDITIONS_LIMIT} characters used.
+            How you would like answers written. Used only when an AI writer is connected; direct quotes from your
+            books ignore this. {form.conditions.length} of {CONDITIONS_LIMIT} characters used.
           </p>
           <textarea
             id="rs-conditions"

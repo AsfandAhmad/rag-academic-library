@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useRef } from 'react';
+import { Suspense, useLayoutEffect, useRef } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
@@ -11,8 +11,6 @@ import UstadFace from './UstadFace';
 function Backdrop({ mode }) {
   return (
     <div className="scene-layer" aria-hidden="true">
-      <div className="sky sky-night" />
-      <div className="sky sky-day" />
       <ErrorBoundary silent><SceneBackground mode={mode} /></ErrorBoundary>
     </div>
   );
@@ -38,7 +36,8 @@ export default function Layout() {
   const onSignIn = pathname === '/login';
   const showsMenu = signedIn && !onSignIn;
 
-  useEffect(() => {
+  // Before the pages' own effects, so the chat can scroll to its latest question afterwards.
+  useLayoutEffect(() => {
     if (previous.current === pathname) return;
     previous.current = pathname;
     window.scrollTo(0, 0);

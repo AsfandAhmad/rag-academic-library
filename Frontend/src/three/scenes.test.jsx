@@ -60,6 +60,21 @@ afterEach(() => {
 });
 
 describe('2D fallback', () => {
+  it('keeps the flat sky, with its sun and moon as separate layers, behind the 3D one', async () => {
+    const { SceneBackground } = await load();
+    const { container } = render(<SceneBackground mode="day" />);
+    const shell = container.firstChild;
+    expect(shell.dataset.render).toBe('2d');
+    expect(container.querySelectorAll('.sky-land')).toHaveLength(2);
+    expect(container.querySelectorAll('.sky-orb')).toHaveLength(2);
+    await drawFirstFrame('background');
+    expect(shell.dataset.render).toBe('3d');
+    expect(container.querySelectorAll('.sky-land')).toHaveLength(2);
+    setReduced(true);
+    expect(shell.dataset.render).toBe('2d');
+    expect(screen.queryByTestId('background-3d')).toBeNull();
+  });
+
   it('is shown while 3D loads and until the first frame is drawn', async () => {
     const { UstadKamil } = await load();
     const { container } = render(<UstadKamil />);
