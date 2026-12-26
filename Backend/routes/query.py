@@ -94,7 +94,7 @@ async def _answer(db: AsyncSession, user: User, question: str, requested: Option
 
     draft = await asyncio.to_thread(
         get_generator().generate, question, passages, scorer, prompt_conditions(ctx), ctx.max_tokens)
-    answer, cited = await asyncio.to_thread(verify_citations, draft, passages, scorer)
+    answer, cited = await asyncio.to_thread(verify_citations, draft, passages)
     if not cited:
         return refuse("not_found")
 

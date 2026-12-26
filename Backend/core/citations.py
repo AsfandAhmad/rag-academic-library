@@ -1,15 +1,14 @@
 """Checks every citation against the retrieved text. Owner: agent A."""
 import re
-from typing import Callable, List, Optional, Set, Tuple
+from typing import List, Set, Tuple
 
 NOT_FOUND = "I could not find this in your library."
 
-# Share of a claim's content words that must occur close together in the cited passage.
-SUPPORT = 0.65
-# A paraphrase may fall below SUPPORT if the reranker also ties the claim to that passage.
-PARAPHRASE_SUPPORT = 0.5
-PARAPHRASE_SCORE = 0.9
-WINDOW = 3
+# Words of a claim that its passage does not contain: one, or this share of a long claim. The reranker is no
+# help here: it scores "related", and gave most invented claims about the right topic more than 0.9.
+MAX_NEW_WORDS = 1
+MAX_NEW_SHARE = 0.15
+WINDOW_WORDS = 60       # the claim's words must occur this close together
 
 STOPWORDS = frozenset("""
 a about above after again all also although am an and any are as at be because been before being below between both
@@ -18,6 +17,9 @@ how i if in into is it its itself just may me might more most must my of off on 
 s same shall she should so some such t than that the their them then there these they this those through to too under
 until up upon us very was we were what when where which while who whom whose why will with within would you your
 """.split())
+# Linking words a summary may add without adding a fact.
+GENERIC = frozenset("""according allow base become call consist contain describe enable example give help however include
+involve let make mean namely provide refer say several state therefore use various way""".split())
 NEGATIONS = frozenset("not no never cannot without neither nor none n't".split())
 NUMBER_WORDS = {w: str(i) for i, w in enumerate(
     "zero one two three four five six seven eight nine ten eleven twelve".split())}
@@ -140,7 +142,7 @@ def evidence(chunk: dict) -> str:
     return "\n".join(s for s in units(chunk["text"]) if not is_order(s))
 
 
-def is_supported(claim: str, chunk: dict, scorer: Optional[Callable] = None) -> bool:
+def is_supported(claim: str, chunk: dict) -> bool:
     """True when the cited passage really says this: wording, numbers, names and negation all agree."""
     text = evidence(chunk)
     if len(claim) > 20 and _flat(claim) in _flat(text):
@@ -152,23 +154,31 @@ def is_supported(claim: str, chunk: dict, scorer: Optional[Callable] = None) -> 
         return False
     claim = _PAGE_MENTION.sub("", claim)
 
-    wanted = content_stems(claim)
+    wanted, sentences = content_stems(claim), units(text)
     # "one" is usually a pronoun, so it is not treated as a figure to check.
-    if not wanted or not _numbers(re.sub(r"\bone\b", "", claim, flags=re.I)) <= _numbers(text):
+    if not wanted or not sentences or not _numbers(re.sub(r"\bone\b", "", claim, flags=re.I)) <= _numbers(text):
         return False
     if not _names(claim) <= {stem(w) for w in words(text)}:
         return False
 
-    sentences = units(text)
-    windows = [" ".join(sentences[i:i + WINDOW]) for i in range(max(1, len(sentences) - WINDOW + 1))]
-    overlap, window = max(((len(wanted & content_stems(w)) / len(wanted), w) for w in windows), key=lambda x: x[0])
-    if overlap < PARAPHRASE_SUPPORT:
+    window = max(_windows(sentences), key=lambda w: len(wanted & content_stems(" ".join(w))))
+    new = wanted - content_stems(" ".join(window)) - {stem(w) for w in GENERIC}
+    if len(new) > max(MAX_NEW_WORDS, MAX_NEW_SHARE * len(wanted)) or 2 * len(new) >= len(wanted):
         return False
+    closest = max(window, key=lambda s: len(wanted & content_stems(s)))
+    return _negated(claim) == _negated(closest)
 
-    closest = max(units(window), key=lambda s: len(wanted & content_stems(s)))
-    if _negated(claim) != _negated(closest):
-        return False
-    return overlap >= SUPPORT or (scorer is not None and scorer(claim, [window])[0] >= PARAPHRASE_SCORE)
+
+def _windows(sentences: List[str]) -> List[List[str]]:
+    """Runs of neighbouring sentences of about WINDOW_WORDS words, one starting at each sentence."""
+    windows = []
+    for start in range(len(sentences)):
+        end, count = start + 1, len(sentences[start].split())
+        while end < len(sentences) and count + len(sentences[end].split()) <= WINDOW_WORDS:
+            count += len(sentences[end].split())
+            end += 1
+        windows.append(sentences[start:end])
+    return windows
 
 
 def _claims(line: str) -> List[Tuple[str, List[int]]]:
@@ -193,7 +203,7 @@ def _normalise_markers(answer: str) -> str:
         lambda m: "".join(f"[{n}]" for n in re.findall(r"\d+", m.group(1))), answer, flags=re.I)
 
 
-def verify_citations(answer: str, chunks: List[dict], scorer: Optional[Callable] = None) -> Tuple[str, List[dict]]:
+def verify_citations(answer: str, chunks: List[dict]) -> Tuple[str, List[dict]]:
     """Drop unsupported claims, renumber [n]. -> (clean answer, cited chunks in index order)."""
     order: List[int] = []
     lines = []
@@ -208,7 +218,7 @@ def verify_citations(answer: str, chunks: List[dict], scorer: Optional[Callable]
                 if not 1 <= n <= len(chunks):
                     continue
                 chunk = chunks[n - 1]
-                if (_flat(claim[1:-1]) in _flat(evidence(chunk))) if quoted else is_supported(claim, chunk, scorer):
+                if (_flat(claim[1:-1]) in _flat(evidence(chunk))) if quoted else is_supported(claim, chunk):
                     good.append(n)
             if not good:
                 continue
