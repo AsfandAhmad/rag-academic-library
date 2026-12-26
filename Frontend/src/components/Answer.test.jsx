@@ -24,6 +24,15 @@ describe('Answer', () => {
     expect(screen.getByText(/A claim \[3\]\./)).toBeTruthy();
   });
 
+  it('shows sources of older saved chats as plain text', () => {
+    const old = { ...source, doc_id: null, score: null };
+    const { container } = show({ answer: 'A claim [1].', refused: false, mode: null, sources: [old, { ...old, index: 2, page: null }] });
+    expect(screen.getByText('[1] Intro to IR, page 4')).toBeTruthy();
+    expect(screen.getByText('[2] Intro to IR')).toBeTruthy();
+    expect(screen.queryByRole('link')).toBeNull();
+    expect(container.textContent).not.toMatch(/null|NaN|undefined|%/);
+  });
+
   it('shows markup in an answer as text', () => {
     const { container } = show({ answer: '<img src=x onerror=alert(1)>', refused: false, mode: 'llm', sources: [] });
     expect(container.querySelector('img')).toBeNull();

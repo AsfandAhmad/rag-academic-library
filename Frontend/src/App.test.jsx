@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 
 const api = vi.hoisted(() => ({}));
 vi.mock('./apis/axios', () => {
@@ -114,6 +114,23 @@ describe('asking', () => {
     expect(state()).toBe('thinking');
     answer({ data: REPLY });
     await waitFor(() => expect(state()).toBe('speaking'));
+  });
+
+  it('stays calm while a first answer is slow', async () => {
+    api.askQuestion.mockReturnValue(new Promise(() => {}));
+    open('/chat');
+    const box = await screen.findByLabelText('Tell Ustad your research topic');
+    vi.useFakeTimers();
+    try {
+      fireEvent.change(box, { target: { value: 'index' } });
+      fireEvent.click(screen.getByRole('button', { name: 'Find' }));
+      expect(screen.queryByText(/Still reading/)).toBeNull();
+      act(() => { vi.advanceTimersByTime(60000); });
+      expect(screen.getByText(/Still reading/)).toBeTruthy();
+      expect(screen.queryByRole('alert')).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('searches only the chosen books', async () => {

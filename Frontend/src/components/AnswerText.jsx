@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { bookTitle, readPath } from '../lib/format';
+import { readPath, sourceLabel } from '../lib/format';
 
 const TOKEN = /(\*\*[^*\n]+\*\*|\[\d+\](?!\())/g;
 
@@ -8,12 +8,12 @@ function inline(text, sources) {
     const cite = /^\[(\d+)\]$/.exec(part);
     if (cite) {
       const source = sources.find((s) => s.index === Number(cite[1]));
-      if (!source) return part;
+      if (!source?.doc_id) return part;
       return (
         <Link
           key={i} className="cite" to={readPath(source.doc_id, source.page)}
-          aria-label={`Source ${source.index}: ${bookTitle(source.filename)}, page ${source.page}`}
-          title={`${bookTitle(source.filename)}, page ${source.page}`}
+          aria-label={`Source ${source.index}: ${sourceLabel(source)}`}
+          title={sourceLabel(source)}
         >
           [{source.index}]
         </Link>

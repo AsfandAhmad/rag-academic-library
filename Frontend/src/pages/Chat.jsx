@@ -17,6 +17,7 @@ const STARTERS = [
   ['Summarise a chapter', 'Summarise the chapter on '],
 ];
 const SPEAKING_MS = 4000;
+const SLOW_MS = 10000;
 
 function Starters({ onPick }) {
   return (
@@ -25,6 +26,23 @@ function Starters({ onPick }) {
         <li key={label}><button type="button" className="starter" onClick={() => onPick(text)}>{label}</button></li>
       ))}
     </ul>
+  );
+}
+
+function Thinking() {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setSlow(true), SLOW_MS);
+    return () => clearTimeout(timer);
+  }, []);
+  return (
+    <div className="message from-ustad">
+      <UstadFace />
+      <div className="bubble thinking">
+        <p>Searching your books<span aria-hidden="true"><i /><i /><i /></span></p>
+        {slow && <p>Still reading. The first question about a book can take a minute or two.</p>}
+      </div>
+    </div>
   );
 }
 
@@ -138,12 +156,7 @@ export default function Chat() {
             </div>
           )}
           {messages.map((message) => <Message key={message.id} message={message} onRetry={retry} />)}
-          {pending && (
-            <div className="message from-ustad">
-              <UstadFace />
-              <div className="bubble thinking">Searching your books<span aria-hidden="true"><i /><i /><i /></span></div>
-            </div>
-          )}
+          {pending && <Thinking />}
         </div>
         <div className="composer">
           <BookPicker docs={books.data || []} value={docIds} onChange={setDocIds} />

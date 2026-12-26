@@ -15,6 +15,8 @@ export function shortDate(iso) {
   return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', ...(sameYear ? {} : { year: 'numeric' }) });
 }
 
+export const sourceLabel = (source) => `${bookTitle(source.filename)}${source.page ? `, page ${source.page}` : ''}`;
+
 export const readPath = (docId, page) => `/read/${docId}${page ? `?page=${page}` : ''}`;
 
 /* One plain sentence for any failed request. */
