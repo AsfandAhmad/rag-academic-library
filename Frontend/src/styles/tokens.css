@@ -1,0 +1,23 @@
+/* Design tokens. Night is the default, day is :root.light. Text pairs meet WCAG AA (4.5:1). */
+:root {
+  --ink: #fdf6e6;            /* body text on --panel */
+  --ink-soft: #dccfb4;       /* secondary text on --panel */
+  --heading: #f6d77c;
+  --panel: rgba(29, 15, 31, 0.94);
+  --panel-solid: #1d0f1f;
+  --panel-line: #c79a3c;
+  --field: #fffdf5; --field-ink: #2b1712; --field-hint: #6b5648;
+  --accent: #c2321c; --accent-hover: #a52814; --on-accent: #ffffff;
+  --danger: #ff9d8c; --success: #8fe0b0; --focus: #ffd866;
+  --sky-top: #0b1233; --sky-bottom: #2b3a78; --sand: #5a3a26;
+  --gold: #d9a63a; --teal: #1f8f8a; --lacquer: #8f1710;
+  --font-display: "Marcellus", Georgia, serif;
+  --font-body: "Alegreya Sans", system-ui, sans-serif;
+  --text-base: 1.0625rem; --radius: 12px; --radius-pill: 999px; --fade: 500ms ease;
+}
+:root.light {
+  --ink: #2b1712; --ink-soft: #5c4335; --heading: #7a1a10;
+  --panel: rgba(255, 247, 230, 0.95); --panel-solid: #fff7e6; --panel-line: #b98522;
+  --danger: #9c1c0c; --success: #1c6440; --focus: #0b5c8a;
+  --sky-top: #3f7fbd; --sky-bottom: #f3dfb0; --sand: #c98544;
+}

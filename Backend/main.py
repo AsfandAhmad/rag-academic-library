@@ -5,7 +5,7 @@ from dotenv import load_dotenv
 from pathlib import Path
 
 from db.database import init_db
-from routes import auth, upload, query, feedback
+from routes import auth, upload, query, feedback, settings, figures
 
 # Load .env file from Backend directory
 env_path = Path(__file__).parent / '.env'
@@ -41,6 +41,8 @@ app.include_router(auth.router,     prefix="/auth",     tags=["Authentication"])
 app.include_router(upload.router,   prefix="/upload",   tags=["Upload"])
 app.include_router(query.router,    prefix="/query",    tags=["Query"])
 app.include_router(feedback.router, prefix="/feedback", tags=["Feedback"])
+app.include_router(settings.router, prefix="/settings", tags=["Settings"])
+app.include_router(figures.router,  prefix="/figures",  tags=["Figures"])
 
 @app.get("/")
 async def root():

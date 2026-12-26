@@ -163,10 +163,26 @@ export const getAllDocs = () =>
 // QUERY
 // ─────────────────────────────────────────────
 
-export const askQuestion = (question) =>
+export const askQuestion = (question, docIds = []) =>
   API.post("/query/ask", {
     question,
+    ...(docIds.length ? { doc_ids: docIds } : {}),
   });
+
+export const getHistoryItem = (id) =>
+  API.get(`/query/history/${encodeURIComponent(id)}`);
+
+// Images need the auth header, so they are fetched as blobs.
+export const getImageBlob = (url) =>
+  API.get(url, { responseType: "blob" }).then((res) => res.data);
+
+export const getPageImage = (docId, page) =>
+  getImageBlob(`/upload/${docId}/pages/${page}`);
+
+// Research context settings
+export const getResearchSettings = () => API.get("/settings/research");
+export const saveResearchSettings = (data) => API.put("/settings/research", data);
+export const getResearchOptions = () => API.get("/settings/research/options");
 
 export const getHistory = () =>
   API.get("/query/history");

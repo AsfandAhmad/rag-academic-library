@@ -87,3 +87,6 @@ dmypy.json
 
 # Cython
 cython_debug/
+
+# Extracted figures and test data
+storage/figures/

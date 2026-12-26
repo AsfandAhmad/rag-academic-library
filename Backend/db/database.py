@@ -44,7 +44,40 @@ class QueryLog(Base):
     answer        = Column(Text, nullable=False)
     sources       = Column(Text, nullable=True)       # JSON string of sources
     response_time = Column(Float, nullable=True)      # seconds
+    payload       = Column(Text, nullable=True)       # JSON of the full /query/ask response
     created_at    = Column(DateTime, default=datetime.utcnow)
+
+
+class DocChunk(Base):
+    __tablename__ = "doc_chunks"
+
+    id          = Column(String, primary_key=True)     # same id as the vector
+    user_id     = Column(Integer, nullable=False, index=True)
+    doc_id      = Column(Integer, nullable=False, index=True)
+    page        = Column(Integer, nullable=False)
+    chunk_index = Column(Integer, nullable=False)
+    text        = Column(Text, nullable=False)
+
+
+class Figure(Base):
+    __tablename__ = "figures"
+
+    id          = Column(Integer, primary_key=True, index=True)
+    user_id     = Column(Integer, nullable=False, index=True)
+    doc_id      = Column(Integer, nullable=False, index=True)
+    page        = Column(Integer, nullable=False)
+    caption     = Column(Text, nullable=True)
+    nearby_text = Column(Text, nullable=True)
+    image_path  = Column(String, nullable=False)
+    width       = Column(Integer, nullable=True)
+    height      = Column(Integer, nullable=True)
+
+
+class ResearchSettings(Base):
+    __tablename__ = "research_settings"
+
+    user_id = Column(Integer, primary_key=True)
+    data    = Column(Text, nullable=False)             # JSON, see docs/CONTRACTS.md
 
 
 class Feedback(Base):
@@ -73,6 +106,7 @@ class UploadedDoc(Base):
     stored_path  = Column(String, nullable=True)
     downloads    = Column(Integer, default=0)
     read_count   = Column(Integer, default=0)
+    page_count   = Column(Integer, default=0)
 
 
 class FavoriteDoc(Base):
@@ -93,26 +127,24 @@ async def init_db():
     """Create all tables on startup."""
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
-        await _ensure_uploaded_doc_columns(conn)
+        await _ensure_columns(conn)
 
 
-async def _ensure_uploaded_doc_columns(conn):
-    """Add missing columns for UploadedDoc when using SQLite without migrations."""
-    result = await conn.execute(text("PRAGMA table_info(uploaded_docs)"))
-    existing = {row[1] for row in result.fetchall()}
-
-    columns = {
-        "category": "ALTER TABLE uploaded_docs ADD COLUMN category VARCHAR",
-        "description": "ALTER TABLE uploaded_docs ADD COLUMN description TEXT",
-        "preview_text": "ALTER TABLE uploaded_docs ADD COLUMN preview_text TEXT",
-        "stored_path": "ALTER TABLE uploaded_docs ADD COLUMN stored_path VARCHAR",
-        "downloads": "ALTER TABLE uploaded_docs ADD COLUMN downloads INTEGER DEFAULT 0",
-        "read_count": "ALTER TABLE uploaded_docs ADD COLUMN read_count INTEGER DEFAULT 0",
+async def _ensure_columns(conn):
+    """Add columns missing from older SQLite databases (there are no migrations)."""
+    wanted = {
+        "uploaded_docs": {
+            "category": "VARCHAR", "description": "TEXT", "preview_text": "TEXT", "stored_path": "VARCHAR",
+            "downloads": "INTEGER DEFAULT 0", "read_count": "INTEGER DEFAULT 0", "page_count": "INTEGER DEFAULT 0",
+        },
+        "query_logs": {"payload": "TEXT"},
     }
-
-    for name, stmt in columns.items():
-        if name not in existing:
-            await conn.execute(text(stmt))
+    for table, columns in wanted.items():
+        result = await conn.execute(text(f"PRAGMA table_info({table})"))
+        existing = {row[1] for row in result.fetchall()}
+        for name, kind in columns.items():
+            if name not in existing:
+                await conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {name} {kind}"))
 
 
 async def get_db():

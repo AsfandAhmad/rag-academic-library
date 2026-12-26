@@ -17,6 +17,9 @@ pypdf2==3.0.1
 langchain==0.2.1
 langchain-community==0.2.1
 
+pdfplumber==0.11.11      # locate figures and captions
+pypdfium2==5.16.0        # render pages and figures
+
 # Embeddings (SciBERT)
 sentence-transformers==3.0.0
 torch==2.3.0
@@ -36,6 +39,8 @@ httpx==0.27.0
 python-dotenv==1.0.1
 pydantic==2.7.1
 pydantic-settings==2.2.1
+email-validator==2.4.0
+numpy<2
 
 # ArXiv API (free library database)
 arxiv==2.1.0
