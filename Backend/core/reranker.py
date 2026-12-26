@@ -3,17 +3,20 @@ from typing import List, Dict
 import threading
 import torch
 
-# Cross-encoder for re-ranking (implements SEER concept from paper)
-RERANKER_MODEL = "cross-encoder/ms-marco-MiniLM-L-6-v2"
+# Decides whether a passage answers the question, also when it is worded differently (SEER concept from paper).
+EVIDENCE_MODEL = "mixedbread-ai/mxbai-rerank-base-v1"
+# Much faster, and only good at shared wording. The topic check and the figure check are calibrated on it.
+MATCH_MODEL = "cross-encoder/ms-marco-MiniLM-L-6-v2"
 
 
 class Reranker:
+    model_name = EVIDENCE_MODEL
     _instance = None
     _lock = threading.Lock()
 
     def __init__(self):
-        print(f"🔄 Loading re-ranker: {RERANKER_MODEL}")
-        self.model = CrossEncoder(RERANKER_MODEL, max_length=512)
+        print(f"🔄 Loading re-ranker: {self.model_name}")
+        self.model = CrossEncoder(self.model_name, max_length=512)
         print("✅ Re-ranker loaded")
 
     @classmethod
@@ -30,7 +33,7 @@ class Reranker:
         # Similar lengths together, so short texts are not padded to the longest one.
         order = sorted(range(len(texts)), key=lambda i: len(texts[i]))
         scores = self.model.predict(
-            [(query, texts[i]) for i in order], activation_fct=torch.nn.Sigmoid(), show_progress_bar=False)
+            [(query, texts[i]) for i in order], batch_size=12, activation_fct=torch.nn.Sigmoid(), show_progress_bar=False)
         by_index = dict(zip(order, scores))
         return [float(by_index[i]) for i in range(len(texts))]
 
@@ -42,5 +45,15 @@ class Reranker:
         return sorted(unique, key=lambda c: c["rerank_score"], reverse=True)[:top_k]
 
 
+class Matcher(Reranker):
+    model_name = MATCH_MODEL
+    _instance = None
+    _lock = threading.Lock()
+
+
 def get_reranker() -> Reranker:
     return Reranker.get_instance()
+
+
+def get_matcher() -> Matcher:
+    return Matcher.get_instance()

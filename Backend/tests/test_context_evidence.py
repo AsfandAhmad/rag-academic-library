@@ -146,6 +146,7 @@ def test_malaria_question_under_a_diabetes_topic(library, monkeypatch):
     scorer = SubjectScorer()
     monkeypatch.setattr(core.retriever, "get_embedder", FakeEmbedder)
     monkeypatch.setattr(routes.query, "get_reranker", lambda: scorer)
+    monkeypatch.setattr(routes.query, "get_matcher", lambda: scorer)
     check_malaria_case(library)
 
 

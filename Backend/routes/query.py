@@ -13,7 +13,7 @@ from core.figures import related_figures
 from core.generator import GenerationError, get_generator
 from core.guardrails import check_question, rate_limit, sanitize_passage
 from core.inputs import RowId, Text
-from core.reranker import get_reranker
+from core.reranker import get_matcher, get_reranker
 from core.retriever import RetrieverError, get_retriever
 from routes.auth import get_current_user, User
 from routes.upload import index_older_documents
@@ -21,6 +21,7 @@ from routes.upload import index_older_documents
 router = APIRouter()
 
 MAX_QUESTION_LENGTH = 2000
+MAX_CANDIDATES = 12      # the evidence model needs about 0.3 seconds for each
 MAX_PASSAGES = 5
 EXCERPT_LENGTH = 300
 EMPTY_LIBRARY = "Your library is empty. Please upload a PDF first, then ask your question again."
@@ -45,7 +46,7 @@ class QueryResponse(BaseModel):
 
 def _retrieve(question: str, user_id: int, doc_ids: List[int], threshold: float) -> List[dict]:
     """Passages relevant enough to count as evidence, best first. Judged on the cleaned text, which is all we use."""
-    found  = get_retriever().search(question, user_id=user_id, doc_ids=doc_ids)
+    found  = get_retriever().search(question, user_id=user_id, doc_ids=doc_ids, top_k=MAX_CANDIDATES)
     ranked = get_reranker().rerank(question, remove_orders(found, sanitize_passage), top_k=MAX_PASSAGES)
     return [c for c in ranked if c["rerank_score"] >= threshold]
 
@@ -81,6 +82,7 @@ async def _answer(db: AsyncSession, user: User, question: str, requested: Option
 
     # Loading a model and scoring are slow, so they stay off the event loop.
     scorer = (await asyncio.to_thread(get_reranker)).score
+    matcher = (await asyncio.to_thread(get_matcher)).score
     if not doc_ids:
         return refuse("not_found")
 
@@ -88,7 +90,7 @@ async def _answer(db: AsyncSession, user: User, question: str, requested: Option
     if len(unreadable) == len(doc_ids):
         return refuse("not_found", " ".join(unreadable.values()))
     passages = await asyncio.to_thread(_retrieve, question, user.id, doc_ids, ctx.threshold)
-    outside = await asyncio.to_thread(out_of_scope_reason, question, ctx, scorer, passages)
+    outside = await asyncio.to_thread(out_of_scope_reason, question, ctx, matcher, passages)
     if outside:
         return refuse("out_of_scope", outside)
     if not passages:
@@ -102,7 +104,7 @@ async def _answer(db: AsyncSession, user: User, question: str, requested: Option
 
     pages = list(dict.fromkeys((c["doc_id"], c["page"]) for c in cited))
     try:
-        figures = await related_figures(db, user.id, answer, pages, scorer)
+        figures = await related_figures(db, user.id, answer, pages, matcher)
     except Exception as exc:
         print(f"Related figures skipped: {type(exc).__name__}: {exc}")
         figures = []

@@ -139,6 +139,7 @@ def app(monkeypatch, tmp_path):
     monkeypatch.delenv("GROQ_API_KEY", raising=False)
     monkeypatch.setattr(core.retriever, "get_embedder", FakeEmbedder)
     monkeypatch.setattr(routes.query, "get_reranker", FakeReranker)
+    monkeypatch.setattr(routes.query, "get_matcher", FakeReranker)
     monkeypatch.setattr(Retriever, "_instance", None)
     monkeypatch.setattr(Generator, "_instance", None)
     # Present once the real guardrails are merged; every test shares one client address.

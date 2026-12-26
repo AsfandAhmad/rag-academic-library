@@ -88,7 +88,7 @@ class FakeCrossEncoder:
 
 
 def reset_singletons():
-    for module, name in (("embedder", "Embedder"), ("reranker", "Reranker"),
+    for module, name in (("embedder", "Embedder"), ("reranker", "Reranker"), ("reranker", "Matcher"),
                          ("retriever", "Retriever"), ("generator", "Generator")):
         cls = getattr(sys.modules.get(f"core.{module}"), name, None)
         if cls is not None and hasattr(cls, "_instance"):

@@ -9,7 +9,7 @@ from typing import Callable, List, Optional
 from core.inputs import drop_broken_characters
 from db.database import ResearchSettings
 
-THRESHOLDS = {"relaxed": 0.15, "balanced": 0.35, "strict": 0.7}
+THRESHOLDS = {"relaxed": 0.1, "balanced": 0.22, "strict": 0.5}
 MAX_TOKENS = {"short": 256, "medium": 700, "long": 1400}
 LENGTH_RULES = {
     "short": "Keep the answer to two or three sentences.",
@@ -87,7 +87,7 @@ OTHER_QUESTIONS = [
 WEIGHTS = {"suffix": 1.66, "prefix": 1.46, "label": 1.10}
 BIAS = -1.6
 # Mean suffix and prefix signal of OTHER_SUBJECTS against OTHER_QUESTIONS, precomputed because it takes seconds.
-# All of these numbers belong to cross-encoder/ms-marco-MiniLM-L-6-v2: refit them if the reranker changes.
+# All of these numbers belong to cross-encoder/ms-marco-MiniLM-L-6-v2: refit them if get_matcher() changes.
 PANEL_BASELINE = (1.724, -5.546)
 
 STOPWORDS = set(
@@ -176,7 +176,7 @@ def evidence_fit(question: str, passage: str, topic: str, scorer: Callable) -> f
     """Above 0 means the question and the passage that answers it belong to the topic.
 
     Many passages never name their subject, so the topic only has to beat unrelated subjects. The weights and
-    the zero point were chosen on tests/topic_cases.py TUNE, for the same reranker as above.
+    the zero point were chosen on tests/topic_cases.py TUNE, for the same model as above.
     """
     subjects, pair = [topic, *OTHER_SUBJECTS], f"{question} {passage}"
     finds = [_logit(scorer(s, [pair])[0]) for s in subjects]

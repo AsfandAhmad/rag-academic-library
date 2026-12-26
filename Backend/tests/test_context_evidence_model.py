@@ -12,7 +12,7 @@ os.environ.setdefault("DATABASE_URL", f"sqlite+aiosqlite:///{tempfile.mkdtemp()}
 
 import topic_cases
 from core.context import ResearchContext, out_of_scope_reason
-from core.reranker import get_reranker
+from core.reranker import get_matcher
 
 pytestmark = pytest.mark.slow
 
@@ -23,7 +23,7 @@ MIN_ON_TOPIC_ALLOWED = 0.80
 
 
 def test_neighbouring_subjects_on_held_out_cases():
-    scorer = get_reranker().score
+    scorer = get_matcher().score
     cases = topic_cases.load(topic_cases.HELD_OUT)
     wrong = {True: [], False: []}
     start = time.perf_counter()
