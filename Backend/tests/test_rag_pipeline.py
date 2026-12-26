@@ -273,6 +273,23 @@ def test_titles_and_references_are_not_quoted_instead_of_an_answer():
     assert quote(entry) != NOT_FOUND       # still quoted when there is nothing better
 
 
+@pytest.mark.parametrize("question", [
+    "How many beds does the hospital have?", "How much does the hospital cost?", "What is the average salary at the hospital?"])
+def test_a_question_about_an_amount_needs_a_number_in_the_answer(question):
+    def answer(text):
+        chunk = {"text": text, "rerank_score": 0.9}
+        return Generator()._quote(question, [chunk], lambda q, texts: [0.9] * len(texts), 700)
+
+    assert answer("The hospital assigns beds, budgets and staff by clinical urgency every morning.") == NOT_FOUND
+    assert answer("The hospital reports 240 beds and a salary budget of 9 million rupees.") != NOT_FOUND
+
+
+@pytest.mark.parametrize("question", ["What is a risk score?", "What does the accuracy depend on?", "How does the hospital set its budget?"])
+def test_a_question_about_a_term_needs_no_number(question):
+    chunk = {"text": "The hospital assigns beds, budgets and staff by clinical urgency every morning.", "rerank_score": 0.9}
+    assert Generator()._quote(question, [chunk], lambda q, texts: [0.9] * len(texts), 700) != NOT_FOUND
+
+
 def test_unrelated_question_is_not_found(client):
     upload(client)
     body = ask(client, "What is the capital of France?")

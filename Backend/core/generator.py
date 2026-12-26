@@ -7,7 +7,7 @@ import threading
 
 from core.citations import NOT_FOUND
 from core.orders import is_order
-from core.text import content_stems, units
+from core.text import NUMBER_WORDS, content_stems, units, words
 
 # Quoting without a language model
 QUOTE_PASSAGES = 3
@@ -54,6 +54,17 @@ def _is_title(sentence: str) -> bool:
     long_words = [w for w in re.findall(r"[^\W\d_]+", sentence) if len(w) > 3]
     return (not re.search(r"[.!?:;][\"”’)\]]*$", sentence) and re.match(r"[\w\"“]", sentence) is not None
             and len(long_words) >= 3 and sum(w[0].isupper() for w in long_words) >= 0.7 * len(long_words))
+
+
+# "What F1 score did it reach" asks for a number, "What is a risk score" does not.
+_ASKS_AMOUNT = re.compile(
+    r"\bhow\s+(?:many|much|old|tall|deep|heavy)\b|"
+    r"\b(?:what|which)\s+(?:(?:is|was|are|were)\s+)?(?:the\s+)?(?:\w+\s+)?(?:year|price|cost|salary|percentage|budget|fee|age)\b|"
+    r"\b(?:what|which)\s+(?!(?:is|was|are|were|does|do)\b)(?:\w+\s+)?(?:score|accuracy|number|temperature|depth)\b", re.I)
+
+
+def _has_amount(text: str) -> bool:
+    return any(w[0].isdigit() or w.lower() in NUMBER_WORDS for w in words(text))
 
 
 class GenerationError(Exception):
@@ -128,6 +139,9 @@ class Generator:
                 if c["rerank_score"] >= chunks[0]["rerank_score"] * QUOTE_RATIO]
         candidates = [(number, span, text, weight) for number, chunk in good
                       for span, text, weight in self._spans(chunk["text"], asked)]
+        # Text on the right subject without any number does not answer "how many".
+        if _ASKS_AMOUNT.search(query):
+            candidates = [c for c in candidates if _has_amount(c[2])]
         if not candidates:
             return NOT_FOUND
         scores = [s * c[3] for s, c in zip(scorer(query, [c[2] for c in candidates]), candidates)]
