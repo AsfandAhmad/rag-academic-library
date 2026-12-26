@@ -185,7 +185,8 @@ export const saveResearchSettings = (data) => API.put("/settings/research", data
 export const getResearchOptions = () => API.get("/settings/research/options");
 
 // Website settings: the first is public, the rest need an administrator
-export const getSite = () => API.get("/site");
+// Sent without the token, so it can never end a session.
+export const getSite = () => axios.get(`${API_BASE_URL}/site`);
 export const getSiteSettings = () => API.get("/admin/settings");
 export const saveSiteSettings = (data) => API.put("/admin/settings", data);
 export const getOverview = () => API.get("/admin/overview");
