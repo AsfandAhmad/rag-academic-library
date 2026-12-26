@@ -163,12 +163,37 @@ def topic_fit(question: str, topic: str, scorer: Callable) -> float:
     return WEIGHTS["suffix"] * suffix + WEIGHTS["prefix"] * prefix + WEIGHTS["label"] * label + BIAS
 
 
-def out_of_scope_reason(question: str, ctx: ResearchContext, scorer: Callable) -> Optional[str]:
-    """Polite refusal text when the question is outside ctx.topic, else None."""
+def evidence_fit(question: str, passage: str, topic: str, scorer: Callable) -> float:
+    """Above 0 means the question and the passage that answers it belong to the topic.
+
+    Many passages never name their subject, so the topic only has to beat unrelated subjects. The weights and
+    the zero point were chosen on tests/topic_cases.py TUNE, for the same reranker as above.
+    """
+    subjects, pair = [topic, *OTHER_SUBJECTS], f"{question} {passage}"
+    finds = [_logit(scorer(s, [pair])[0]) for s in subjects]
+    labels = [_logit(v) for v in scorer(pair, [f"This text is about {s}." for s in subjects])]
+    lead = max(-6.0, min(6.0, finds[0] - max(finds[1:])))
+    label = max(-6.0, min(6.0, labels[0] - _mean(labels[1:])))
+    return 0.90 * lead + 2.08 * label
+
+
+def out_of_scope_reason(
+    question: str, ctx: ResearchContext, scorer: Callable, passages: Optional[List[dict]] = None
+) -> Optional[str]:
+    """Polite refusal text when the question is outside ctx.topic, else None.
+
+    `passages` are the retrieved ones, best first. The best one shows what the question is about far better than
+    the question alone, which is only judged by itself when nothing was found.
+    """
     topic = ctx.topic.strip()
-    if not topic or _names_topic(question, topic) or set(_words(question)) <= LIBRARY_WORDS:
+    if not topic:
         return None
-    if topic_fit(question, topic, scorer) >= 0:
+    if passages:
+        fits = evidence_fit(question, passages[0]["text"], topic, scorer) > 0
+    else:
+        fits = (_names_topic(question, topic) or set(_words(question)) <= LIBRARY_WORDS
+                or topic_fit(question, topic, scorer) > 0)
+    if fits:
         return None
     return (
         f'Your research topic is set to "{topic}", and this question seems to be about something else. '

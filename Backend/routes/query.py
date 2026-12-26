@@ -80,14 +80,14 @@ async def _answer(db: AsyncSession, user: User, question: str, requested: Option
 
     # Loading a model and scoring are slow, so they stay off the event loop.
     scorer = (await asyncio.to_thread(get_reranker)).score
-    outside = await asyncio.to_thread(out_of_scope_reason, question, ctx, scorer)
-    if outside:
-        return refuse("out_of_scope", outside)
     if not doc_ids:
         return refuse("not_found")
 
     await index_older_documents(db, [d for d in docs if d.id in doc_ids])
     passages = await asyncio.to_thread(_retrieve, question, user.id, doc_ids, ctx.threshold)
+    outside = await asyncio.to_thread(out_of_scope_reason, question, ctx, scorer, passages)
+    if outside:
+        return refuse("out_of_scope", outside)
     if not passages:
         return refuse("not_found")
 
