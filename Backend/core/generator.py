@@ -13,7 +13,9 @@ from core.text import content_stems, units
 QUOTE_PASSAGES = 3
 QUOTE_WORDS = 70
 QUOTE_RATIO = 0.5       # a further quote must be at least this relevant, compared to the best one
+SURE_SCORE = 0.7        # a quote that scores this high answers the question by itself
 NEARLY = 0.9            # quotes this close to the best score count as equally good
+ROUGHLY = 0.7           # the same, when even the best one is unsure
 QUOTE_NEW_WORDS = 2     # with fewer, a quote only repeats the question, like a heading does
 FURTHER_NEW_WORDS = 5
 LITTLE_WEIGHT = 0.4     # titles and bibliography entries rank below sentences
@@ -130,20 +132,23 @@ class Generator:
             return NOT_FOUND
         scores = [s * c[3] for s, c in zip(scorer(query, [c[2] for c in candidates]), candidates)]
 
-        # A short quote that answers nearly as well as a long one is easier to read. When the passage answers only as
-        # a whole, its parts all score low and the longest quote is the honest one.
-        enough = max(scores) * NEARLY
         limit = 2 if max_tokens <= 300 else 4 if max_tokens <= 800 else 7
+        least = max(scores) * QUOTE_RATIO
         chosen = []
-        for score, (number, span, text, _) in sorted(
-                zip(scores, candidates), key=lambda r: (r[0] < enough, len(r[1][2]) if r[0] >= enough else -r[0])):
-            if len(chosen) == limit or score < max(scores) * QUOTE_RATIO:
-                break
-            if chosen and len(content_stems(text) - asked) < FURTHER_NEW_WORDS:
-                continue
-            if any((number == n and set(span) & set(s)) or text in t or t in text for n, s, t in chosen):
-                continue
-            chosen.append((number, span, text))
+        remaining = [(score, *c[:3]) for score, c in zip(scores, candidates) if score >= least]
+        while remaining and len(chosen) < limit:
+            best = max(remaining, key=lambda r: r[0])
+            near = [r for r in remaining if r[1] == best[1] and set(r[2]) & set(best[2])]
+            # A sure answer is quoted as briefly as possible, an unsure one with the text around it.
+            if best[0] >= SURE_SCORE:
+                pick = min((r for r in near if r[0] >= best[0] * NEARLY), key=lambda r: len(r[3]))
+            else:
+                pick = max((r for r in near if r[0] >= best[0] * ROUGHLY), key=lambda r: len(r[3]))
+            _, number, span, text = pick
+            if not chosen or (len(content_stems(text) - asked) >= FURTHER_NEW_WORDS
+                              and not any(text in t or t in text for _, _, t in chosen)):
+                chosen.append((number, span, text))
+            remaining = [r for r in remaining if r[1] != number or not set(r[2]) & set(span)]
         return "\n\n".join(f"“{text}” [{number}]" for number, _, text in chosen) or NOT_FOUND
 
     @staticmethod
