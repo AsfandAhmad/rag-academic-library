@@ -38,7 +38,7 @@ from core.context import ResearchContext
 from core.generator import Generator
 from core.pdf_reader import PdfError
 from core.retriever import Retriever
-from core.text import content_stems, pieces
+from core.text import content_stems, is_reference_list, pieces
 from core.reranker import Reranker
 from db.database import QueryLog, UserRole, engine, init_db
 from routes.auth import get_current_user
@@ -289,6 +289,34 @@ def test_a_question_about_an_amount_needs_a_number_in_the_answer(question):
 def test_a_question_about_a_term_needs_no_number(question):
     chunk = {"text": "The hospital assigns beds, budgets and staff by clinical urgency every morning.", "rerank_score": 0.9}
     assert Generator()._quote(question, [chunk], lambda q, texts: [0.9] * len(texts), 700) != NOT_FOUND
+
+
+@pytest.mark.parametrize("text", [
+    "1. Executive Summary. The hospital assigns beds and budgets by clinical urgency every morning.",
+    "The hospital has 42 active patients, and Figure 3 shows how beds and budgets are assigned."])
+def test_a_cost_must_be_an_amount_of_money(text):
+    def answer(passage):
+        return Generator()._quote("How much does the hospital cost per year?", [{"text": passage, "rerank_score": 0.9}],
+                                  lambda q, texts: [0.9] * len(texts), 700)
+
+    assert answer(text) == NOT_FOUND
+    assert answer(f"{text} It costs 9 million rupees every year to run.") != NOT_FOUND
+
+
+def test_a_bibliography_ranks_below_text():
+    references = ("Gupta, S., Ranjan, R., & Singh, S. N. (2024). A Survey of Beekeeping: Evolution and Future. arXiv preprint arXiv:2410.12837.\n"
+                  "Dong, G., & Wen, J. (2023). What bees need: Beekeeping in cities. Journal of Insects, 12(3), 14-29. https://doi.org/10.1/x")
+    body = "Beekeeping is the care of colonies so that they give honey and pollinate crops."
+    assert is_reference_list(references) and not is_reference_list(body)
+
+    class Scorer(Reranker):
+        def __init__(self):
+            pass
+
+        def score(self, query, texts):
+            return [0.9 if "Gupta" in t or "Dong" in t else 0.6 for t in texts]
+    ranked = Scorer().rerank("What is beekeeping?", [{"text": references}, {"text": body}])
+    assert ranked[0]["text"] == body
 
 
 def test_pieces_cover_a_passage_and_share_a_sentence():

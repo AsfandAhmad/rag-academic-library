@@ -40,6 +40,27 @@ def units(text: str) -> List[str]:
     return [s for line in text.split("\n") for s in split_sentences(line)]
 
 
+_REFERENCE = [re.compile(p, re.I) for p in (
+    r"\bet\s+al\b", r"\(?\b(?:19|20)\d\d[a-z]?\b\)?[.,:]", r"\bpp?\.\s*\d|\b\d+\s*[–-]\s*\d+\s*[.,]", r"\bvol(?:ume)?\b|\b\d+\s*\(\d+\)", r"\bdoi\b|https?://|\bisbn\b|\barxiv\b",
+    r"\b(?:press|proceedings|proc|journal|transactions|conference|publishers?|springer|elsevier|wiley|eds?)\b", r"^\W*\[?\d{1,3}[\].]\s*[A-Z]", r"(?-i:\b[A-Z][a-z]+,\s+(?:[A-Z]\.\s*)+)",
+)]
+
+
+def reference_flags(sentences: List[str]) -> List[bool]:
+    """Which sentences belong to a bibliography entry. Entries fall apart into sentences, so neighbours count too."""
+    signs = [{i for i, p in enumerate(_REFERENCE) if p.search(s)} for s in sentences]
+    found = []
+    for i in range(len(signs)):
+        before, after = set().union(*signs[max(0, i - 2):i]), set().union(*signs[i + 1:i + 3])
+        found.append(len(before | signs[i] | after) >= 3 and bool(signs[i] or (before and after)))
+    return found
+
+
+def is_reference_list(text: str) -> bool:
+    flags = reference_flags(units(text))
+    return sum(flags) > len(flags) / 2
+
+
 def pieces(text: str, size: int) -> List[str]:
     """The passage in parts of about `size` words, cut between sentences. Neighbours share one sentence."""
     sentences, found, start = units(text), [], 0

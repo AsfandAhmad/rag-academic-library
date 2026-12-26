@@ -15,6 +15,7 @@ from core.guardrails import check_question, rate_limit, sanitize_passage
 from core.inputs import RowId, Text
 from core.reranker import get_matcher, get_reranker
 from core.retriever import RetrieverError, get_retriever
+from core.text import is_reference_list
 from routes.auth import get_current_user, User
 from routes.upload import index_older_documents
 
@@ -46,7 +47,9 @@ class QueryResponse(BaseModel):
 
 def _retrieve(question: str, user_id: int, doc_ids: List[int], threshold: float) -> List[dict]:
     """Passages relevant enough to count as evidence, best first. Judged on the cleaned text, which is all we use."""
-    found  = get_retriever().search(question, user_id=user_id, doc_ids=doc_ids, top_k=MAX_CANDIDATES)
+    found  = get_retriever().search(question, user_id=user_id, doc_ids=doc_ids)
+    # Titles in a bibliography match many questions word for word and answer none, so they come last.
+    found  = sorted(found, key=lambda c: is_reference_list(c["text"]))[:MAX_CANDIDATES]
     ranked = get_reranker().rerank(question, remove_orders(found, sanitize_passage), top_k=MAX_PASSAGES)
     return [c for c in ranked if c["rerank_score"] >= threshold]
 

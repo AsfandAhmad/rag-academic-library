@@ -3,7 +3,7 @@ from typing import List, Dict
 import threading
 import torch
 
-from core.text import pieces
+from core.text import is_reference_list, pieces
 
 # Decides whether a passage answers the question, also when it is worded differently (SEER concept from paper).
 EVIDENCE_MODEL = "mixedbread-ai/mxbai-rerank-base-v1"
@@ -12,6 +12,7 @@ MATCH_MODEL = "cross-encoder/ms-marco-MiniLM-L-6-v2"
 
 
 PIECE_WORDS = 60
+REFERENCE_WEIGHT = 0.4      # for a piece of a bibliography
 
 
 class Reranker:
@@ -52,7 +53,8 @@ class Reranker:
         parts = [(chunk, part) for chunk in unique for part in pieces(chunk["text"], PIECE_WORDS)]
         for chunk in unique:
             chunk["rerank_score"] = 0.0
-        for (chunk, _), score in zip(parts, self.score(query, [part for _, part in parts])):
+        for (chunk, part), score in zip(parts, self.score(query, [part for _, part in parts])):
+            score *= REFERENCE_WEIGHT if is_reference_list(part) else 1
             chunk["rerank_score"] = max(chunk["rerank_score"], score)
         return sorted(unique, key=lambda c: c["rerank_score"], reverse=True)[:top_k]
 
