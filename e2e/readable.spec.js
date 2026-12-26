@@ -9,7 +9,7 @@ const add = (page, html) => page.evaluate((markup) => {
 test.beforeEach(async ({ page, api }) => {
   await page.goto('/login')
   await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible()
-  expect(api.calls).toEqual([])
+  expect(api.privateCalls).toEqual([])
   expect(await unreadableText(page)).toEqual([])
 })
 

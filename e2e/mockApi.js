@@ -55,6 +55,11 @@ export class MockApi {
     this.settings = { doc_ids: [], subjects: [], topic: '', conditions: '', strictness: 'balanced', answer_length: 'medium' }
   }
 
+  /** Everything except the public website settings, which every page may ask for. */
+  get privateCalls() {
+    return this.calls.filter((c) => c.path !== '/site')
+  }
+
   made(call) {
     return this.calls.filter((c) => `${c.method} ${c.path}` === call)
   }
@@ -74,7 +79,7 @@ export class MockApi {
     if (method === 'OPTIONS') return route.fulfill({ status: 204, headers: cors })
     this.calls.push({ method, path, body: request.postData(), auth: request.headers().authorization })
 
-    const forced = this.override[`${method} ${path}`] || this.override['*']
+    const forced = this.override[`${method} ${path}`] || (path === '/site' ? undefined : this.override['*'])
     if (forced === 'offline') return route.abort('connectionrefused')
     if (forced?.delay) await new Promise((done) => setTimeout(done, forced.delay))
     await forced?.until

@@ -56,7 +56,7 @@ test('private pages send visitors to sign in', async ({ page, api }) => {
     await page.goto(path)
     await expect(page, path).toHaveURL(/\/login/)
   }
-  expect(api.calls).toEqual([])
+  expect(api.privateCalls).toEqual([])
 })
 
 test('an expired session returns to sign in', async ({ page, signedIn: api }) => {

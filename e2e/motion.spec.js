@@ -70,7 +70,7 @@ for (const [look, theme] of [['night', 'dark'], ['day', 'light']]) {
     test(`the 3D background is what the reader sees: it follows the mouse (${look})`, async ({ page, api }) => {
       await page.goto('/login')
       await in3d(background(page))
-      expect(api.calls).toEqual([])
+      expect(api.privateCalls).toEqual([])
       const settle = () => page.waitForTimeout(3_000)
       await page.mouse.move(5, 400)
       await settle()
@@ -93,7 +93,7 @@ for (const [look, theme] of [['night', 'dark'], ['day', 'light']]) {
 test('switching to day changes the scenery', async ({ page, api }) => {
   await page.goto('/login')
   await in3d(background(page))
-  expect(api.calls).toEqual([])
+  expect(api.privateCalls).toEqual([])
   const night = await png(page)
   await themeButton(page).click()
   await page.waitForTimeout(3_000)

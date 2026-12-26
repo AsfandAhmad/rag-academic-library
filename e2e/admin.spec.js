@@ -11,7 +11,7 @@ test('an administrator changes the whole website', async ({ page, api }) => {
   await (await navLink(page, 'Admin')).click()
   await page.getByLabel('Website name').fill('Dar ul Kutub')
   await page.getByLabel('Announcement').fill('Closed on Friday')
-  await page.getByRole('group', { name: 'Adding books' }).getByText('Off', { exact: true }).click()
+  await page.getByRole('group', { name: 'Adding books' }).getByRole('radio', { name: 'Off' }).check()
   await page.getByRole('button', { name: 'Save website settings' }).click()
   await expect(page.getByText(/^Saved/)).toBeVisible()
   expect(JSON.parse(api.made('PUT /admin/settings')[0].body)).toEqual({
