@@ -1,149 +1,125 @@
-import { useState, useEffect, useRef } from "react";
-import { uploadPDF, getDocs, deleteDocById } from "../apis/axios";
-import { useNavigate } from "react-router-dom";
-import { useTheme } from "../context/ThemeContext";
+import { useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { getMyDocs, uploadPDFWithProgress } from '../apis/axios';
+import { useChat } from '../context/ChatContext';
+import { bookTitle, errorMessage, plural, readPath } from '../lib/format';
+import { useLoad, useTitle } from '../lib/hooks';
+
+const MAX_BYTES = 20 * 1024 * 1024;
+const sizeLabel = (bytes) => (bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`);
+
+const problemWith = (file) => {
+  if (!/\.pdf$/i.test(file.name)) return `"${file.name}" is not a PDF. Please choose a PDF file.`;
+  if (file.size > MAX_BYTES) return `"${file.name}" is ${sizeLabel(file.size)}. The limit is 20 MB.`;
+  if (file.size === 0) return `"${file.name}" is empty. Please choose another file.`;
+  return '';
+};
 
 export default function Upload() {
-  const navigate = useNavigate();
-  const fileRef = useRef();
-  const { colors } = useTheme();
-  const [docs, setDocs] = useState([]);
+  useTitle('Add a book');
+  const { setDocIds } = useChat();
+  const books = useLoad(getMyDocs);
+  const picker = useRef(null);
+  const [file, setFile] = useState(null);
+  const [subject, setSubject] = useState('');
   const [dragging, setDragging] = useState(false);
-  const [uploading, setUploading] = useState(false);
-  const [message, setMessage] = useState(null);
-  const [category, setCategory] = useState("");
+  const [percent, setPercent] = useState(null);
+  const [error, setError] = useState('');
+  const [added, setAdded] = useState(null);
+  const busy = percent !== null;
+  const subjects = [...new Set((books.data || []).map((doc) => doc.category).filter(Boolean))].sort();
 
-  useEffect(() => {
-    fetchDocs();
-  }, []);
-
-  const fetchDocs = async () => {
-    try {
-      const res = await getDocs();
-      setDocs(res.data || []);
-    } catch {}
+  const choose = (files) => {
+    if (busy || !files?.length) return;
+    const problem = files.length > 1 ? 'Please add one book at a time.' : problemWith(files[0]);
+    setError(problem);
+    setFile(problem ? null : files[0]);
+  };
+  const drop = (event) => {
+    event.preventDefault();
+    setDragging(false);
+    choose(event.dataTransfer.files);
+  };
+  const again = () => {
+    setAdded(null);
+    setFile(null);
+    setSubject('');
   };
 
-  const handleUpload = async (file) => {
-    if (!file || !file.name.endsWith(".pdf")) {
-      setMessage({ type: "error", text: "Please upload a PDF file only." });
-      return;
-    }
-    setUploading(true);
-    setMessage(null);
+  const submit = async (event) => {
+    event.preventDefault();
+    if (!file || busy) return;
+    setError('');
+    setPercent(0);
     try {
-      const res = await uploadPDF(file, category);
-      setMessage({
-        type: "success",
-        text: `✅ "${res.data.filename}" uploaded — ${res.data.chunks} chunks indexed!`,
-      });
-      fetchDocs();
+      const { data } = await uploadPDFWithProgress(file, setPercent, subject.trim());
+      setAdded(data);
     } catch (err) {
-      setMessage({ type: "error", text: err.response?.data?.detail || "Upload failed" });
+      setError(errorMessage(err, 'We could not add this book. Please try again.'));
     } finally {
-      setUploading(false);
+      setPercent(null);
     }
   };
 
-  const handleDelete = async (id, name) => {
-    if (!window.confirm(`Delete "${name}"?`)) return;
-    try {
-      await deleteDocById(id);
-      setDocs(docs.filter((d) => d.id !== id));
-      setMessage({ type: "success", text: `"${name}" deleted.` });
-    } catch {
-      setMessage({ type: "error", text: "Delete failed" });
-    }
-  };
-
-  const styles = {
-    dragging: { borderColor: "#c8902a", background: "#120904" },
-    msg: {
-      padding: "10px 12px",
-      borderRadius: 6,
-      marginBottom: 16,
-      color: colors.text,
-      fontSize: 12,
-    },
-  };
+  if (added) {
+    const details = [
+      plural(added.pages, 'page'),
+      added.figures > 0 && plural(added.figures, 'figure'),
+    ].filter(Boolean).join(' and ');
+    return (
+      <section className="panel tall">
+        <h1>Add a book</h1>
+        <div className="empty-state" role="status">
+          <h2>{bookTitle(added.filename)} was added to your library</h2>
+          <p>Ustad Kamil read {details} and can now answer from it.</p>
+          <div className="button-row">
+            <Link className="btn" to="/chat" onClick={() => setDocIds([added.document_id])}>Ask about this book</Link>
+            <Link className="btn btn-quiet" to={readPath(added.document_id)}>Open the book</Link>
+            <button type="button" className="btn btn-quiet" onClick={again}>Add another book</button>
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   return (
-    <div className="upload-page">
-      <aside className="bayt-sidebar">
-        <div className="section-header">◆ Navigation</div>
-        <div className="nav-item" onClick={() => navigate("/chat")}>Chat hall</div>
-        <div className="nav-item active">Upload</div>
-        <div className="nav-item" onClick={() => { localStorage.clear(); navigate("/login"); }}>Sign out</div>
-      </aside>
-
-      <main className="upload-main">
-        <h1 style={{fontFamily:'Georgia,serif',color:'#d4a030',marginTop:0,marginBottom:24}}>Upload Manuscripts</h1>
-
-        {/* Drop Zone */}
+    <section className="panel tall">
+      <h1>Add a book</h1>
+      <form onSubmit={submit} className="upload">
         <div
-          className="upload-drop"
-          style={{ ...(dragging ? styles.dragging : {}) }}
-          onDragOver={(e) => {
-            e.preventDefault();
-            setDragging(true);
-          }}
-          onDragLeave={() => setDragging(false)}
-          onDrop={(e) => {
-            e.preventDefault();
-            setDragging(false);
-            handleUpload(e.dataTransfer.files[0]);
-          }}
-          onClick={() => fileRef.current.click()}
+          className={`drop-zone${dragging ? ' is-over' : ''}`}
+          onDragOver={(event) => { event.preventDefault(); setDragging(true); }}
+          onDragLeave={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setDragging(false); }}
+          onDrop={drop}
         >
-          <input ref={fileRef} type="file" accept=".pdf" style={{ display: "none" }} onChange={(e) => handleUpload(e.target.files[0])} />
-          {uploading ? (
-            <p>⏳ Uploading and indexing...</p>
-          ) : (
-            <>
-              <p style={{fontSize:36,margin:0}}>📂</p>
-              <p>Drag & drop PDF here, or click to browse</p>
-              <p style={{fontSize:11,color:'#8a5a18'}}>Max 20MB · Academic PDFs only</p>
-            </>
-          )}
+          <p className="drop-title">{file ? file.name : 'Drop your PDF here'}</p>
+          <button type="button" className={`btn${file ? ' btn-quiet' : ''}`} onClick={() => picker.current.click()} disabled={busy}>
+            {file ? 'Choose a different PDF' : 'Choose PDF'}
+          </button>
+          <input
+            ref={picker} type="file" accept="application/pdf,.pdf" className="sr-only" tabIndex={-1} aria-label="PDF file"
+            onChange={(event) => { choose(event.target.files); event.target.value = ''; }}
+          />
+          <p>{file ? sizeLabel(file.size) : 'Up to 20 MB'}</p>
         </div>
 
-        <div style={{marginBottom:24}}>
-          <label style={{display:'block',fontSize:11,color:'#8a5a18',marginBottom:8,fontWeight:500}}>Category (optional)</label>
-          <input className="bayt-input" value={category} onChange={(e)=>setCategory(e.target.value)} placeholder="e.g., Sciences" />
+        {error && <p className="error-text" role="alert">{error}</p>}
+
+        <div className="field">
+          <label htmlFor="subject">Subject (optional)</label>
+          <input id="subject" list="subjects" value={subject} maxLength={80} disabled={busy} onChange={(event) => setSubject(event.target.value)} />
+          <datalist id="subjects">{subjects.map((name) => <option key={name} value={name} />)}</datalist>
         </div>
 
-        {/* Message */}
-        {message && (
-          <div style={{ ...styles.msg, background: message.type === "error" ? colors.errorBg : colors.successBg }}>
-            {message.text}
+        {busy ? (
+          <div className="progress" role="status">
+            <p>{percent < 100 ? `Sending your book: ${percent}%` : 'Reading your book. A long one can take a few minutes.'}</p>
+            <progress max="100" value={percent < 100 ? percent : undefined} aria-label="Upload progress" />
           </div>
-        )}
-
-        {/* Uploaded Docs */}
-        <h2 style={{fontFamily:'Georgia,serif',color:'#d4a030',marginTop:32,marginBottom:16}}>My Documents ({docs.length})</h2>
-        {docs.length === 0 ? (
-          <p style={{color:'#8a5a18'}}>No documents uploaded yet. Upload your first PDF above!</p>
         ) : (
-          <div style={{display:'flex',flexDirection:'column',gap:12}}>
-            {docs.map((doc) => (
-              <div key={doc.id} className="upload-doc">
-                <div style={{display:'flex',alignItems:'center',gap:10}}>
-                  <span>📄</span>
-                  <div style={{flex:1}}>
-                    <p style={{margin:0,color:'#d4a030'}}>{doc.filename}</p>
-                    <p style={{margin:0,fontSize:11,color:'#8a5a18'}}>
-                      {new Date(doc.uploaded_at).toLocaleDateString(undefined, { day: '2-digit', month: 'short', year: 'numeric' })}
-                    </p>
-                  </div>
-                  <button style={{background:'transparent',border:'none',color:colors.error,cursor:'pointer'}} onClick={() => handleDelete(doc.id, doc.filename)}>
-                    🗑️
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
+          <button type="submit" className="btn upload-button" disabled={!file}>Add to my library</button>
         )}
-      </main>
-    </div>
+      </form>
+    </section>
   );
 }

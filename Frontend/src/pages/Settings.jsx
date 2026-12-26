@@ -1,98 +1,62 @@
-import React, { useEffect, useState } from 'react';
 import { getMe } from '../apis/axios';
-import Navbar from '../components/Navbar';
+import ErrorBoundary from '../components/ErrorBoundary';
+import ResearchSettings from '../components/ResearchSettings';
+import { Loading, LoadError } from '../components/Status';
+import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
+import { useLoad, useTitle } from '../lib/hooks';
 
-export default function Settings(){
-  const [user, setUser] = useState(null);
-  const {
-    theme,
-    toggleTheme,
-    textScale,
-    increaseText,
-    decreaseText,
-    highContrast,
-    setHighContrast,
-    resetAccessibility,
-  } = useTheme();
+function Choice({ legend, name, value, options, onChange }) {
+  return (
+    <fieldset className="row choice">
+      <legend>{legend}</legend>
+      <div className="segments">
+        {options.map(([option, label]) => (
+          <label key={label}>
+            <input type="radio" name={name} checked={value === option} onChange={() => onChange(option)} />
+            <span>{label}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
 
-  useEffect(()=>{ (async ()=>{
-    try{ const res = await getMe(); setUser(res.data); }catch(e){ setUser(null); }
-  })(); },[]);
+export default function Settings() {
+  useTitle('Settings');
+  const { signOut } = useAuth();
+  const profile = useLoad(getMe, 'We could not load your profile.');
+  const { theme, setTheme, textScale, setTextScale, highContrast, setHighContrast } = useTheme();
 
   return (
-    <>
-      <Navbar />
-      <div className="page-container">
-        <div className="page-header">
-          <div className="page-header-row">
-            <div>
-              <h1 className="page-title">Settings</h1>
-              <p className="page-description">Manage your profile and reading preferences</p>
+    <div className="settings">
+      <section className="panel">
+        <h1>Settings</h1>
+        <div className="rows">
+          <div className="row">
+            <div className="row-text">
+              <h2>Profile</h2>
+              {profile.loading && <Loading>Fetching your profile</Loading>}
+              {profile.error && <LoadError message={profile.error} onRetry={profile.reload} />}
+              {profile.data && <p>{[profile.data.name, profile.data.email, profile.data.role].join(', ')}</p>}
             </div>
+            <div className="row-actions"><button type="button" className="btn btn-quiet" onClick={signOut}>Sign out</button></div>
           </div>
+          <Choice
+            legend="Text size" name="text-size" value={textScale} onChange={setTextScale}
+            options={[[-1, 'Smaller'], [0, 'Default'], [1, 'Large'], [2, 'Largest']]}
+          />
+          <Choice
+            legend="Contrast" name="contrast" value={highContrast} onChange={setHighContrast}
+            options={[[false, 'Standard'], [true, 'High']]}
+          />
+          <Choice
+            legend="Theme" name="theme" value={theme} onChange={setTheme}
+            options={[['light', 'Day'], ['dark', 'Night']]}
+          />
         </div>
-
-        <div className="page-content settings-content">
-          <section className="settings-card">
-            <h2 className="settings-card-title">Profile</h2>
-            {user ? (
-              <div className="profile-list">
-                <div><strong>Name:</strong> <span>{user.name}</span></div>
-                <div><strong>Email:</strong> <span>{user.email}</span></div>
-                <div><strong>Role:</strong> <span>{user.role}</span></div>
-              </div>
-            ) : (
-              <div className="empty-state compact">Not signed in.</div>
-            )}
-          </section>
-
-          <section className="settings-card">
-            <h2 className="settings-card-title">Accessibility</h2>
-            <p className="settings-copy">Adjust text size and contrast for comfortable reading.</p>
-            <div className="settings-status-grid">
-              <div>
-                <span>Text size</span>
-                <strong>{textScale === 0 ? 'Default' : textScale > 0 ? `+${textScale}` : textScale}</strong>
-              </div>
-              <div>
-                <span>Contrast</span>
-                <strong>{highContrast ? 'High' : 'Standard'}</strong>
-              </div>
-            </div>
-            <div className="settings-actions">
-              <button className="btn-secondary" onClick={increaseText} disabled={textScale >= 2}>
-                Increase text
-              </button>
-              <button className="btn-secondary" onClick={decreaseText} disabled={textScale <= -1}>
-                Decrease text
-              </button>
-              <button className="btn-secondary" onClick={() => setHighContrast(!highContrast)}>
-                {highContrast ? 'Standard contrast' : 'High contrast'}
-              </button>
-            </div>
-          </section>
-
-          <section className="settings-card">
-            <h2 className="settings-card-title">Appearance</h2>
-            <p className="settings-copy">Switch between the dark archive theme and a lighter reading theme.</p>
-            <div className="settings-status-grid">
-              <div>
-                <span>Theme</span>
-                <strong>{theme === 'light' ? 'Light' : 'Dark'}</strong>
-              </div>
-            </div>
-            <div className="settings-actions">
-              <button className="btn-secondary" onClick={toggleTheme}>
-                {theme === 'light' ? 'Use dark theme' : 'Use light theme'}
-              </button>
-              <button className="btn-secondary" onClick={resetAccessibility}>
-                Reset accessibility
-              </button>
-            </div>
-          </section>
-        </div>
-      </div>
-    </>
+      </section>
+      <ErrorBoundary><ResearchSettings /></ErrorBoundary>
+    </div>
   );
 }

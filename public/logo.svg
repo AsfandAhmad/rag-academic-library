@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Maktab e Kamil">
+  <defs>
+    <linearGradient id="g" x2="0" y2="1"><stop stop-color="#ffe9a6"/><stop offset=".5" stop-color="#dda83c"/><stop offset="1" stop-color="#96601a"/></linearGradient>
+    <radialGradient id="r" cy=".35"><stop stop-color="#c8301f"/><stop offset="1" stop-color="#7a120c"/></radialGradient>
+  </defs>
+  <circle cx="32" cy="32" r="31.5" fill="url(#g)" stroke="#5e3a0a"/>
+  <circle cx="32" cy="32" r="27" fill="url(#r)" stroke="#5e3a0a"/>
+  <path d="M16.5 40V28C16.5 19 26 15 32 8.500C38 15 47.5 19 47.5 28V40" fill="none" stroke="#f6d77c" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M32 15.500c4 4 5 6 5 8a5 5 0 0 1-10 0c0-2 1-4 5-8z" fill="#fff3bf"/>
+  <path d="M21 29.500H39.500C41.5 29.5 43 28 44 26.500C44 33 40 37.5 32 37.500S22 34 21 29.500z" fill="#f6d77c"/>
+  <path d="M32 44C27 40 19 39.5 12.5 41.500V52C19 50 27 50.5 32 54.500C37 50.5 45 50 51.5 52V41.500C45 39.5 37 40 32 44z" fill="#fffdf5" stroke="#5e1a0e" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M32 44V54.5" stroke="#5e1a0e" stroke-width="2"/>
+</svg>

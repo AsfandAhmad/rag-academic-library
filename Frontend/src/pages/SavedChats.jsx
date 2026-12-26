@@ -1,111 +1,75 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { clearHistory, deleteHistoryItem, getHistory } from '../apis/axios';
-import Navbar from '../components/Navbar';
+import ConfirmDialog from '../components/ConfirmDialog';
+import Icon from '../components/Icon';
+import { Loading, LoadError } from '../components/Status';
+import { shortDate } from '../lib/format';
+import { useLoad, useTitle } from '../lib/hooks';
 
 export default function SavedChats() {
-  const [history, setHistory] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [deletingId, setDeletingId] = useState(null);
-
-  useEffect(() => {
-    fetchHistory();
-  }, []);
-
-  const getItemId = (item) => item?.id ?? item?.query_id ?? item?.queryId;
-
-  const fetchHistory = async () => {
-    try {
-      const res = await getHistory();
-      setHistory(
-        (res.data || []).map((item) => ({
-          ...item,
-          id: getItemId(item),
-        }))
-      );
-    } catch (e) {
-      setHistory([]);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleDelete = async (id, question) => {
-    if (id === undefined || id === null) {
-      alert('Delete failed: missing chat history ID');
-      return;
-    }
-
-    if (!confirm(`Delete this saved chat?\n\n${question}`)) return;
-
-    setDeletingId(id);
-    try {
-      await deleteHistoryItem(id);
-      await fetchHistory();
-    } catch (e) {
-      alert(e.response?.data?.detail || 'Delete failed');
-    } finally {
-      setDeletingId(null);
-    }
-  };
-
-  const handleClearAll = async () => {
-    if (!confirm('Clear all chat history?')) return;
-    try {
-      await clearHistory();
-      setHistory([]);
-    } catch (e) {
-      alert(e.response?.data?.detail || 'Clear all failed');
-    }
-  };
+  useTitle('Saved chats');
+  const { data: chats, loading, error, reload, setData } = useLoad(getHistory, 'We could not load your saved chats.');
+  const [deleting, setDeleting] = useState(null);
+  const [clearing, setClearing] = useState(false);
 
   return (
-    <>
-      <Navbar />
-      <div className="page-container">
-        <div className="page-header">
-          <div className="page-header-row">
-            <div>
-              <h1 className="page-title">Saved Chats</h1>
-              <p className="page-description">Your conversation history</p>
-            </div>
-            <button className="btn-danger" onClick={handleClearAll}>
-              Clear All
-            </button>
-          </div>
-        </div>
-
-        <div className="page-content">
-          {loading ? (
-            <div className="loading-spinner"></div>
-          ) : history.length === 0 ? (
-            <div className="empty-state">No chat history yet</div>
-          ) : (
-            <div className="history-list">
-              {history.map((item) => (
-                <div key={item.id} className="history-card">
-                  <div className="history-icon">💬</div>
-                  <div className="history-content">
-                    <div className="history-question">{item.question}</div>
-                    <div className="history-meta">
-                      <span>{new Date(item.created_at).toLocaleString()}</span>
-                    </div>
-                  </div>
-                  <div className="history-actions">
-                    <button className="btn-secondary">View</button>
-                    <button
-                      className="btn-danger"
-                      disabled={deletingId === item.id}
-                      onClick={() => handleDelete(item.id, item.question)}
-                    >
-                      {deletingId === item.id ? 'Deleting...' : 'Delete'}
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
+    <section className="panel tall">
+      <div className="panel-head">
+        <h1>Saved chats</h1>
+        {chats?.length > 0 && <button type="button" className="btn btn-quiet" onClick={() => setClearing(true)}>Clear all</button>}
       </div>
-    </>
+
+      {loading && !chats && <Loading>Fetching your chats</Loading>}
+      {error && <LoadError message={error} onRetry={reload} />}
+      {chats?.length === 0 && (
+        <div className="empty-state">
+          <h2>No saved chats yet</h2>
+          <p>Every question you ask Ustad Kamil is kept here with its answer.</p>
+          <Link to="/chat" className="btn">Ask a question</Link>
+        </div>
+      )}
+      {chats?.length > 0 && (
+        <ul className="rows">
+          {chats.map((chat) => (
+            <li key={chat.id} className="row">
+              <div className="row-text">
+                <h2>{chat.question}</h2>
+                <p>{shortDate(chat.created_at)}{chat.refused && ', not answered'}</p>
+              </div>
+              <div className="row-actions">
+                <button type="button" className="icon-button" aria-label={`Delete ${chat.question}`} title="Delete" onClick={() => setDeleting(chat)}>
+                  <Icon name="trash" />
+                </button>
+                <Link className="btn" to={`/saved/${chat.id}`} aria-label={`View ${chat.question}`}>View</Link>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {deleting && (
+        <ConfirmDialog
+          title="Delete this chat?" confirmLabel="Delete chat" onClose={() => setDeleting(null)}
+          onConfirm={async () => {
+            await deleteHistoryItem(deleting.id);
+            setData((now) => now.filter((chat) => chat.id !== deleting.id));
+          }}
+        >
+          <p>"{deleting.question}" and its answer will be removed. This cannot be undone.</p>
+        </ConfirmDialog>
+      )}
+      {clearing && (
+        <ConfirmDialog
+          title="Clear all saved chats?" confirmLabel="Clear all chats" onClose={() => setClearing(false)}
+          onConfirm={async () => {
+            await clearHistory();
+            setData([]);
+          }}
+        >
+          <p>Every saved question and answer will be removed. Your books stay in your library. This cannot be undone.</p>
+        </ConfirmDialog>
+      )}
+    </section>
   );
 }
