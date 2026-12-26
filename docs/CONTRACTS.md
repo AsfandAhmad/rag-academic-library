@@ -21,7 +21,9 @@ Existing auth, stats, delete, favourite, feedback routes keep their shapes. Self
 
 ## Python interfaces (stubs exist; the owner fills them in, everyone else calls them)
 See `core/context.py` (B), `core/figures.py` (C), `core/guardrails.py` (D), `core/citations.py` (A).
-`scorer(query, texts) -> list[float]` = sigmoid reranker scores, `get_reranker().score`.
+`scorer(query, texts) -> list[float]` = sigmoid scores. Two models give them, on different scales:
+`get_reranker().score` (mxbai) judges whether a text answers the question; `get_matcher().score` (MiniLM) is what
+the topic check and the figure check are calibrated on.
 Environment: `VECTOR_BACKEND=pinecone|local` (default: pinecone if key set, else local); no GROQ_API_KEY -> extractive mode.
 
 ## Frontend
