@@ -145,15 +145,11 @@ describe('2D fallback', () => {
   });
 });
 
-it('labels placeholder models only while they are on screen', async () => {
-  const { UstadKamil } = await load();
-  render(<UstadKamil />);
+it('never labels the built-in models', async () => {
+  const { UstadKamil, DragonLamp } = await load();
+  const { container } = render(<><UstadKamil /><DragonLamp /></>);
   await drawFirstFrame('ustad');
-  expect(screen.queryByText('Placeholder 3D model')).toBeNull();
-  act(() => stubProps.ustad.onPlaceholder(true));
-  expect(screen.getByText('Placeholder 3D model')).toBeTruthy();
-  act(() => stubProps.ustad.onLost());
-  expect(screen.queryByText('Placeholder 3D model')).toBeNull();
+  expect(container.textContent).not.toMatch(/placeholder/i);
 });
 
 it('pauses scenes while the tab is hidden', async () => {

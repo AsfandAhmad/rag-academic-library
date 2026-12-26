@@ -25,7 +25,7 @@ test('the dragon is shown complete, with no intro to wait for', async ({ page, s
   await expect2d(page, page.locator('.home-dragon .mk3d'))
   await expect(page.locator('.home-dragon [data-lamp-only=false]')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Skip intro' })).toHaveCount(0)
-  await expect(page.getByText('Placeholder 3D model')).toHaveCount(0)
+  await expect(page.getByText(/placeholder/i)).toHaveCount(0)
   expect(api.calls.length).toBeGreaterThan(0)
 })
 

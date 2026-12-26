@@ -36,7 +36,7 @@ function StateSway({ state, enabled, children }) {
   return <group ref={ref}>{children}</group>;
 }
 
-export default function UstadScene({ state, onPlaceholder, ...stage }) {
+export default function UstadScene({ state, ...stage }) {
   const [gltf, setGltf] = useState(undefined);
 
   useEffect(() => {
@@ -44,10 +44,9 @@ export default function UstadScene({ state, onPlaceholder, ...stage }) {
     loadModel('ustad', HEIGHT).then((model) => {
       if (!live) return;
       setGltf(model);
-      onPlaceholder(!model);
     });
     return () => { live = false; };
-  }, [onPlaceholder]);
+  }, []);
 
   if (gltf === undefined) return null;
   return (
