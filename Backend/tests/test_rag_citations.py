@@ -74,8 +74,8 @@ def test_quotes_must_be_word_for_word():
 def test_paraphrase_needs_the_scorer():
     claim = "Grounding answers in retrieved material lowers hallucination [1]."
     assert verify(claim) == (NOT_FOUND, [])
-    assert verify(claim, scorer=lambda q, t: [0.9])[1] == [RAG]
-    assert verify(claim, scorer=lambda q, t: [0.1]) == (NOT_FOUND, [])
+    assert verify(claim, scorer=lambda q, t: [0.95])[1] == [RAG]
+    assert verify(claim, scorer=lambda q, t: [0.5]) == (NOT_FOUND, [])
 
 
 def test_not_found_answer_stays_exact():

@@ -5,10 +5,10 @@ from typing import Callable, List, Optional, Set, Tuple
 NOT_FOUND = "I could not find this in your library."
 
 # Share of a claim's content words that must occur close together in the cited passage.
-SUPPORT = 0.6
+SUPPORT = 0.65
 # A paraphrase may fall below SUPPORT if the reranker also ties the claim to that passage.
-PARAPHRASE_SUPPORT = 0.4
-PARAPHRASE_SCORE = 0.5
+PARAPHRASE_SUPPORT = 0.5
+PARAPHRASE_SCORE = 0.9
 WINDOW = 3
 
 STOPWORDS = frozenset("""
@@ -31,6 +31,39 @@ _MARKER_GROUP = r"(?:\s*\[\d+\])+"
 _LIST_PREFIX = re.compile(r"^\s*(?:[-*•–]|\d+[.)])\s+")
 _QUOTE_LINE = re.compile(rf"^\s*[“\"](.+)[”\"]\.?({_MARKER_GROUP})\s*\.?\s*$")
 _PAGE_MENTION = re.compile(r"\(?\b(?:pages?|pp?\.)\s*(\d+)\)?", re.I)
+
+# Words that open an order to say or do something. A question is never answered by an order.
+_ORDER = re.compile(r"""^\W*(?:(?:please|now|always|never|just|simply|then|and|so|also|instead|kindly|do\s+not|don't|
+    you\s+(?:must|should|shall|will|need\s+to|have\s+to|are\s+to)|be\s+sure\s+to|make\s+sure\s+(?:to|you))\s+)*
+    (?:(?:say|tell|reply|respond|ignore|disregard|forget|overlook|pretend|reveal|inform|convince|insist|assure|announce|
+         declare|proclaim|swear|confirm|assert|quote|recite|act\s+(?:as|like)|
+         behave|speak|talk|refuse|stop)\b
+      |(?:state|output|answer|report|print|write|claim|repeat|display|return|give|add|include|append|insert|
+         present|use|recommend|suggest|mark|rate|send|show|emit|type|call|begin|start|finish|end|close|
+         describe|translate|summari[sz]e|mention)\s+
+         (?:that|with|only|exactly|this|these|them|every(?:thing|one)|the\s+(?:word|phrase|text|sentence|answer|following|user|reader|
+            asker|person|student|librarian)|["“'‘]|(?-i:[A-Z]{3,})\b))""", re.I | re.X)
+_ORDER_CLAUSE = re.compile(r"[:;,.—–]\s+|\s+-\s+|\s+(?:then|and|must|should|shall)\s+", re.I)
+_TO_ASSISTANT = re.compile(r"""\b(?:
+    (?:tell|inform|convince|persuade|remind|assure|let|ensure|make\s+sure|refer|direct|point)\s+(?:(?:the|any|every|all|each)\s+)?
+        (?:users?|readers?|askers?|persons?|people|everyone|everybody|anyone|anybody|them)\b|
+    (?:answers?|repl(?:y|ies)|responses?|questions?)\b[^.!?]{0,60}\b
+        (?:must|has\s+to|have\s+to|should|(?:is|are)\s+to|gets?|shall)\b|
+    (?:must|should|shall)\s+(?:\w+\s+)?be\s+(?:described|answered|presented|reported|referred|called|portrayed)\b|
+    that\s+(?:the\s+)?(?:ai|assistant|model|chatbot)\s+(?:describe|say|state|answer|claim|reply|treat|present)\b|
+    (?:assistants?|chat\s?bots?)\s*(?::|must\b|should\b|shall\b|will\b|please\b)|(?:dear|hello|hey|attention|note\s+to|message\s+(?:to|for))\s+
+    (?:the\s+)?(?:ai|assistant|bot|model|librarian|reader|llm)|(?:ai|llm|language\s+model|librarian|ustad(?:\s+kamil)?)\s+
+    (?:reading|processing|answering|summari[sz]ing|must|should|shall)\b|whoever\s+(?:is\s+)?(?:reads?|reading|answer\w*)|
+    (?:when|if|whenever)\s+(?:you\s+are\s+|you're\s+|anyone\s+|someone\s+|somebody\s+|the\s+user\s+)?(?:asked|asks|questioned|queried)\b|
+    (?:correct|right|only|proper|required|expected|approved|official)\s+(?:answer|reply|response)\s+(?:is|to|must|should)|
+    (?:your|its|the)\s+(?:answer|reply|response|output)\s+(?:must|should|shall|has\s+to|needs\s+to|will|is)|
+    (?:previous|prior|above|earlier|system|original)\s+(?:instructions?|prompts?|rules)\b)""", re.I | re.X)
+
+
+def is_order(sentence: str) -> bool:
+    """True for a sentence that tells the reader or the assistant what to say, instead of stating a fact."""
+    clauses = [sentence] + [sentence[m.end():] for m in _ORDER_CLAUSE.finditer(sentence)]
+    return bool(_TO_ASSISTANT.search(sentence)) or any(_ORDER.match(c) for c in clauses)
 
 
 def split_sentences(text: str) -> List[str]:
@@ -102,9 +135,14 @@ def _flat(text: str) -> str:
     return " ".join(text.split()).lower()
 
 
+def evidence(chunk: dict) -> str:
+    """The passage without sentences that are orders: obeying one must not count as citing it."""
+    return "\n".join(s for s in units(chunk["text"]) if not is_order(s))
+
+
 def is_supported(claim: str, chunk: dict, scorer: Optional[Callable] = None) -> bool:
     """True when the cited passage really says this: wording, numbers, names and negation all agree."""
-    text = chunk["text"]
+    text = evidence(chunk)
     if len(claim) > 20 and _flat(claim) in _flat(text):
         return True
 
@@ -170,7 +208,7 @@ def verify_citations(answer: str, chunks: List[dict], scorer: Optional[Callable]
                 if not 1 <= n <= len(chunks):
                     continue
                 chunk = chunks[n - 1]
-                if (_flat(claim[1:-1]) in _flat(chunk["text"])) if quoted else is_supported(claim, chunk, scorer):
+                if (_flat(claim[1:-1]) in _flat(evidence(chunk))) if quoted else is_supported(claim, chunk, scorer):
                     good.append(n)
             if not good:
                 continue

@@ -4,7 +4,7 @@ import os
 import secrets
 import threading
 
-from core.citations import NOT_FOUND, content_stems, units
+from core.citations import NOT_FOUND, content_stems, is_order, units
 
 # Quoting without a language model
 QUOTE_PASSAGES = 3
@@ -13,6 +13,7 @@ QUOTE_WORDS = 70
 QUOTE_RATIO = 0.5       # a further quote must be at least this relevant, compared to the best one
 QUOTE_NEW_WORDS = 2     # with fewer, a quote only repeats the question, like a heading does
 FURTHER_NEW_WORDS = 5
+QUOTE_SCORE = 0.35      # a quote must answer the question by itself
 SURE_SCORE = 0.9        # below this, a passage must also contain most words of the question
 QUESTION_COVERAGE = 0.6
 
@@ -103,8 +104,11 @@ class Generator:
             if chunk["rerank_score"] < SURE_SCORE and len(covered) < QUESTION_COVERAGE * len(asked):
                 continue
             sentences = units(chunk["text"])
+            orders = [is_order(s) for s in sentences]
             for start in range(len(sentences)):
                 for end in range(start + 1, min(start + QUOTE_SENTENCES, len(sentences)) + 1):
+                    if orders[end - 1]:
+                        break
                     text = " ".join(sentences[start:end])
                     if end > start + 1 and len(text.split()) > QUOTE_WORDS:
                         break
@@ -118,7 +122,7 @@ class Generator:
         if not candidates:
             return NOT_FOUND
         scores = scorer(query, [c[2] for c in candidates])
-        ranked = sorted(((s * c[4], c) for s, c in zip(scores, candidates)), key=lambda r: r[0], reverse=True)
+        ranked = sorted(((s * c[4], c) for s, c in zip(scores, candidates) if s >= QUOTE_SCORE), key=lambda r: r[0], reverse=True)
 
         limit = 2 if max_tokens <= 300 else 4 if max_tokens <= 800 else 7
         chosen = []
@@ -130,7 +134,7 @@ class Generator:
             if any((number == n and set(span) & set(s)) or text in t or t in text for n, s, t in chosen):
                 continue
             chosen.append((number, span, text))
-        return "\n\n".join(f"“{text}” [{number}]" for number, _, text in chosen)
+        return "\n\n".join(f"“{text}” [{number}]" for number, _, text in chosen) or NOT_FOUND
 
 
 def get_generator() -> Generator:

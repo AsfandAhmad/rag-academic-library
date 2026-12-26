@@ -43,10 +43,11 @@ class QueryResponse(BaseModel):
 
 
 def _retrieve(question: str, user_id: int, doc_ids: List[int], threshold: float) -> List[dict]:
-    """Passages relevant enough to count as evidence, best first, with their text made safe."""
+    """Passages relevant enough to count as evidence, best first. Judged on the cleaned text, which is all we use."""
     found  = get_retriever().search(question, user_id=user_id, doc_ids=doc_ids)
-    ranked = get_reranker().rerank(question, found, top_k=MAX_PASSAGES)
-    return [{**c, "text": sanitize_passage(c["text"])} for c in ranked if c["rerank_score"] >= threshold]
+    clean  = [{**c, "text": sanitize_passage(c["text"]).strip()} for c in found]
+    ranked = get_reranker().rerank(question, [c for c in clean if c["text"]], top_k=MAX_PASSAGES)
+    return [c for c in ranked if c["rerank_score"] >= threshold]
 
 
 def _source(index: int, chunk: dict) -> dict:

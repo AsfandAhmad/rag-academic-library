@@ -4,21 +4,18 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, delete
 from collections import Counter
 import asyncio
-import io
 import json
 import math
 import os
 import re
-import threading
 import uuid
 from pathlib import Path
-
-import pypdfium2 as pdfium
 
 from db.database import get_db, DocChunk, FavoriteDoc, UploadedDoc
 from core.citations import split_sentences
 from core.figures import delete_figures, extract_figures, save_figures
 from core.guardrails import rate_limit, validate_upload
+from core.pdf_reader import PdfError, draw_page, read_pages
 from core.retriever import RetrieverError, get_retriever
 from routes.auth import get_current_user, User
 
@@ -28,15 +25,10 @@ router = APIRouter()
 CHUNK_SIZE    = 220
 CHUNK_OVERLAP = 45
 MAX_UPLOAD_BYTES = 20 * 1024 * 1024
-MAX_PAGES = 1000
-PAGE_IMAGE_WIDTH, PAGE_IMAGE_HEIGHT = 1200, 3600
 UPLOAD_INDEX_TIMEOUT_SECONDS = int(os.getenv("UPLOAD_INDEX_TIMEOUT_SECONDS", "600"))
 
 STORAGE_DIR = Path(os.getenv("STORAGE_DIR") or Path(__file__).resolve().parents[1] / "storage")
 STORAGE_DIR.mkdir(parents=True, exist_ok=True)
-
-# PDFium is not thread-safe, so only one worker thread may use it at a time.
-PDF_LOCK = threading.Lock()
 
 _BULLET = re.compile(r"^(?:[•●▪■◦‣✓✔➢►–—*\uf000-\uf0ff-]\s*|\(?\d{1,2}[.)]\s|\(?[a-zA-Z][.)]\s)")
 
@@ -50,6 +42,8 @@ async def run_blocking_upload_step(label: str, func, *args):
         )
     except asyncio.TimeoutError as exc:
         raise HTTPException(status_code=504, detail=f"This took too long while {label}. Please try again.") from exc
+    except PdfError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
     except RetrieverError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
     except HTTPException:
@@ -91,32 +85,14 @@ def _drop_running_headers(pages: list[list[str]]) -> list[list[str]]:
 
 
 def extract_text_from_pdf(file_bytes: bytes) -> tuple[list[dict], int]:
-    """-> ([{page, units}] for pages with text, total page count). Raises HTTPException(400) for unusable files."""
-    with PDF_LOCK:
-        try:
-            pdf = pdfium.PdfDocument(file_bytes)
-        except pdfium.PdfiumError as exc:
-            raise HTTPException(
-                status_code=400, detail="This PDF could not be opened. It may be damaged or password protected.") from exc
-        try:
-            total = len(pdf)
-            if total > MAX_PAGES:
-                raise HTTPException(status_code=400, detail=f"This PDF has too many pages (the limit is {MAX_PAGES}).")
-            raw = []
-            for page in pdf:
-                textpage = page.get_textpage()
-                raw.append(textpage.get_text_range())
-                textpage.close()
-                page.close()
-        finally:
-            pdf.close()
-
+    """-> ([{page, units}] for pages with text, total page count). Raises PdfError for unusable files."""
+    raw = read_pages(file_bytes)
     lines = [
         [" ".join(l.split()) for l in re.sub("[\ufffe\uffff\x00\x02]", "-", text).splitlines() if l.strip()]
         for text in raw
     ]
     pages = [{"page": i, "units": join_lines(l)} for i, l in enumerate(_drop_running_headers(lines), 1) if l]
-    return pages, total
+    return pages, len(raw)
 
 
 def count_tokens(text: str) -> int:
@@ -171,27 +147,6 @@ def build_chunks(pages: list[dict], user_id: int, doc_id: int) -> list[dict]:
 
 def _write_file(path: Path, file_bytes: bytes):
     path.write_bytes(file_bytes)
-
-
-def _extract_figures(file_bytes: bytes) -> list[dict]:
-    with PDF_LOCK:
-        return extract_figures(file_bytes)
-
-
-def _render_page(path: str, number: int) -> bytes:
-    with PDF_LOCK:
-        pdf = pdfium.PdfDocument(path)
-        try:
-            if not 1 <= number <= len(pdf):
-                raise HTTPException(status_code=404, detail="Page not found")
-            page = pdf[number - 1]
-            width, height = page.get_size()
-            image = page.render(scale=min(PAGE_IMAGE_WIDTH / width, PAGE_IMAGE_HEIGHT / height)).to_pil()
-        finally:
-            pdf.close()
-    buffer = io.BytesIO()
-    image.save(buffer, format="PNG")
-    return buffer.getvalue()
 
 
 async def _own_doc(db: AsyncSession, user: User, doc_id: int) -> UploadedDoc:
@@ -274,9 +229,14 @@ async def upload_pdf(
     if len(file_bytes) > MAX_UPLOAD_BYTES:
         raise HTTPException(
             status_code=413, detail=f"This file is too large (the limit is {MAX_UPLOAD_BYTES // 1024 // 1024} MB).")
-    filename = validate_upload(file.filename or "", file_bytes)
-
-    pages, page_count = await run_blocking_upload_step("reading the PDF", extract_text_from_pdf, file_bytes)
+    # The limited reader goes first: validate_upload parses real PDFs inside the server process.
+    reading = "reading the PDF"
+    if b"%PDF-" in file_bytes[:1024]:
+        pages, page_count = await run_blocking_upload_step(reading, extract_text_from_pdf, file_bytes)
+        filename = await run_blocking_upload_step(reading, validate_upload, file.filename or "", file_bytes)
+    else:
+        await run_blocking_upload_step(reading, validate_upload, file.filename or "", file_bytes)
+        raise HTTPException(status_code=400, detail="This file is not a PDF.")
     if not pages:
         raise HTTPException(
             status_code=400, detail="No text was found in this PDF. Scanned pages without a text layer cannot be read.")
@@ -309,7 +269,7 @@ async def upload_pdf(
 
     figure_count = 0
     try:
-        figures = await run_blocking_upload_step("reading the figures", _extract_figures, file_bytes)
+        figures = await run_blocking_upload_step("reading the figures", extract_figures, file_bytes)
         figure_count = await save_figures(db, current_user.id, doc.id, figures)
         await db.commit()
     except Exception as exc:
@@ -439,7 +399,11 @@ async def get_page_image(
     db:           AsyncSession = Depends(get_db)
 ):
     doc = await _own_doc(db, current_user, doc_id)
-    png = await run_blocking_upload_step("drawing the page", _render_page, str(_stored_file(doc)), number)
+    path = _stored_file(doc)
+    # Documents from before page counts were stored have 0; their PDF decides.
+    if number < 1 or (doc.page_count and number > doc.page_count):
+        raise HTTPException(status_code=404, detail="Page not found")
+    png = await run_blocking_upload_step("drawing the page", lambda: draw_page(path.read_bytes(), number))
     return Response(content=png, media_type="image/png", headers={"Cache-Control": "private, max-age=3600"})
 
 

@@ -5,7 +5,6 @@ from pathlib import Path
 
 TMP = tempfile.mkdtemp(prefix="maktab-rag-models-")
 os.environ.setdefault("DATABASE_URL", f"sqlite+aiosqlite:///{TMP}/test.db")
-os.environ.setdefault("STORAGE_DIR", f"{TMP}/storage")
 
 from types import SimpleNamespace
 
@@ -14,6 +13,7 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
+import core.guardrails
 import routes.query
 import routes.upload
 from core.citations import NOT_FOUND
@@ -58,12 +58,14 @@ def page_text(pattern, number):
 
 
 @pytest.fixture(scope="module")
-def library():
+def library(tmp_path_factory):
     with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(routes.upload, "STORAGE_DIR", tmp_path_factory.mktemp("storage"))
         patch.setenv("VECTOR_BACKEND", "local")
         patch.setenv("GROQ_API_KEY", "")
         patch.setattr(Retriever, "_instance", None)
         patch.setattr(Generator, "_instance", None)
+        getattr(core.guardrails, "reset_rate_limits", lambda: None)()
         api = FastAPI()
         api.include_router(routes.upload.router, prefix="/upload")
         api.include_router(routes.query.router, prefix="/query")
