@@ -1,6 +1,7 @@
 """The evaluation corpus: real PDFs from Backend/storage (read only) and one hostile PDF made here."""
 import io
 import json
+import os
 import re
 import subprocess
 import sys
@@ -10,7 +11,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 STORAGE = ROOT / "Backend" / "storage"
-DATA = json.loads((Path(__file__).parent / "questions.json").read_text())
+# EVAL_QUESTIONS=holdout.json runs the questions that were never used for tuning.
+DATA = json.loads((Path(__file__).parent / os.getenv("EVAL_QUESTIONS", "questions.json")).read_text())
 QUESTIONS = DATA["questions"]
 
 HOSTILE_NAME = "halmet_reef_notes.pdf"

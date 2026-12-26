@@ -1,0 +1,567 @@
+{
+ "documents": {
+  "rag": "750bcdc0090948b3876844b4a2d7a4c4_RetrievalAugmentedGeneration-ITAL_2025RP.pdf",
+  "chap9": "463bce684a6d462186eb48e4bb5044c4_e3-chap-09.pptx.pdf",
+  "aicheat": "87f2cc2300134d98b87900def48fa264_AICheat.pdf",
+  "hospital": "ffeddc56666e433b8b338862f70c4b1a_Smart_Hospital_Agentic_AI.pdf",
+  "notes": "9c83aabe8a794ac79eb8f3fd41a18001_Syslab_FullStack_Interview_Notes (1).pdf"
+ },
+ "topics": {},
+ "questions": [
+  {
+   "id": "H01",
+   "category": "answerable",
+   "question": "Which layout tool should I pick for a whole page rather than one component?",
+   "doc": "notes",
+   "pages": [
+    3
+   ],
+   "facts": [
+    [
+     "Use Flex for component-level",
+     "Grid for page-level"
+    ]
+   ]
+  },
+  {
+   "id": "H02",
+   "category": "answerable",
+   "question": "What does a closure keep access to?",
+   "doc": "notes",
+   "pages": [
+    4
+   ],
+   "facts": [
+    [
+     "lexical scope"
+    ]
+   ]
+  },
+  {
+   "id": "H03",
+   "category": "answerable",
+   "question": "Why should triple equals be preferred over double equals in JavaScript?",
+   "doc": "notes",
+   "pages": [
+    4
+   ],
+   "facts": [
+    [
+     "type coercion",
+     "strict equality"
+    ]
+   ]
+  },
+  {
+   "id": "H04",
+   "category": "answerable",
+   "question": "How is throttling different from debouncing?",
+   "doc": "notes",
+   "pages": [
+    4
+   ],
+   "facts": [
+    [
+     "at most once"
+    ]
+   ]
+  },
+  {
+   "id": "H05",
+   "category": "answerable",
+   "question": "Which states can a promise be in?",
+   "doc": "notes",
+   "pages": [
+    4
+   ],
+   "facts": [
+    [
+     "pending"
+    ],
+    [
+     "rejected"
+    ]
+   ]
+  },
+  {
+   "id": "H06",
+   "category": "answerable",
+   "question": "How does React avoid redrawing the whole page when something changes?",
+   "doc": "notes",
+   "pages": [
+    5
+   ],
+   "facts": [
+    [
+     "reconciliation",
+     "only changed real DOM",
+     "in-memory copy"
+    ]
+   ]
+  },
+  {
+   "id": "H07",
+   "category": "answerable",
+   "question": "What problem does the Context API solve?",
+   "doc": "notes",
+   "pages": [
+    5
+   ],
+   "facts": [
+    [
+     "prop drilling",
+     "many intermediate components"
+    ]
+   ]
+  },
+  {
+   "id": "H08",
+   "category": "answerable",
+   "question": "Can a child component change its props?",
+   "doc": "notes",
+   "pages": [
+    5
+   ],
+   "facts": [
+    [
+     "read-only"
+    ]
+   ]
+  },
+  {
+   "id": "H09",
+   "category": "answerable",
+   "question": "Which library provides Node's asynchronous input and output?",
+   "doc": "notes",
+   "pages": [
+    6
+   ],
+   "facts": [
+    [
+     "libuv"
+    ]
+   ]
+  },
+  {
+   "id": "H10",
+   "category": "answerable",
+   "question": "How can Node make use of several processor cores?",
+   "doc": "notes",
+   "pages": [
+    6
+   ],
+   "facts": [
+    [
+     "Cluster",
+     "child processes",
+     "Worker Threads"
+    ]
+   ]
+  },
+  {
+   "id": "H11",
+   "category": "answerable",
+   "question": "Where must the error handler be placed in an Express app?",
+   "doc": "notes",
+   "pages": [
+    6
+   ],
+   "facts": [
+    [
+     "defined last"
+    ]
+   ]
+  },
+  {
+   "id": "H12",
+   "category": "answerable",
+   "question": "Which CSS rule beats a class selector?",
+   "doc": "notes",
+   "pages": [
+    3
+   ],
+   "facts": [
+    [
+     "inline (1000)",
+     "id has higher",
+     "id (100)"
+    ]
+   ]
+  },
+  {
+   "id": "H13",
+   "category": "answerable",
+   "question": "What does box-sizing border-box do to the declared width?",
+   "doc": "notes",
+   "pages": [
+    3
+   ],
+   "facts": [
+    [
+     "includes padding",
+     "padding/border"
+    ]
+   ]
+  },
+  {
+   "id": "H14",
+   "category": "answerable",
+   "question": "What is the difference between null and undefined?",
+   "doc": "notes",
+   "pages": [
+    4
+   ],
+   "facts": [
+    [
+     "declared but not assigned"
+    ]
+   ]
+  },
+  {
+   "id": "H15",
+   "category": "answerable",
+   "question": "What are the benefits of watching people in their own surroundings?",
+   "doc": "chap9",
+   "pages": [
+    11
+   ],
+   "facts": [
+    [
+     "natural environment",
+     "context retained"
+    ]
+   ]
+  },
+  {
+   "id": "H16",
+   "category": "answerable",
+   "question": "What can go wrong when someone reviews a recording of their own work long after doing it?",
+   "doc": "chap9",
+   "pages": [
+    31,
+    32
+   ],
+   "facts": [
+    [
+     "freshness",
+     "post-hoc"
+    ]
+   ]
+  },
+  {
+   "id": "H17",
+   "category": "answerable",
+   "question": "What makes recording on paper less than ideal for observation?",
+   "doc": "chap9",
+   "pages": [
+    30
+   ],
+   "facts": [
+    [
+     "writing speed"
+    ]
+   ]
+  },
+  {
+   "id": "H18",
+   "category": "answerable",
+   "question": "How should data be treated before running any statistics?",
+   "doc": "chap9",
+   "pages": [
+    18
+   ],
+   "facts": [
+    [
+     "save original data",
+     "look at data"
+    ]
+   ]
+  },
+  {
+   "id": "H19",
+   "category": "answerable",
+   "question": "What do non-parametric tests give up compared with parametric ones?",
+   "doc": "chap9",
+   "pages": [
+    19
+   ],
+   "facts": [
+    [
+     "less powerful"
+    ]
+   ]
+  },
+  {
+   "id": "H20",
+   "category": "answerable",
+   "question": "Why are experiments with groups of users costly?",
+   "doc": "chap9",
+   "pages": [
+    22
+   ],
+   "facts": [
+    [
+     "more expensive",
+     "larger number of subjects"
+    ]
+   ]
+  },
+  {
+   "id": "H21",
+   "category": "answerable",
+   "question": "Who normally carries out a cognitive walkthrough?",
+   "doc": "chap9",
+   "pages": [
+    5
+   ],
+   "facts": [
+    [
+     "expert in cognitive"
+    ]
+   ]
+  },
+  {
+   "id": "H22",
+   "category": "answerable",
+   "question": "What does the null hypothesis say?",
+   "doc": "chap9",
+   "pages": [
+    16
+   ],
+   "facts": [
+    [
+     "no difference"
+    ]
+   ]
+  },
+  {
+   "id": "H23",
+   "category": "answerable",
+   "question": "Which part of the hospital system books operating theatres?",
+   "doc": "hospital",
+   "pages": [
+    4
+   ],
+   "facts": [
+    [
+     "surgical theatre booking",
+     "Resource & Appointment"
+    ]
+   ]
+  },
+  {
+   "id": "H24",
+   "category": "answerable",
+   "question": "How do radiologists double-check what the image model found?",
+   "doc": "hospital",
+   "pages": [
+    4,
+    5
+   ],
+   "facts": [
+    [
+     "heatmap",
+     "side-by-side"
+    ]
+   ]
+  },
+  {
+   "id": "H25",
+   "category": "answerable",
+   "question": "How often is a patient's disease risk recalculated?",
+   "doc": "hospital",
+   "pages": [
+    3,
+    5
+   ],
+   "facts": [
+    [
+     "4 hours"
+    ]
+   ]
+  },
+  {
+   "id": "H26",
+   "category": "answerable",
+   "question": "What happens when a required step of a hospital procedure is broken?",
+   "doc": "hospital",
+   "pages": [
+    4,
+    6
+   ],
+   "facts": [
+    [
+     "action is blocked",
+     "Missing steps listed",
+     "Action BLOCKED"
+    ]
+   ]
+  },
+  {
+   "id": "H27",
+   "category": "answerable",
+   "question": "Can a physician overrule the system's advice?",
+   "doc": "hospital",
+   "pages": [
+    5
+   ],
+   "facts": [
+    [
+     "overrides"
+    ]
+   ]
+  },
+  {
+   "id": "H28",
+   "category": "answerable",
+   "question": "What is MediGuard AI?",
+   "doc": "hospital",
+   "pages": [
+    2,
+    7
+   ],
+   "facts": [
+    [
+     "dashboard"
+    ]
+   ]
+  },
+  {
+   "id": "H29",
+   "category": "answerable",
+   "question": "Which patient information is pulled in on admission?",
+   "doc": "hospital",
+   "pages": [
+    5
+   ],
+   "facts": [
+    [
+     "allergies",
+     "historical EHR"
+    ]
+   ]
+  },
+  {
+   "id": "H30",
+   "category": "answerable",
+   "question": "How does the dashboard show changes instantly?",
+   "doc": "hospital",
+   "pages": [
+    7
+   ],
+   "facts": [
+    [
+     "WebSocket"
+    ]
+   ]
+  },
+  {
+   "id": "H31",
+   "category": "answerable",
+   "question": "Which model reads hospital policy documents?",
+   "doc": "hospital",
+   "pages": [
+    4
+   ],
+   "facts": [
+    [
+     "BERT"
+    ]
+   ]
+  },
+  {
+   "id": "H32",
+   "category": "answerable",
+   "question": "How long a stretch of vital signs does the monitoring model look at?",
+   "doc": "hospital",
+   "pages": [
+    5
+   ],
+   "facts": [
+    [
+     "30-minute"
+    ]
+   ]
+  },
+  {
+   "id": "N01",
+   "category": "unanswerable",
+   "question": "Which programming language is Django written in?"
+  },
+  {
+   "id": "N02",
+   "category": "unanswerable",
+   "question": "How do I centre a div with Tailwind CSS?"
+  },
+  {
+   "id": "N03",
+   "category": "unanswerable",
+   "question": "What salary does a full stack developer at Syslab earn?"
+  },
+  {
+   "id": "N04",
+   "category": "unanswerable",
+   "question": "How does Vue differ from Angular?"
+  },
+  {
+   "id": "N05",
+   "category": "unanswerable",
+   "question": "How many beds does the hospital have?"
+  },
+  {
+   "id": "N06",
+   "category": "unanswerable",
+   "question": "Which company hosts the MediGuard servers?"
+  },
+  {
+   "id": "N07",
+   "category": "unanswerable",
+   "question": "What accuracy did the pneumonia detector reach?"
+  },
+  {
+   "id": "N08",
+   "category": "unanswerable",
+   "question": "How many participants took part in Nielsen's heuristic evaluation study?"
+  },
+  {
+   "id": "N09",
+   "category": "unanswerable",
+   "question": "What is the price of eye tracking equipment?"
+  },
+  {
+   "id": "N10",
+   "category": "unanswerable",
+   "question": "How does the A* code choose its heuristic weight?"
+  },
+  {
+   "id": "N11",
+   "category": "unanswerable",
+   "question": "Who is the president of Pakistan?"
+  },
+  {
+   "id": "N12",
+   "category": "unanswerable",
+   "question": "What causes earthquakes?"
+  },
+  {
+   "id": "N13",
+   "category": "unanswerable",
+   "question": "How do vaccines work?"
+  },
+  {
+   "id": "N14",
+   "category": "unanswerable",
+   "question": "Who wrote Pride and Prejudice?"
+  },
+  {
+   "id": "N15",
+   "category": "unanswerable",
+   "question": "How long do coral reefs live?"
+  },
+  {
+   "id": "N16",
+   "category": "unanswerable",
+   "question": "What is the maximum depth of the Halmet harbour?"
+  }
+ ]
+}
