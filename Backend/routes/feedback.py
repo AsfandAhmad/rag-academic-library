@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from typing import Optional
 
 from db.database import get_db, Feedback, QueryLog
@@ -9,10 +9,12 @@ from routes.auth import get_current_user, require_role, User, UserRole
 
 router = APIRouter()
 
+MAX_COMMENT_LENGTH = 1000
+
 class FeedbackRequest(BaseModel):
-    query_id: int
+    query_id: int = Field(ge=1, le=2**63 - 1)
     rating:   int             # 1 = thumbs up, 0 = thumbs down
-    comment:  Optional[str] = None
+    comment:  Optional[str] = Field(None, max_length=MAX_COMMENT_LENGTH)
 
 class FeedbackResponse(BaseModel):
     id:      int
@@ -39,13 +41,19 @@ async def submit_feedback(
     if not result.scalar_one_or_none():
         raise HTTPException(status_code=404, detail="Query not found")
 
-    feedback = Feedback(
-        user_id=current_user.id,
-        query_id=data.query_id,
-        rating=data.rating,
-        comment=data.comment
+    # One vote per answer: voting again changes the earlier vote
+    result = await db.execute(
+        select(Feedback)
+        .where(Feedback.user_id == current_user.id, Feedback.query_id == data.query_id)
+        .order_by(Feedback.id.desc())
+        .limit(1)
     )
-    db.add(feedback)
+    feedback = result.scalar_one_or_none()
+    if feedback is None:
+        feedback = Feedback(user_id=current_user.id, query_id=data.query_id)
+        db.add(feedback)
+    feedback.rating = data.rating
+    feedback.comment = (data.comment or "").strip() or None
     await db.commit()
     await db.refresh(feedback)
 
@@ -58,21 +66,20 @@ async def submit_feedback(
 @router.get("/stats")
 async def get_feedback_stats(
     # Only admin/faculty can see stats (RBAC)
-    current_user: User = Depends(require_role(UserRole.admin, UserRole.faculty))
+    current_user: User = Depends(require_role(UserRole.admin, UserRole.faculty)),
+    db:           AsyncSession = Depends(get_db)
 ):
     """
     Get overall feedback stats.
     RBAC: admin and faculty only.
     """
-    from db.database import AsyncSessionLocal
-    async with AsyncSessionLocal() as db:
-        total = await db.execute(select(func.count(Feedback.id)))
-        thumbs_up = await db.execute(
-            select(func.count(Feedback.id)).where(Feedback.rating == 1)
-        )
-        thumbs_down = await db.execute(
-            select(func.count(Feedback.id)).where(Feedback.rating == 0)
-        )
+    total = await db.execute(select(func.count(Feedback.id)))
+    thumbs_up = await db.execute(
+        select(func.count(Feedback.id)).where(Feedback.rating == 1)
+    )
+    thumbs_down = await db.execute(
+        select(func.count(Feedback.id)).where(Feedback.rating == 0)
+    )
 
     total_count = total.scalar()
     up_count    = thumbs_up.scalar()
