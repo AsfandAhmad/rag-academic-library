@@ -13,29 +13,58 @@
 .home > * { min-width: 0; }
 .hero { position: relative; z-index: 1; grid-column: 1; align-self: start; display: grid; gap: 14px; max-width: 600px; }
 .hero h1 { font-size: 2.6rem; line-height: 1.2; }
-.home-dragon { position: relative; pointer-events: none; height: clamp(300px, 42vh, 460px); margin-left: -22vw; }
+.home-dragon { position: relative; pointer-events: none; height: clamp(320px, 48vh, 560px); margin-left: -22vw; }
 .home-dragon button { pointer-events: auto; }
-.shelf { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 20px; }
+/* Taller than its place in the page: the dragon rises behind the menu and stands behind the panels below. */
+.home-dragon .mk3d { position: absolute; inset: -12px 0 -34px; width: auto; height: auto; }
+.home-dragon .mk3d-skip { top: 20px; }
+.home-dragon .mk3d-canvas { mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent), linear-gradient(#000 93%, transparent); mask-composite: intersect; }
+.shelf-panel, .side-panel { position: relative; z-index: 1; }
+/* Books stand on a wooden board. Each part of the board belongs to its book, so it also works in several rows. */
+.shelf { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px 0; padding-top: 12px; }
+.shelf li { position: relative; padding: 0 18px 16px 4px; }
+.shelf li::after {
+  content: ""; position: absolute; inset: auto 0 0; height: 18px; border-top: 2px solid #c98f52;
+  background: repeating-linear-gradient(91deg, rgb(40 16 4 / .28) 0 2px, transparent 2px 13px, rgb(255 214 150 / .1) 13px 15px, transparent 15px 31px), linear-gradient(#8a5528, #55300f);
+  box-shadow: 0 8px 12px rgb(0 0 0 / .45);
+}
 .cover {
-  position: relative; display: flex; height: 190px; padding: 24px 6px 14px 18px; text-align: center; text-decoration: none;
-  font: 1.08rem/1.3 var(--font-display); color: #fff4d6; border: 2px solid #d9a63a; border-radius: 5px 8px 8px 5px;
-  box-shadow: -6px 7px 0 rgb(0 0 0 / .38); transition: transform 200ms ease, box-shadow 200ms ease;
+  --leather: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='l'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='3' stitchTiles='stitch'/%3E%3CfeDiffuseLighting lighting-color='white' surfaceScale='1.1'%3E%3CfeDistantLight azimuth='225' elevation='58'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23l)'/%3E%3C/svg%3E");
+  position: relative; z-index: 1; display: flex; height: 200px; padding: 26px 8px 18px 22px; text-align: center; text-decoration: none;
+  font: 1rem/1.3 var(--font-display); color: #fff4d6; border-radius: 3px 2px 2px 3px; 
+  box-shadow: inset 0 0 14px rgb(0 0 0 / .4), inset -1px 1px 0 rgb(255 255 255 / .25), -5px 5px 10px rgb(0 0 0 / .45);
+  transform-origin: 50% 100%; transition: transform 220ms ease;
 }
-/* Stitched spine, as on a thread-bound book. */
+/* Rounded spine with raised gilt bands, and a gilt frame pressed into the board. */
 .cover::before {
-  content: ""; position: absolute; left: 9px; top: 0; bottom: 0; width: 6px; border-left: 1.5px solid #f0cf7a;
-  background: repeating-linear-gradient(#f0cf7a 0 1.5px, transparent 1.5px 22px) left / 6px 100%; opacity: .8;
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background:
+    linear-gradient(#e7bd5c, #9c6a1c) 0 14% / 14px 3px, linear-gradient(#e7bd5c, #9c6a1c) 0 24% / 14px 3px,
+    linear-gradient(#e7bd5c, #9c6a1c) 0 76% / 14px 3px, linear-gradient(#e7bd5c, #9c6a1c) 0 86% / 14px 3px,
+    linear-gradient(90deg, rgb(0 0 0 / .5), rgb(255 255 255 / .26) 35%, rgb(0 0 0 / .1) 70%, rgb(0 0 0 / .55) 88%, rgb(255 255 255 / .14)) 0 0 / 17px 100%,
+    linear-gradient(#d9a63a, #d9a63a) 21px 8px / calc(100% - 27px) 1px, linear-gradient(#d9a63a, #d9a63a) 21px calc(100% - 8px) / calc(100% - 27px) 1px,
+    linear-gradient(#d9a63a, #d9a63a) 21px 8px / 1px calc(100% - 16px), linear-gradient(#d9a63a, #d9a63a) calc(100% - 6px) 8px / 1px calc(100% - 16px);
+  background-repeat: no-repeat;
 }
-.cover:hover { transform: translateY(-5px); box-shadow: -9px 13px 0 rgb(0 0 0 / .32); }
+/* The pages, seen from above and from the side. */
+.cover::after {
+  content: ""; position: absolute; z-index: -1; inset: -12px -12px 0 0; pointer-events: none;
+  clip-path: polygon(0 12px, 12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, calc(100% - 12px) 12px);
+  background:
+    linear-gradient(90deg, rgb(60 30 10 / .5), transparent 5px) right / 12px 100% no-repeat,
+    repeating-linear-gradient(90deg, #f6ead0 0 1px, #cdb88f 1px 2px) right / 12px 100% no-repeat,
+    repeating-linear-gradient(#fbf2dc 0 1px, #d8c59d 1px 2px);
+}
+.cover:hover { transform: translateY(-7px) rotate(-1.2deg); }
 .cover span {
   flex: 1; align-self: flex-start; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5;
-  overflow: hidden; overflow-wrap: anywhere; hyphens: auto;
+  overflow: hidden; overflow-wrap: anywhere; hyphens: auto; text-shadow: 0 1px 1px rgb(0 0 0 / .7);
 }
-.cover-0 { background: linear-gradient(120deg, #9a2417, #7a1a10); }
-.cover-1 { background: linear-gradient(120deg, #234272, #162c50); }
-.cover-2 { background: linear-gradient(120deg, #7f5312, #67420d); }
-.cover-3 { background: linear-gradient(120deg, #245c4c, #18443a); }
-.cover-4 { background: linear-gradient(120deg, #663047, #4b2136); }
+.cover-0 { background: var(--leather), linear-gradient(120deg, #9a2417, #7a1a10); background-blend-mode: multiply; }
+.cover-1 { background: var(--leather), linear-gradient(120deg, #234272, #162c50); background-blend-mode: multiply; }
+.cover-2 { background: var(--leather), linear-gradient(120deg, #7f5312, #67420d); background-blend-mode: multiply; }
+.cover-3 { background: var(--leather), linear-gradient(120deg, #245c4c, #18443a); background-blend-mode: multiply; }
+.cover-4 { background: var(--leather), linear-gradient(120deg, #663047, #4b2136); background-blend-mode: multiply; }
 .side-panel { display: grid; align-content: start; justify-items: start; gap: 12px; }
 .recent { display: grid; gap: 2px; width: 100%; }
 .recent a { display: block; padding: 6px 0; color: var(--ink); overflow-wrap: anywhere; }
@@ -173,14 +202,16 @@
   .home { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .home > * { grid-column: 1; }
   .hero { max-width: none; }
-  .home-dragon { height: 260px; }
+  .home-dragon { height: 340px; }
+  .home-dragon .mk3d { inset: 0; }
+  .home-dragon .mk3d-skip { top: 8px; }
 }
 @media (max-width: 560px) {
   .hero h1 { font-size: 2.1rem; }
   .sign-in-card { padding: 18px 16px; }
   .sign-in-brand { font-size: 1.75rem; gap: 10px; }
   .shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .cover { height: 160px; }
+  .cover { height: 180px; }
   .filters { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .row { flex-direction: column; align-items: stretch; padding: 12px 14px; }
   .row-actions { justify-content: flex-end; }

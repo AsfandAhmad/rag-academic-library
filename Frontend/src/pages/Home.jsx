@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { getHistory, getMyDocs } from '../apis/axios';
 import AskBox from '../components/AskBox';
@@ -6,15 +6,20 @@ import ErrorBoundary from '../components/ErrorBoundary';
 import { Loading, LoadError } from '../components/Status';
 import { useChat } from '../context/ChatContext';
 import { useSite } from '../context/SiteContext';
+import { useTheme } from '../context/ThemeContext';
 import { bookTitle, readPath } from '../lib/format';
 import { useLoad, useTitle } from '../lib/hooks';
 import { DragonLamp } from '../three';
 
 const newestFirst = (a, b) => String(b.uploaded_at || '').localeCompare(String(a.uploaded_at || ''));
 
+/* "DataMining" may break between its words on a narrow cover. */
+const words = (title) => title.split(/(?<=[a-z])(?=[A-Z])/).map((part, i) => <Fragment key={i}>{i > 0 && <wbr />}{part}</Fragment>);
+
 export default function Home() {
   useTitle('Home');
   const site = useSite();
+  const { theme } = useTheme();
   const navigate = useNavigate();
   const { ask, pending } = useChat();
   const [question, setQuestion] = useState('');
@@ -37,7 +42,7 @@ export default function Home() {
           value={question} onChange={setQuestion} onSubmit={submit} disabled={pending}
         />
       </section>
-      <div className="home-dragon"><ErrorBoundary silent><DragonLamp /></ErrorBoundary></div>
+      <div className="home-dragon"><ErrorBoundary silent><DragonLamp mode={theme} /></ErrorBoundary></div>
 
       <section className="panel shelf-panel">
         <div className="panel-head">
@@ -54,7 +59,7 @@ export default function Home() {
             {shelf.map((doc, i) => (
               <li key={doc.id}>
                 <Link to={readPath(doc.id)} className={`cover cover-${i}`} title={bookTitle(doc.filename)}>
-                  <span>{bookTitle(doc.filename)}</span>
+                  <span>{words(bookTitle(doc.filename))}</span>
                 </Link>
               </li>
             ))}
