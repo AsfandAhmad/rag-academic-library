@@ -1,5 +1,6 @@
 import { lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom';
+import { SiteProvider } from './src/context/SiteContext';
 import { ThemeProvider } from './src/context/ThemeContext';
 import { AuthProvider, useAuth } from './src/context/AuthContext';
 import { ChatProvider } from './src/context/ChatContext';
@@ -13,6 +14,7 @@ const Upload = lazy(() => import('./src/pages/Upload'));
 const SavedChats = lazy(() => import('./src/pages/SavedChats'));
 const SavedChat = lazy(() => import('./src/pages/SavedChat'));
 const Settings = lazy(() => import('./src/pages/Settings'));
+const Admin = lazy(() => import('./src/pages/Admin'));
 const Read = lazy(() => import('./src/pages/Read'));
 const NotFound = lazy(() => import('./src/pages/NotFound'));
 
@@ -26,8 +28,14 @@ function MembersOnly() {
   return signedIn ? <Outlet /> : <Navigate to="/login" replace />;
 }
 
+function AdminsOnly() {
+  const { user } = useAuth();
+  return user?.role === 'admin' ? <Outlet /> : <NotFound />;
+}
+
 export default function App() {
   return (
+    <SiteProvider>
     <ThemeProvider>
       <AuthProvider>
         <ChatProvider>
@@ -44,6 +52,7 @@ export default function App() {
                   <Route path="/saved" element={<SavedChats />} />
                   <Route path="/saved/:id" element={<SavedChat />} />
                   <Route path="/settings" element={<Settings />} />
+                  <Route element={<AdminsOnly />}><Route path="/admin" element={<Admin />} /></Route>
                   <Route path="/read/:docId" element={<Read />} />
                 </Route>
                 <Route path="*" element={<NotFound />} />
@@ -53,5 +62,6 @@ export default function App() {
         </ChatProvider>
       </AuthProvider>
     </ThemeProvider>
+    </SiteProvider>
   );
 }

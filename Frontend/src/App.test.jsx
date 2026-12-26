@@ -5,7 +5,8 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 const api = vi.hoisted(() => ({}));
 vi.mock('./apis/axios', () => {
   const names = ['getMe', 'getMyDocs', 'getHistory', 'getHistoryItem', 'askQuestion', 'loginUser', 'registerUser', 'deleteDoc',
-    'toggleFavorite', 'uploadPDFWithProgress', 'deleteHistoryItem', 'clearHistory', 'submitFeedback'];
+    'toggleFavorite', 'uploadPDFWithProgress', 'deleteHistoryItem', 'clearHistory', 'submitFeedback',
+    'getSite', 'getSiteSettings', 'saveSiteSettings', 'getOverview', 'getUsers', 'setUserRole'];
   names.forEach((name) => { api[name] = vi.fn(); });
   api.client = { interceptors: { response: { use: vi.fn() } }, get: vi.fn() };
   return { ...api, default: api.client };
@@ -44,6 +45,7 @@ beforeEach(() => {
   sessionStorage.clear();
   Object.values(api).forEach((fn) => fn.mockReset?.());
   api.getMe.mockResolvedValue({ data: USER });
+  api.getSite.mockResolvedValue({ data: {} });
   api.getMyDocs.mockResolvedValue({ data: DOCS });
   api.getHistory.mockResolvedValue({ data: [{ id: 3, question: 'What is an index?', answer: '', refused: false, created_at: '2026-01-02T00:00:00' }] });
   api.askQuestion.mockResolvedValue({ data: REPLY });
@@ -51,6 +53,88 @@ beforeEach(() => {
   window.scrollBy = () => {};
 });
 afterEach(cleanup);
+
+describe('website settings', () => {
+  const SITE = {
+    site_name: 'Dar ul Kutub', tagline: 'Read more', announcement: 'Closed on Friday', allow_registration: false,
+    uploads_enabled: false, asking_enabled: true, max_upload_mb: 5, default_theme: 'light', show_3d: true,
+  };
+  const ADMIN_ONLY = { questions_per_minute: null, uploads_per_hour: null, default_strictness: 'balanced', default_answer_length: 'medium' };
+  const ACCOUNTS = [{ id: 1, name: 'Boss', email: 'boss@example.com', role: 'admin', books: 1, questions: 2 },
+    { id: 2, name: 'Sara', email: 'sara@example.com', role: 'student', books: 0, questions: 1 }];
+
+  function openAdmin(role = 'admin') {
+    api.getSiteSettings.mockResolvedValue({ data: { ...SITE, ...ADMIN_ONLY } });
+    api.getOverview.mockResolvedValue({ data: { users: 2, books: 1, questions: 3, helpful: 0, not_helpful: 0, answers_by: 'quotes',
+      vectors_in: 'local', server_limits: { questions_per_minute: '20 every 1 minute', uploads_per_hour: '30 every 60 minutes' } } });
+    api.getUsers.mockResolvedValue({ data: { total: 2, users: ACCOUNTS } });
+    api.saveSiteSettings.mockImplementation(async (data) => ({ data: { ...SITE, ...ADMIN_ONLY, ...data } }));
+    localStorage.setItem('token', 't');
+    localStorage.setItem('user', JSON.stringify({ ...USER, role }));
+    window.history.pushState({}, '', '/admin');
+    render(<App />);
+  }
+
+  it('changes the name, theme, announcement and sign-up link', async () => {
+    api.getSite.mockResolvedValue({ data: SITE });
+    open('/login', false);
+    expect(await screen.findByRole('heading', { name: 'Dar ul Kutub' })).toBeTruthy();
+    expect(screen.getByRole('note').textContent).toBe('Closed on Friday');
+    expect(document.title).toBe('Sign in | Dar ul Kutub');
+    expect(document.documentElement.classList.contains('light')).toBe(true);
+    expect(localStorage.getItem('mkTheme')).toBeNull();
+    expect(screen.queryByRole('button', { name: /create an account/i })).toBeNull();
+  });
+
+  it('lets a reader keep a theme of their own', async () => {
+    localStorage.setItem('mkTheme', 'dark');
+    api.getSite.mockResolvedValue({ data: SITE });
+    open('/login', false);
+    await screen.findByRole('note');
+    expect(document.documentElement.classList.contains('light')).toBe(false);
+  });
+
+  it('replaces the upload form when uploads are off', async () => {
+    api.getSite.mockResolvedValue({ data: SITE });
+    open('/upload');
+    expect(await screen.findByText(/adding books is turned off/i)).toBeTruthy();
+  });
+
+  it('hides the admin page and link from everyone else', async () => {
+    openAdmin('faculty');
+    expect(await screen.findByRole('heading', { name: /not|find/i })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: 'Admin' })).toBeNull();
+    expect(api.getSiteSettings).not.toHaveBeenCalled();
+  });
+
+  it('saves only what changed and updates the website at once', async () => {
+    openAdmin();
+    fireEvent.change(await screen.findByLabelText('Website name'), { target: { value: 'New Name' } });
+    fireEvent.change(screen.getByLabelText('Questions per minute'), { target: { value: '5' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save website settings' }));
+    expect(await screen.findByText(/^Saved/)).toBeTruthy();
+    expect(api.saveSiteSettings).toHaveBeenCalledWith({ site_name: 'New Name', questions_per_minute: 5 });
+    expect(document.title).toBe('Admin | New Name');
+  });
+
+  it('explains a failed save and keeps what was typed', async () => {
+    openAdmin();
+    api.saveSiteSettings.mockRejectedValue({ response: { status: 422, data: { detail: 'The name is wrong.' } } });
+    fireEvent.change(await screen.findByLabelText('Website name'), { target: { value: 'New Name' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save website settings' }));
+    expect((await screen.findByRole('alert')).textContent).toBe('The name is wrong.');
+    expect(screen.getByLabelText('Website name').value).toBe('New Name');
+  });
+
+  it('changes a role, but not your own', async () => {
+    openAdmin();
+    api.setUserRole.mockResolvedValue({ data: {} });
+    fireEvent.change(await screen.findByLabelText('Role of Sara'), { target: { value: 'faculty' } });
+    expect(await screen.findByText('Sara is now: Faculty.')).toBeTruthy();
+    expect(api.setUserRole).toHaveBeenCalledWith(2, 'faculty');
+    expect(screen.getByLabelText('Role of Boss').disabled).toBe(true);
+  });
+});
 
 describe('signing in', () => {
   it('sends a signed-out reader to sign in', async () => {

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useSite } from '../context/SiteContext';
 import { useTheme } from '../context/ThemeContext';
 import Icon from './Icon';
 
@@ -11,6 +12,7 @@ const LINKS = [
   ['/saved', 'Saved chats'],
   ['/settings', 'Settings'],
 ];
+const ADMIN_LINKS = [...LINKS, ['/admin', 'Admin']];
 
 export function ThemeToggle() {
   const { theme, toggleTheme } = useTheme();
@@ -27,7 +29,9 @@ export function ThemeToggle() {
 
 export default function Navbar() {
   const { user, signOut } = useAuth();
+  const { site_name: siteName } = useSite();
   const { pathname } = useLocation();
+  const isAdmin = user?.role === 'admin';
   const [open, setOpen] = useState(false);
   const barRef = useRef(null);
   const menuButton = useRef(null);
@@ -55,7 +59,7 @@ export default function Navbar() {
   return (
     <header className={`navbar panel${open ? ' is-open' : ''}`} ref={barRef}>
       <Link to="/dashboard" className="brand">
-        <img src="/logo.svg" alt="" width="34" height="34" />Maktab e Kamil
+        <img src="/logo.svg" alt="" width="34" height="34" /><span title={siteName}>{siteName}</span>
       </Link>
       <ThemeToggle />
       <button
@@ -66,8 +70,8 @@ export default function Navbar() {
       </button>
       <div className="menu" id="main-menu">
         <nav aria-label="Main">
-          <ul>
-            {LINKS.map(([to, label, within = []]) => {
+          <ul className={isAdmin ? 'is-long' : undefined}>
+            {(isAdmin ? ADMIN_LINKS : LINKS).map(([to, label, within = []]) => {
               const current = within.some((path) => pathname.startsWith(path));
               return (
                 <li key={to}>

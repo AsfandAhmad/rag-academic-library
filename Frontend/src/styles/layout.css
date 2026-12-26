@@ -36,9 +36,13 @@ main { flex: 1; min-width: 0; }
 .corner { position: absolute; z-index: 2; top: 116px; right: calc(var(--pillar) + 14px); }
 .corner .theme-toggle { background: var(--panel-solid); }
 
+.announcement { margin-bottom: 16px; padding: 12px 20px; font-weight: 700; overflow-wrap: anywhere; }
+.announcement.beside-corner { margin-right: 130px; }
+
 /* Navbar */
 .navbar { position: sticky; top: 8px; z-index: 10; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin-bottom: 16px; padding: 7px 20px; }
 .brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font: 1.45rem/1.1 var(--font-display); color: var(--heading); text-decoration: none; white-space: nowrap; }
+.brand span { max-width: 13rem; overflow: hidden; text-overflow: ellipsis; }
 .menu { display: contents; }
 .menu nav { order: 1; flex: 1 1 auto; }
 .menu ul { display: flex; gap: 2px; }
@@ -46,6 +50,7 @@ main { flex: 1; min-width: 0; }
   display: flex; align-items: center; min-height: 44px; padding: 6px 13px; white-space: nowrap;
   color: var(--ink); text-decoration: none; border-radius: var(--radius-pill);
 }
+.is-long .nav-link { padding-inline: 9px; }
 .nav-link:hover { text-decoration: underline; }
 .nav-link.is-active { font-weight: 700; color: var(--on-accent); background: var(--accent); text-decoration: none; }
 .theme-toggle {
@@ -77,10 +82,15 @@ main { flex: 1; min-width: 0; }
   .ask-ustad a { flex-direction: column; gap: 0; padding: 0 0 6px; }
   .ask-ustad .ustad-face { width: 84px; height: 84px; margin-top: 4px; }
 }
+/* One more link: the name makes room, so the menu stays on one line. */
+@media (min-width: 1240px) and (max-width: 1360px) {
+  .navbar:has(.is-long) .user-name { display: none; }
+}
 @media (max-width: 1239px) {
   .shell { --pillar: 64px; }
   .content { padding-inline: calc(var(--pillar) + 18px); }
-  .brand { flex: 1; }
+  .brand { flex: 1; min-width: 0; }
+  .brand span { max-width: none; }
   .menu-button {
     order: 3; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 16px; cursor: pointer;
     background: transparent; border: 2px solid var(--panel-line); border-radius: var(--radius-pill);
@@ -88,7 +98,7 @@ main { flex: 1; min-width: 0; }
   .menu { order: 4; display: none; flex-basis: 100%; padding: 8px 0; border-top: 2px solid var(--row-line); }
   .is-open .menu { display: block; }
   .menu ul { flex-direction: column; }
-  .nav-link { padding-inline: 18px; }
+  .nav-link, .is-long .nav-link { padding-inline: 18px; }
   .account { justify-content: space-between; margin-top: 8px; padding: 0 18px; }
   .user-name { max-width: 60%; }
 }
