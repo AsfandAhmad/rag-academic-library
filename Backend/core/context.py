@@ -9,7 +9,7 @@ from typing import Callable, List, Optional
 from core.inputs import drop_broken_characters
 from db.database import ResearchSettings
 
-THRESHOLDS = {"relaxed": 0.1, "balanced": 0.22, "strict": 0.5}
+THRESHOLDS = {"relaxed": 0.15, "balanced": 0.3, "strict": 0.5}
 MAX_TOKENS = {"short": 256, "medium": 700, "long": 1400}
 LENGTH_RULES = {
     "short": "Keep the answer to two or three sentences.",
