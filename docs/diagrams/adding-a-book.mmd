@@ -1,0 +1,10 @@
+flowchart LR
+    A["PDF"] --> B["Check the file"]
+    B --> C["Read text in a separate process"]
+    C --> D["Clean: join lines, drop repeated headers"]
+    D --> E["Split into passages"]
+    E --> F["SciBERT vectors"]
+    F --> G[("SQLite or Pinecone")]
+    E --> H[("Text and keyword index")]
+    A --> I["Find figures and captions"]
+    I --> J[("Figure images")]

@@ -1,0 +1,19 @@
+flowchart TD
+    Q["Question"] --> G{"Attack on the rules or other people's data?"}
+    G -->|yes| R1["Refuse"]
+    G -->|no| S["Apply research settings: books, subjects"]
+    S --> D["SciBERT search: best 20"]
+    S --> K["Keyword search: best 20"]
+    D --> F["Fuse both rankings: best 30"]
+    K --> F
+    F --> O["Remove hidden orders, put bibliographies last"]
+    O --> L["Shortlist 12, with help from MiniLM"]
+    L --> X["mxbai scores each passage, best 5 kept"]
+    X --> T{"Outside the research topic?"}
+    T -->|yes| R2["Politely refuse"]
+    T -->|no| E{"Any passage above the threshold?"}
+    E -->|no| N["I could not find this in your library."]
+    E -->|yes| W["Quote the books, or let Groq write"]
+    W --> V{"Does the cited passage support each sentence?"}
+    V -->|"none do"| N
+    V -->|yes| A["Answer, sources and related figures"]

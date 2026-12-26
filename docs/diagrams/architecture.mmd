@@ -1,0 +1,27 @@
+flowchart TB
+    subgraph Browser
+        UI["React website"]
+        Scene["3D scenes: three.js"]
+    end
+    subgraph Server["FastAPI backend"]
+        Routes["Routes: auth, upload, query, settings, figures, feedback"]
+        Guard["Guardrails: sign-in, limits, attack checks"]
+        Core["RAG pipeline"]
+        Models["Local models: SciBERT, mxbai, MiniLM, DeBERTa"]
+    end
+    subgraph Storage
+        DB[("SQLite: users, passages, keyword index, chats")]
+        Files[("PDF files and figure images")]
+    end
+    subgraph Optional["Optional cloud services"]
+        Pinecone[("Pinecone: vectors")]
+        Groq["Groq: Llama 3.3 70B"]
+    end
+    UI --- Scene
+    UI -->|"JSON with a sign-in token"| Routes
+    Routes --> Guard --> Core
+    Core --> Models
+    Core --> DB
+    Core --> Files
+    Core -.->|"if a key is set"| Pinecone
+    Core -.->|"if a key is set"| Groq

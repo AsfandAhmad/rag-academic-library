@@ -38,35 +38,7 @@ start with a missing or example key otherwise. `Backend/.env.example` explains e
 
 ## Architecture
 
-```mermaid
-flowchart TB
-    subgraph Browser
-        UI["React website"]
-        Scene["3D scenes: three.js"]
-    end
-    subgraph Server["FastAPI backend"]
-        Routes["Routes: auth, upload, query, settings, figures, feedback"]
-        Guard["Guardrails: sign-in, limits, attack checks"]
-        Core["RAG pipeline"]
-        Models["Local models: SciBERT, mxbai, MiniLM, DeBERTa"]
-    end
-    subgraph Storage
-        DB[("SQLite: users, passages, keyword index, chats")]
-        Files[("PDF files and figure images")]
-    end
-    subgraph Optional["Optional cloud services"]
-        Pinecone[("Pinecone: vectors")]
-        Groq["Groq: Llama 3.3 70B"]
-    end
-    UI --- Scene
-    UI -->|"JSON with a sign-in token"| Routes
-    Routes --> Guard --> Core
-    Core --> Models
-    Core --> DB
-    Core --> Files
-    Core -.->|"if a key is set"| Pinecone
-    Core -.->|"if a key is set"| Groq
-```
+<img src="docs/diagrams/architecture.png" width="900" alt="Architecture: the website talks to the FastAPI backend, which uses local models, SQLite and files, and optionally Pinecone and Groq">
 
 All the models except Groq's run on your own computer. Without keys, nothing you upload or ask leaves it.
 
@@ -78,18 +50,7 @@ why every answer can name a page, and why the app can say that it found nothing.
 
 ## Pipeline 1: adding a book
 
-```mermaid
-flowchart LR
-    A["PDF"] --> B["Check the file"]
-    B --> C["Read text in a separate process"]
-    C --> D["Clean: join lines, drop repeated headers"]
-    D --> E["Split into passages"]
-    E --> F["SciBERT vectors"]
-    F --> G[("SQLite or Pinecone")]
-    E --> H[("Text and keyword index")]
-    A --> I["Find figures and captions"]
-    I --> J[("Figure images")]
-```
+<img src="docs/diagrams/adding-a-book.png" width="1000" alt="Adding a book: check, read, clean, split, embed and store the text, and save the figures">
 
 | Step | What happens | Code |
 |---|---|---|
@@ -104,27 +65,7 @@ Scanned books without a text layer cannot be read, because there is no OCR.
 
 ## Pipeline 2: answering a question
 
-```mermaid
-flowchart TD
-    Q["Question"] --> G{"Attack on the rules or other people's data?"}
-    G -->|yes| R1["Refuse"]
-    G -->|no| S["Apply research settings: books, subjects"]
-    S --> D["SciBERT search: best 20"]
-    S --> K["Keyword search: best 20"]
-    D --> F["Fuse both rankings: best 30"]
-    K --> F
-    F --> O["Remove hidden orders, put bibliographies last"]
-    O --> L["Shortlist 12, with help from MiniLM"]
-    L --> X["mxbai scores each passage, best 5 kept"]
-    X --> T{"Outside the research topic?"}
-    T -->|yes| R2["Politely refuse"]
-    T -->|no| E{"Any passage above the threshold?"}
-    E -->|no| N["I could not find this in your library."]
-    E -->|yes| W["Quote the books, or let Groq write"]
-    W --> V{"Does the cited passage support each sentence?"}
-    V -->|"none do"| N
-    V -->|yes| A["Answer, sources and related figures"]
-```
+<img src="docs/diagrams/answering-a-question.png" width="560" alt="Answering a question: attack check, two searches, fusion, shortlist, scoring, topic check, threshold, answer and citation check">
 
 1. **Attack check.** Questions that try to change the rules, reveal the instructions or reach other people's files are refused.
 2. **Hybrid search.** SciBERT finds passages with a similar meaning, and keyword search (BM25) finds the same words. Each
