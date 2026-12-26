@@ -19,7 +19,7 @@ langchain-community==0.2.1
 
 pdfplumber==0.11.11      # locate figures and captions
 pypdfium2==5.16.0        # render pages and figures
-scipy==1.17.1            # group figure regions
+scipy==1.15.3            # group figure regions
 
 # Embeddings (SciBERT)
 sentence-transformers==3.0.0
