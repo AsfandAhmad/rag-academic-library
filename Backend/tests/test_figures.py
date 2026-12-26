@@ -138,6 +138,7 @@ def test_unframed_vector_chart_is_found_with_its_labels():
     found = extract_figures(make(page))
     assert [f["caption"] for f in found] == ["Fig. 3. Turbidity by day of filtering"]
     assert found[0]["nearby_text"].startswith("As Fig. 3 makes clear")
+    assert "Day 0 Day 1" in found[0]["nearby_text"]
     # Axis labels are inside the crop; the prose above and the caption below are not.
     assert found[0]["height"] / found[0]["width"] == pytest.approx(180 / 308, rel=0.12)
 

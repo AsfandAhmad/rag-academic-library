@@ -29,8 +29,9 @@ PDFIUM_LOCK = threading.Lock()
 MAX_FIGURES = 60
 MAX_PAGES = 400
 MAX_SECONDS = 60
-MAX_PAGE_OBJECTS = 40_000      # a page beyond this takes pdfplumber many seconds
-NEARBY_CHARS = 900
+MAX_PAGE_OBJECTS = 12_000      # a page at this limit takes pdfplumber about ten seconds
+NEARBY_CHARS = 1200
+LABEL_CHARS = 400
 
 BODY_WORDS = 8                 # a line this long is prose, not a label inside a figure
 SEED_GAP = 40                  # points between a caption and its figure
@@ -368,8 +369,11 @@ def _find_figures(page: PageData, seen: Counter, page_count: int) -> List[Tuple[
 
 
 def _nearby_text(page: PageData, region: Box, caption: Optional[Caption], mentions: dict) -> str:
-    """Sentences that mention the figure, then the prose closest to it."""
+    """Sentences that mention the figure, then its own labels, then the prose closest to it."""
     parts = list(mentions.get(caption.number, []))[:3] if caption else []
+    labels = " ".join(l.text for l in page.lines if region.contains_centre(l.box) and re.search(r"[^\W\d]{3}", l.text))
+    if labels:
+        parts.append(labels[:LABEL_CHARS])
 
     def distance(line):
         return max(region.top - line.box.bottom, line.box.top - region.bottom, 0)
@@ -455,8 +459,12 @@ def extract_figures(pdf_bytes: bytes) -> List[dict]:
             too_complex = set()
             for index in range(min(page_count, MAX_PAGES)):
                 try:
-                    if _too_complex(document[index]):
-                        too_complex.add(index)
+                    page = document[index]
+                    try:
+                        if _too_complex(page):
+                            too_complex.add(index)
+                    finally:
+                        page.close()
                 except pdfium.PdfiumError:
                     too_complex.add(index)
 
