@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { NeutralToneMapping } from 'three';
+import { isSoftwareRenderer } from './support';
 
 const SLOW_FRAME = 0.09; // seconds; below about 11 fps
 const SAMPLE = 20;
@@ -59,6 +60,24 @@ function Watch({ active, onReady, onLost, onSlow }) {
   return null;
 }
 
+/* Builds shaders in the background, so the first frame does not freeze the page. Must be the last child. */
+function Compile({ onDone }) {
+  const { gl, scene, camera } = useThree();
+  useEffect(() => {
+    if (!gl.getContext().getExtension('KHR_parallel_shader_compile')) {
+      onDone();
+      return undefined;
+    }
+    let live = true;
+    const done = () => { if (live) onDone(); };
+    gl.compileAsync(scene, camera).then(done, done);
+    return () => { live = false; };
+  }, [gl, scene, camera, onDone]);
+  return null;
+}
+
+const RATE = [8, 15]; // frames per second at the two reduced quality levels
+
 /* Moves the camera so a width x height area centred on `center` always fits, whatever the parent's shape. */
 export function FitCamera({ width, height, center, lift = 0, turn = 0 }) {
   const camera = useThree((s) => s.camera);
@@ -78,20 +97,24 @@ export function FitCamera({ width, height, center, lift = 0, turn = 0 }) {
 }
 
 export default function Stage({ active, onReady, onLost, fps = 40, maxDpr = 1.75, camera, children }) {
-  const [quality, setQuality] = useState(2);
+  const [quality, setQuality] = useState(() => (isSoftwareRenderer() ? 1 : 2));
+  const [compiled, setCompiled] = useState(false);
+  const onCompiled = useCallback(() => setCompiled(true), []);
   const dpr = quality === 2 ? Math.min(window.devicePixelRatio || 1, maxDpr) : quality === 1 ? 0.75 : 0.5;
   return (
     <Canvas
-      frameloop="demand"
+      frameloop={compiled ? 'demand' : 'never'}
       dpr={dpr}
       camera={camera}
+      // Checking for shader errors would make every first use wait for the compiler.
+      onCreated={({ gl }) => { gl.debug.checkShaderErrors = false; }}
       gl={{ antialias: true, alpha: true, powerPreference: 'low-power', toneMapping: NeutralToneMapping }}
       resize={{ scroll: false, debounce: 100 }}
-      tabIndex={-1}
     >
-      <Ticker active={active} fps={quality === 2 ? fps : 15} />
+      <Ticker active={active && compiled} fps={RATE[quality] ?? fps} />
       <Watch active={active} onReady={onReady} onLost={onLost} onSlow={() => setQuality((q) => Math.max(0, q - 1))} />
       {children}
+      <Compile onDone={onCompiled} />
     </Canvas>
   );
 }

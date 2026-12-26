@@ -52,7 +52,7 @@ export default function UstadScene({ state, onPlaceholder, ...stage }) {
   if (gltf === undefined) return null;
   return (
     <Stage {...stage} camera={{ fov: 26, near: 0.5, far: 60 }}>
-      <FitCamera width={2.7} height={4.75} center={[0, 2.08, 0]} lift={0.5} />
+      <FitCamera width={2.75} height={5} center={[0, 2, 0]} lift={0.5} />
       <Lights environment={0.4} />
       {gltf
         ? <StateSway state={state} enabled={!findClip(gltf.animations, state)}><GlbModel gltf={gltf} state={state} /></StateSway>

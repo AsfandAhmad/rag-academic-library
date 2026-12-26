@@ -16,11 +16,14 @@ export function useReducedMotion() {
 }
 
 let webgl;
+let software = false;
 export function hasWebGL() {
   if (webgl === undefined) {
     try {
       const gl = document.createElement('canvas').getContext('webgl2');
       webgl = Boolean(gl);
+      const info = gl?.getExtension('WEBGL_debug_renderer_info');
+      software = Boolean(info) && /swiftshader|llvmpipe|software|basic render/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL));
       gl?.getExtension('WEBGL_lose_context')?.loseContext();
     } catch {
       webgl = false;
@@ -29,24 +32,56 @@ export function hasWebGL() {
   return webgl;
 }
 
+/* The browser draws on the CPU, so scenes start at reduced quality. */
+export const isSoftwareRenderer = () => hasWebGL() && software;
+
 export function isLowPower() {
   const { deviceMemory, hardwareConcurrency, connection } = navigator;
   return Boolean(connection?.saveData) || deviceMemory <= 2 || hardwareConcurrency <= 2;
 }
 
-/* True only after the browser has been idle, so text and inputs are usable before 3D starts loading. */
-export function useAfterIdle(enabled) {
-  const [idle, setIdle] = useState(false);
+const TYPING_PAUSE = 800;
+const MAX_TURN = 5000;
+let lastKey = -Infinity;
+let starting = null;
+
+/* Starting a scene costs main-thread time, so scenes start one at a time, when the browser is idle and
+   nobody is typing. A scene keeps its turn until its first frame is drawn, or for MAX_TURN at most. */
+export function useStartTurn(wanted, drawn) {
+  const [started, setStarted] = useState(false);
+  const [token] = useState(() => ({}));
+
   useEffect(() => {
-    if (!enabled || idle) return undefined;
-    if (window.requestIdleCallback) {
-      const id = window.requestIdleCallback(() => setIdle(true), { timeout: 1500 });
-      return () => window.cancelIdleCallback(id);
-    }
-    const id = setTimeout(() => setIdle(true), 200);
-    return () => clearTimeout(id);
-  }, [enabled, idle]);
-  return idle;
+    if (!wanted || started) return undefined;
+    const onKey = () => { lastKey = performance.now(); };
+    window.addEventListener('keydown', onKey, true);
+    let timer;
+    let idle;
+    const attempt = () => {
+      if (starting || performance.now() - lastKey < TYPING_PAUSE) {
+        timer = setTimeout(attempt, 100);
+        return;
+      }
+      starting = token;
+      setTimeout(() => { if (starting === token) starting = null; }, MAX_TURN);
+      setStarted(true);
+    };
+    if (window.requestIdleCallback) idle = window.requestIdleCallback(attempt, { timeout: 1500 });
+    else timer = setTimeout(attempt, 100);
+    return () => {
+      window.removeEventListener('keydown', onKey, true);
+      clearTimeout(timer);
+      if (idle) window.cancelIdleCallback(idle);
+    };
+  }, [wanted, started, token]);
+
+  useEffect(() => {
+    const release = () => { if (starting === token) starting = null; };
+    if (drawn || !wanted) release();
+    return release;
+  }, [drawn, wanted, token]);
+
+  return started;
 }
 
 /* True while the element is on screen and the tab is visible. */

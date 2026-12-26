@@ -33,7 +33,7 @@ function Landscape({ day }) {
     };
   }, []);
 
-  useFrame((_, delta) => {
+  useFrame(({ gl }, delta) => {
     const dt = Math.min(delta, 0.1);
     const ease = 1 - Math.exp(-dt * 2.5);
     const v = view.current;
@@ -42,7 +42,7 @@ function Landscape({ day }) {
     v.scroll += (pointer.current.scroll - v.scroll) * ease;
     camera.position.set(v.x * 1.5, 3.4 - v.y * 0.5 + v.scroll * 1.6, 20 - v.scroll * 1.5);
     camera.lookAt(v.x * 0.4, 5.2 - v.scroll * 0.9, -20);
-    world.update(dt, day ? 1 : 0);
+    world.update(dt, day ? 1 : 0, gl.getPixelRatio());
   });
 
   return <primitive object={world.group} />;

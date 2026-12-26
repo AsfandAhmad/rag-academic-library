@@ -309,7 +309,7 @@ export function buildDragon() {
     group,
     update(time, progress) {
       // Out quickly, then settling; the last part of the intro is a roar.
-      const out = 1 - (1 - clamp01((progress - 0.08) / 0.8)) ** 2.4;
+      const out = 1 - (1 - clamp01((progress - 0.08) / 0.78)) ** 1.8;
       group.visible = out > 0.002;
       if (!group.visible) return;
       const headAt = total * out;
@@ -366,7 +366,8 @@ export function buildDragon() {
       headY.crossVectors(headZ, headX);
       head.matrixAutoUpdate = false;
       head.matrix.makeBasis(headX, headY, headZ).setPosition(centers[last]);
-      head.matrix.multiply(scaling.makeScale(1.12, 1.12, 1.12));
+      const size = 1.12 * mix(0.2, 1, smooth(0, 0.42, out));
+      head.matrix.multiply(scaling.makeScale(size, size, size));
       head.matrixWorldNeedsUpdate = true;
 
       const roar = smooth(0.62, 0.78, progress) * (1 - smooth(0.9, 1, progress));

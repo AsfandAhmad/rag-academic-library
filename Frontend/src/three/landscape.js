@@ -26,9 +26,9 @@ void main() {
   float turn = atan(dot(dir, over), dot(dir, across));
   float rays = 0.5 + 0.5 * sin(turn * 18.0 + uTime * 0.05);
   rays = smoothstep(0.35, 0.95, rays) * exp(-sunAngle * 6.5) * smoothstep(0.045, 0.09, sunAngle);
-  float glow = exp(-sunAngle * 9.0) * 0.75 + exp(-sunAngle * 2.6) * 0.22;
-  color += vec3(1.0, 0.86, 0.52) * (glow + rays * 0.42) * uDay;
-  color = mix(color, vec3(1.0, 0.985, 0.86), (1.0 - smoothstep(0.058, 0.066, sunAngle)) * uDay);
+  float glow = exp(-sunAngle * 7.0) * 0.85 + exp(-sunAngle * 2.4) * 0.28;
+  color = mix(color, vec3(1.0, 0.92, 0.66), clamp(glow + rays * 0.5, 0.0, 1.0) * uDay);
+  color = mix(color, vec3(1.0, 0.99, 0.90), (1.0 - smoothstep(0.058, 0.066, sunAngle)) * uDay);
 
   float moonAngle = acos(clamp(dot(dir, uMoon), -1.0, 1.0));
   color += vec3(0.55, 0.62, 0.92) * (exp(-moonAngle * 11.0) * 0.55 + exp(-moonAngle * 3.0) * 0.14) * (1.0 - uDay);
@@ -174,12 +174,13 @@ function palm(seed, trunk, leaf) {
   const top = v3(0.5 + rand() * 0.5, 4.4 + rand(), 0);
   const trunkGeometry = sweep([v3(0, 0, 0), v3(0.15, 1.6, 0), v3(0.3, 3, 0), top], (t) => 0.2 - 0.09 * t + 0.018 * Math.sin(t * 90), { rings: 48, sides: 8 });
   const fronds = [];
-  for (let i = 0; i < 13; i += 1) {
-    const a = (i / 13) * Math.PI * 2 + rand() * 0.3;
-    const r = 1.7 + rand() * 0.6;
-    const droop = rand() * 0.9;
+  for (let i = 0; i < 22; i += 1) {
+    const a = (i / 11) * Math.PI * 2 + rand() * 0.4;
+    const young = i >= 11;
+    const r = (young ? 1.25 : 1.85) + rand() * 0.6;
+    const droop = young ? -0.5 + rand() * 0.3 : 0.3 + rand() * 1.1;
     const at = (d, y) => v3(top.x + Math.cos(a) * d * r, top.y + y, Math.sin(a) * d * r);
-    fronds.push(lock([at(0, 0), at(0.35, 0.55), at(0.75, 0.35 - droop * 0.4), at(1.1, -0.5 - droop)], 0.24, { flat: 0.12, rings: 10, sides: 5 }));
+    fronds.push(lock([at(0, 0), at(0.35, 0.5), at(0.75, 0.35 - droop * 0.5), at(1.05, -0.45 - droop)], 0.17, { flat: 0.14, rings: 10, sides: 5 }));
   }
   group.add(new Mesh(trunkGeometry, trunk), new Mesh(merge(fronds), leaf));
   return group;
@@ -217,7 +218,7 @@ export function buildLandscape(initialDay) {
   starGeometry.setAttribute('seed', new BufferAttribute(starSeed, 1));
   const starMaterial = new ShaderMaterial({
     vertexShader: STAR_VERTEX, fragmentShader: STAR_FRAGMENT, transparent: true, depthWrite: false, fog: false,
-    uniforms: { uDay: sky.uniforms.uDay, uTime: sky.uniforms.uTime, uSize: { value: 2.4 } },
+    uniforms: { uDay: sky.uniforms.uDay, uTime: sky.uniforms.uTime, uSize: { value: 2 } },
   });
   const stars = new Points(starGeometry, starMaterial);
   stars.renderOrder = -2;
@@ -230,7 +231,7 @@ export function buildLandscape(initialDay) {
   moon.renderOrder = -1;
   group.add(moon);
 
-  const sand = new MeshStandardMaterial({ color: '#d69a55', roughness: 1, bumpMap: sandGrain(), bumpScale: 1.4 });
+  const sand = new MeshStandardMaterial({ color: '#d69a55', roughness: 1, bumpMap: sandGrain(), bumpScale: 0.4 });
   const desert = new Mesh(terrain(240, 130, 150, 90, (x, z) => duneHeight(x, z) - 0.9), sand);
   desert.position.z = -50;
   const nearDune = new Mesh(
@@ -245,7 +246,7 @@ export function buildLandscape(initialDay) {
   farDune.position.z = -100;
   group.add(desert, nearDune, farDune);
 
-  const stone = new MeshStandardMaterial({ map: masonry(true), bumpMap: masonry(false), bumpScale: 2.2, roughness: 0.95 });
+  const stone = new MeshStandardMaterial({ map: masonry(true), bumpMap: masonry(false), bumpScale: 0.9, roughness: 0.95 });
   [
     // x, z, half base, height, turn
     [-13, -26, 9.6, 13.2, 0.62],
@@ -261,7 +262,7 @@ export function buildLandscape(initialDay) {
 
   const trunk = new MeshStandardMaterial({ color: '#7a5433', roughness: 1 });
   const leaf = new MeshStandardMaterial({ color: '#4f7a3c', roughness: 0.8, side: DoubleSide });
-  [[-7.2, -2, 1, 3], [-9.2, -4, 0.8, 8], [10.4, -3, 0.95, 15], [27, -22, 1, 22]].forEach(([x, z, scale, seed]) => {
+  [[-10.6, -2, 1.05, 3], [-17.5, -6, 0.85, 8], [11.4, -3, 0.95, 15], [27, -22, 1, 22]].forEach(([x, z, scale, seed]) => {
     const tree = palm(seed, trunk, leaf);
     tree.position.set(x, -0.6, z);
     tree.scale.setScalar(scale);
@@ -270,15 +271,15 @@ export function buildLandscape(initialDay) {
   });
 
   const key = new DirectionalLight('#ffffff', 1);
-  key.position.set(-14, 13, 12);
+  key.position.set(-20, 11, 5);
   const ambient = new HemisphereLight('#ffffff', '#ffffff', 1);
   group.add(key, ambient);
 
   const fog = new Fog('#000000', 25, 170);
   const colors = {
     fog: [new Color('#39427a'), new Color('#f2d6a2')],
-    key: [new Color('#ffc98a'), new Color('#ffe3b4')],
-    above: [new Color('#5a6cc4'), new Color('#cfe4f7')],
+    key: [new Color('#f7cfa6'), new Color('#ffe3b4')],
+    above: [new Color('#6a7ad6'), new Color('#cfe4f7')],
     below: [new Color('#3a2a3e'), new Color('#c98a50')],
   };
   const blend = (name, target) => target.lerpColors(colors[name][0], colors[name][1], day);
@@ -297,16 +298,17 @@ export function buildLandscape(initialDay) {
     blend('key', key.color);
     blend('above', ambient.color);
     blend('below', ambient.groundColor);
-    key.intensity = mix(1.35, 3.1, day);
-    ambient.intensity = mix(0.95, 1.5, day);
+    key.intensity = mix(1.9, 3.7, day);
+    ambient.intensity = mix(1.35, 1.3, day);
   }
   apply();
 
   return {
     group,
-    update(dt, target) {
+    update(dt, target, pixelRatio) {
       if (!group.parent.fog) group.parent.fog = fog;
       time += dt;
+      starMaterial.uniforms.uSize.value = 2.1 * pixelRatio;
       const step = dt / 1.4;
       day += Math.max(-step, Math.min(step, target - day));
       apply();

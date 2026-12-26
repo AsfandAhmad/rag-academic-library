@@ -1,7 +1,7 @@
 /* 3D scene parts. This file must not import three: the scenes are separate lazy chunks. */
 import { Component, Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { BackgroundFallback, DragonFallback, UstadFallback } from './Fallbacks';
-import { hasSeenIntro, hasWebGL, isLowPower, markIntroSeen, useAfterIdle, useOnScreen, useReducedMotion } from './support';
+import { hasSeenIntro, hasWebGL, isLowPower, markIntroSeen, useOnScreen, useReducedMotion, useStartTurn } from './support';
 import './three.css';
 
 const BackgroundScene = lazy(() => import('./BackgroundScene'));
@@ -34,8 +34,8 @@ function SceneShell({ className, fallback, scene, placeholderLabel, onVisible, c
   const [placeholder, setPlaceholder] = useState(false);
   const onScreen = useOnScreen(ref);
   const wants3d = capable && !failed && !reducedMotion;
-  const idle = useAfterIdle(wants3d);
-  const mounts3d = wants3d && idle;
+  const started = useStartTurn(wants3d, drawn);
+  const mounts3d = wants3d && started;
   const shows3d = mounts3d && drawn;
 
   const onReady = useCallback(() => setDrawn(true), []);

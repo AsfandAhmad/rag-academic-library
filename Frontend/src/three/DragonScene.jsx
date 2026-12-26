@@ -85,7 +85,7 @@ export default function DragonScene({ intro, introMs, onPlaceholder, ...stage })
   if (!models) return null;
   return (
     <Stage {...stage} camera={{ fov: 28, near: 0.5, far: 80 }}>
-      <FitCamera width={4.5} height={6.5} center={[0, 2.95, 0]} lift={0.55} turn={-0.06} />
+      <FitCamera width={4.9} height={7.5} center={[0, 3.15, 0]} lift={0.55} turn={-0.06} />
       <Lights environment={0.75} />
       <Performance intro={intro} introMs={introMs} dragonGltf={models.dragon} lampGltf={models.lamp} />
     </Stage>

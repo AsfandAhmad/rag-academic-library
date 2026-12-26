@@ -84,9 +84,10 @@ const SMOKE_FRAGMENT = `
 uniform sampler2D uPuff; varying float vAlpha, vTurn, vShade;
 void main() {
   vec2 p = gl_PointCoord - 0.5;
+  float edge = 1.0 - smoothstep(0.34, 0.5, length(p));
   p = mat2(cos(vTurn), -sin(vTurn), sin(vTurn), cos(vTurn)) * p + 0.5;
   vec4 puff = texture2D(uPuff, p);
-  gl_FragColor = vec4(mix(vec3(0.62, 0.55, 0.60), vec3(1.0, 0.965, 0.90), puff.r) * vShade, puff.a * vAlpha);
+  gl_FragColor = vec4(mix(vec3(0.62, 0.55, 0.60), vec3(1.0, 0.965, 0.90), puff.r) * vShade, puff.a * vAlpha * edge);
 }`;
 
 export function buildSmoke() {

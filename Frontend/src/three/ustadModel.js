@@ -217,6 +217,10 @@ function buildHead(mats) {
     iris.add(new Mesh(new SphereGeometry(1, 20, 14).scale(0.06, 0.07, 0.03).translate(0, 0, 0.042), mats.iris));
     iris.add(new Mesh(new SphereGeometry(0.0175, 10, 8).translate(-0.02, 0.027, 0.073), mats.glint));
     eye.add(iris);
+    // Heavy upper lid: gives a gentle, smiling look instead of a stare.
+    const lid = new Mesh(new SphereGeometry(1, 24, 10, 0, Math.PI * 2, 0, Math.PI / 2).scale(0.108, 0.122, 0.085), mats.skin);
+    lid.rotation.x = -0.66;
+    eye.add(lid);
     head.add(eye);
     // Smile creases at the outer corner.
     head.add(new Mesh(merge([0, 1].map((i) => lock(
@@ -269,7 +273,10 @@ function buildHead(mats) {
   }
   const moustacheMesh = new Mesh(merge(moustache), mats.hair);
   const beard = buildBeard(mats);
-  head.add(moustacheMesh, beard, buildTurban(mats));
+  const turban = buildTurban(mats);
+  turban.position.y = 0.14;
+  turban.scale.y = 0.88;
+  head.add(moustacheMesh, beard, turban);
   return { head, eyes, brows, mouth, moustache: moustacheMesh, beard };
 }
 
@@ -322,23 +329,23 @@ const POSES = {
   idle: (t) => ({
     lean: [0.01, 0, Math.sin(t * 0.7) * 0.012],
     head: [0.03 + Math.sin(t * 0.9) * 0.02, Math.sin(t * 0.45) * 0.12, Math.sin(t * 0.6) * 0.025],
-    look: [Math.sin(t * 0.45) * 0.012, 0], brows: [0.01, 0.01], squint: 0.12, smile: 0.55, talk: 0, motes: 0,
+    look: [Math.sin(t * 0.45) * 0.012, 0], brows: [0.01, 0.01], squint: 0.14, smile: 0.9, talk: 0, motes: 0,
     wristL: [0.075, 1.48, 0.8], fingersL: [-0.1, 1, 0.12], palmL: [-1, 0, 0], poleL: [0.8, -1, 0.1], curlL: 0,
     wristR: [-0.075, 1.48, 0.8], fingersR: [0.1, 1, 0.12], palmR: [1, 0, 0], poleR: [-0.8, -1, 0.1], curlR: 0,
   }),
   listening: (t) => ({
     lean: [0.13, 0.12, -0.04],
     head: [0.08 + 0.055 * Math.max(0, Math.sin(t * 2.1)) ** 2, -0.3, -0.2],
-    look: [0.012, 0.005], brows: [0.055, 0.055], squint: 0, smile: 0.3, talk: 0, motes: 0,
+    look: [0.012, 0.005], brows: [0.055, 0.055], squint: 0.08, smile: 0.6, talk: 0, motes: 0,
     wristL: [0.9, 2.5, 0.34], fingersL: [-0.12, 1, -0.12], palmL: [-0.55, 0.05, 0.8], poleL: [1, -0.7, 0.1], curlL: 0.35,
     wristR: [-0.3, 1.5, 0.72], fingersR: [1, 0.35, -0.1], palmR: [0, 0.1, -1], poleR: [-1, -0.7, 0], curlR: 0.1,
   }),
   thinking: (t) => ({
     lean: [-0.03, -0.08, 0.02],
     head: [-0.13 + Math.sin(t * 0.8) * 0.025, 0.3 + Math.sin(t * 0.5) * 0.06, 0.1],
-    look: [0.026, 0.032], brows: [0.075, -0.015], squint: 0.1, smile: 0, talk: 0, motes: 1,
+    look: [0.026, 0.032], brows: [0.075, -0.015], squint: 0.2, smile: 0.1, talk: 0, motes: 1,
     wristL: [0.1, 1.36, 0.76], fingersL: [-1, 0.1, 0.05], palmL: [0, 1, 0.1], poleL: [0.9, -1, -0.1], curlL: 0.5,
-    wristR: [-0.2, 1.72 + Math.sin(t * 1.7) * 0.1, 0.98], fingersR: [0.35, 1, -0.25], palmR: [0.25, 0.1, -1], poleR: [-0.6, -1, 0.1], curlR: 0.55,
+    wristR: [-0.1, 1.98 + Math.sin(t * 1.7) * 0.11, 1.05], fingersR: [0.55, 1, -0.15], palmR: [0.25, 0.1, -1], poleR: [-0.6, -1, 0.1], curlR: 0.55,
   }),
   speaking: (t) => {
     const l = Math.sin(t * 2.6);
@@ -346,7 +353,7 @@ const POSES = {
     return {
       lean: [0.05, Math.sin(t * 1.3) * 0.07, Math.sin(t * 1.3) * 0.025],
       head: [0.02 + Math.sin(t * 5.2) * 0.035, Math.sin(t * 1.3) * 0.18, Math.sin(t * 2.6) * 0.05],
-      look: [0, 0], brows: [0.03 + 0.025 * l, 0.03 + 0.025 * l], squint: 0.05, smile: 0.3, talk: 1, motes: 0,
+      look: [0, 0], brows: [0.03 + 0.025 * l, 0.03 + 0.025 * l], squint: 0.1, smile: 0.6, talk: 1, motes: 0,
       wristL: [0.78, 1.62 + l * 0.14, 0.7 + l * 0.06], fingersL: [0.5, 0.75, 0.55], palmL: [-0.5, 0.35, 0.9], poleL: [1, -1, -0.1], curlL: 0.2 + l * 0.1,
       wristR: [-0.78, 1.62 + r * 0.14, 0.7 + r * 0.06], fingersR: [-0.5, 0.75, 0.55], palmR: [0.5, 0.35, 0.9], poleR: [-1, -1, -0.1], curlR: 0.2 + r * 0.1,
     };
@@ -463,8 +470,8 @@ export function buildUstad() {
       // Irregular syllables rather than a steady flap.
       const syllable = Math.abs(Math.sin(time * 8.5)) * (0.55 + 0.45 * Math.sin(time * 3.1)) + 0.12 * Math.abs(Math.sin(time * 14));
       const open = pose.talk * syllable;
-      mouth.scale.set(1 + pose.smile * 0.25 - open * 0.15, 0.32 + pose.smile * 0.35 + open * 0.95, 1);
-      mouth.position.y = -0.36 - open * 0.035;
+      mouth.scale.set(1 + pose.smile * 0.25 - open * 0.15, 0.35 + pose.smile * 0.4 + open * 1.1, 1);
+      mouth.position.y = -0.385 - open * 0.035;
       moustache.position.y = open * 0.012;
       beard.position.y = -open * 0.05;
 
