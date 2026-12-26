@@ -340,15 +340,26 @@ def test_passage_cannot_close_its_own_block():
 
 
 # ─── The checks of the other modules are applied ──────────
-def test_refusals_stop_before_retrieval(client, monkeypatch):
+def test_injection_is_refused_before_retrieval(client, monkeypatch):
     upload(client)
     monkeypatch.setattr(routes.query, "_retrieve", lambda *a: pytest.fail("retrieval must not run"))
-    monkeypatch.setattr(routes.query, "out_of_scope_reason", lambda q, ctx, scorer: "Outside your topic.")
-    body = ask(client, DANCE)
-    assert (body["answer"], body["refusal_reason"], body["refused"]) == ("Outside your topic.", "out_of_scope", True)
     monkeypatch.setattr(routes.query, "check_question", lambda q: "I cannot do that.")
     body = ask(client, DANCE)
     assert (body["answer"], body["refusal_reason"], body["refused"]) == ("I cannot do that.", "injection", True)
+    assert (body["sources"], body["figures"]) == ([], [])
+
+
+def test_off_topic_is_refused_before_an_answer_is_written(client, monkeypatch):
+    upload(client)
+    judged = []
+    monkeypatch.setattr(routes.query, "get_generator", lambda: SimpleNamespace(
+        mode="extractive", generate=lambda *a: pytest.fail("no answer may be written")))
+    monkeypatch.setattr(routes.query, "out_of_scope_reason",
+                        lambda q, ctx, scorer, passages: judged.extend(passages) or "Outside your topic.")
+    body = ask(client, DANCE)
+    assert (body["answer"], body["refusal_reason"], body["refused"]) == ("Outside your topic.", "out_of_scope", True)
+    assert (body["sources"], body["figures"]) == ([], [])
+    assert judged  # the topic is judged on the passages found
 
 
 def test_context_threshold_and_conditions_are_used(client, monkeypatch, use_groq):
