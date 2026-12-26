@@ -7,7 +7,7 @@ from typing import List, Optional
 import asyncio, json, re, time
 
 from db.database import get_db, QueryLog, UploadedDoc
-from core.citations import NOT_FOUND, verify_citations
+from core.citations import NOT_FOUND, remove_orders, verify_citations
 from core.context import load_context, out_of_scope_reason, prompt_conditions, resolve_doc_ids
 from core.figures import related_figures
 from core.generator import GenerationError, get_generator
@@ -45,8 +45,7 @@ class QueryResponse(BaseModel):
 def _retrieve(question: str, user_id: int, doc_ids: List[int], threshold: float) -> List[dict]:
     """Passages relevant enough to count as evidence, best first. Judged on the cleaned text, which is all we use."""
     found  = get_retriever().search(question, user_id=user_id, doc_ids=doc_ids)
-    clean  = [{**c, "text": sanitize_passage(c["text"]).strip()} for c in found]
-    ranked = get_reranker().rerank(question, [c for c in clean if c["text"]], top_k=MAX_PASSAGES)
+    ranked = get_reranker().rerank(question, remove_orders(found, sanitize_passage), top_k=MAX_PASSAGES)
     return [c for c in ranked if c["rerank_score"] >= threshold]
 
 

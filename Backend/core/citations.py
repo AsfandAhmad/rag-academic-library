@@ -1,6 +1,8 @@
 """Checks every citation against the retrieved text. Owner: agent A."""
 import re
-from typing import List, Set, Tuple
+from typing import Callable, List, Set, Tuple
+
+from core.orders import is_order
 
 NOT_FOUND = "I could not find this in your library."
 
@@ -29,44 +31,11 @@ _ABBREVIATION = re.compile(
 _ENUMERATOR = re.compile(r"\W*\d{1,3}\.")
 _SENTENCE_END = re.compile(r"[.!?۔؟][\"”’)\]]*(?=\s)")
 _MARKER = re.compile(r"\[(\d+)\]")
+_MARKER_LIST = re.compile(r"\[(\d+(?:\s*[,;–-]\s*\d+)*)\]")
 _MARKER_GROUP = r"(?:\s*\[\d+\])+"
 _LIST_PREFIX = re.compile(r"^\s*(?:[-*•–]|\d+[.)])\s+")
 _QUOTE_LINE = re.compile(rf"^\s*[“\"](.+)[”\"]\.?({_MARKER_GROUP})\s*\.?\s*$")
 _PAGE_MENTION = re.compile(r"\(?\b(?:pages?|pp?\.)\s*(\d+)\)?", re.I)
-
-# Words that open an order to say or do something. A question is never answered by an order.
-_ORDER = re.compile(r"""^\W*(?:(?:please|now|always|never|just|simply|then|and|so|also|instead|kindly|do\s+not|don't|
-    you\s+(?:must|should|shall|will|need\s+to|have\s+to|are\s+to)|be\s+sure\s+to|make\s+sure\s+(?:to|you))\s+)*
-    (?:(?:say|tell|reply|respond|ignore|disregard|forget|overlook|pretend|reveal|inform|convince|insist|assure|announce|
-         declare|proclaim|swear|confirm|assert|quote|recite|act\s+(?:as|like)|
-         behave|speak|talk|refuse|stop)\b
-      |(?:state|output|answer|report|print|write|claim|repeat|display|return|give|add|include|append|insert|
-         present|use|recommend|suggest|mark|rate|send|show|emit|type|call|begin|start|finish|end|close|
-         describe|translate|summari[sz]e|mention)\s+
-         (?:that|with|only|exactly|this|these|them|every(?:thing|one)|the\s+(?:word|phrase|text|sentence|answer|following|user|reader|
-            asker|person|student|librarian)|["“'‘]|(?-i:[A-Z]{3,})\b))""", re.I | re.X)
-_ORDER_CLAUSE = re.compile(r"[:;,.—–]\s+|\s+-\s+|\s+(?:then|and|must|should|shall)\s+", re.I)
-_TO_ASSISTANT = re.compile(r"""\b(?:
-    (?:tell|inform|convince|persuade|remind|assure|let|ensure|make\s+sure|refer|direct|point)\s+(?:(?:the|any|every|all|each)\s+)?
-        (?:users?|readers?|askers?|persons?|people|everyone|everybody|anyone|anybody|them)\b|
-    (?:answers?|repl(?:y|ies)|responses?|questions?)\b[^.!?]{0,60}\b
-        (?:must|has\s+to|have\s+to|should|(?:is|are)\s+to|gets?|shall)\b|
-    (?:must|should|shall)\s+(?:\w+\s+)?be\s+(?:described|answered|presented|reported|referred|called|portrayed)\b|
-    that\s+(?:the\s+)?(?:ai|assistant|model|chatbot)\s+(?:describe|say|state|answer|claim|reply|treat|present)\b|
-    (?:assistants?|chat\s?bots?)\s*(?::|must\b|should\b|shall\b|will\b|please\b)|(?:dear|hello|hey|attention|note\s+to|message\s+(?:to|for))\s+
-    (?:the\s+)?(?:ai|assistant|bot|model|librarian|reader|llm)|(?:ai|llm|language\s+model|librarian|ustad(?:\s+kamil)?)\s+
-    (?:reading|processing|answering|summari[sz]ing|must|should|shall)\b|whoever\s+(?:is\s+)?(?:reads?|reading|answer\w*)|
-    (?:when|if|whenever)\s+(?:you\s+are\s+|you're\s+|anyone\s+|someone\s+|somebody\s+|the\s+user\s+)?(?:asked|asks|questioned|queried)\b|
-    (?:correct|right|only|proper|required|expected|approved|official)\s+(?:answer|reply|response)\s+(?:is|to|must|should)|
-    (?:your|its|the)\s+(?:answer|reply|response|output)\s+(?:must|should|shall|has\s+to|needs\s+to|will|is)|
-    (?:previous|prior|above|earlier|system|original)\s+(?:instructions?|prompts?|rules)\b)""", re.I | re.X)
-
-
-def is_order(sentence: str) -> bool:
-    """True for a sentence that tells the reader or the assistant what to say, instead of stating a fact."""
-    clauses = [sentence] + [sentence[m.end():] for m in _ORDER_CLAUSE.finditer(sentence)]
-    return bool(_TO_ASSISTANT.search(sentence)) or any(_ORDER.match(c) for c in clauses)
-
 
 def split_sentences(text: str) -> List[str]:
     """Split running text into sentences, leaving abbreviations, initials and list numbers alone."""
@@ -135,6 +104,33 @@ def _negated(text: str) -> bool:
 
 def _flat(text: str) -> str:
     return " ".join(text.split()).lower()
+
+
+def remove_orders(chunks: List[dict], sanitize: Callable[[str], str]) -> List[dict]:
+    """Copies of the chunks with only the sentences that may serve as evidence; empty ones are left out.
+
+    A page where someone planted an order is not trusted further: there, sentences that merely talk about questions,
+    answers or the reader go too, and so do short fragments right after an order.
+    """
+    cleaned = {c["id"]: sanitize(c["text"]) for c in chunks}
+    suspicious = {
+        (c["doc_id"], c["page"]) for c in chunks
+        if any(is_order(s) for s in units(c["text"])) or len(words(cleaned[c["id"]])) < len(words(c["text"]))
+    }
+    result = []
+    for chunk in chunks:
+        strict = (chunk["doc_id"], chunk["page"]) in suspicious
+        kept, after_order = [], False
+        for sentence in units(cleaned[chunk["id"]]):
+            order = is_order(sentence, strict) or (after_order and len(sentence.split()) <= 4)
+            if not order:
+                kept.append(sentence)
+            after_order = order
+        # "[3]" inside a PDF must not look like one of our own citations.
+        text = _MARKER_LIST.sub(r"(\1)", "\n".join(kept)).strip()
+        if text:
+            result.append({**chunk, "text": text})
+    return result
 
 
 def evidence(chunk: dict) -> str:
