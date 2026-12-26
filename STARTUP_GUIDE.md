@@ -1,3 +1,5 @@
+> **Outdated:** written before the December 2026 rebuild. Use [README.md](README.md) and [docs/CONTRACTS.md](docs/CONTRACTS.md).
+
 # 🚀 RAG Academic Library - Startup Guide
 
 ## Quick Start (3 Steps)

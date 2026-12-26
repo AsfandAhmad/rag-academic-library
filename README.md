@@ -1,446 +1,76 @@
-# 📚 Maktab e Kamil System
+# Maktab e Kamil
 
-A full-stack **Retrieval-Augmented Generation (RAG)** system for academic document search and question answering. Built with FastAPI, React, Pinecone, and Groq LLM.
+A digital library that answers questions from your own PDFs. Every answer cites the book and page it came from.
+When the evidence is missing, it says "I could not find this in your library."
 
----
+## Run it
 
-## 🎯 Project Overview
+You need Python 3.10 to 3.12 and Node 18 or newer. No API keys are needed to try it. Run these from the project folder.
 
-This system allows users to:
-- Upload academic PDF documents
-- Ask questions about uploaded documents
-- Get AI-generated answers with proper citations
-- View source documents and relevance scores
-- Provide feedback on answer quality
-- Switch between dark and light themes
-
----
-
-## 🏗️ Architecture
-
-### **Backend (FastAPI + Python)**
-- **FastAPI** - Modern async web framework
-- **SQLite** - User data, query logs, feedback storage
-- **Pinecone** - Vector database for document embeddings
-- **SciBERT** - Academic text embeddings (768-dim)
-- **Cross-Encoder** - Re-ranking retrieved documents
-- **Groq LLM** - Answer generation with citations
-
-### **Frontend (React + Vite)**
-- **React 18** - UI framework
-- **Vite** - Fast build tool
-- **React Router** - Client-side routing
-- **Axios** - HTTP client
-- **Context API** - Theme management
-
----
-
-## 📂 Project Structure
-
-```
-IR_Project/
-├── Backend/
-│   ├── core/
-│   │   ├── __init__.py
-│   │   ├── embedder.py       # SciBERT embeddings
-│   │   ├── retriever.py      # Pinecone vector search
-│   │   ├── reranker.py       # Cross-encoder re-ranking
-│   │   └── generator.py      # Groq LLM answer generation
-│   ├── db/
-│   │   ├── __init__.py
-│   │   ├── database.py       # SQLAlchemy models
-│   │   └── rag_library.db    # SQLite database (auto-created)
-│   ├── routes/
-│   │   ├── __init__.py
-│   │   ├── auth.py           # Authentication (JWT)
-│   │   ├── upload.py         # PDF upload & processing
-│   │   ├── query.py          # RAG query pipeline
-│   │   └── feedback.py       # User feedback
-│   ├── main.py               # FastAPI app entry point
-│   ├── requirements.txt      # Python dependencies
-│   └── .env                  # Environment variables
-├── Frontend/
-│   ├── src/
-│   │   ├── apis/
-│   │   │   └── axios.js      # API client
-│   │   ├── components/
-│   │   │   ├── ChatBox.jsx   # Message bubble
-│   │   │   ├── SourcePanel.jsx  # Sources sidebar
-│   │   │   └── FeedbackBtn.jsx  # Thumbs up/down
-│   │   ├── context/
-│   │   │   └── ThemeContext.jsx # Dark/Light theme
-│   │   └── pages/
-│   │       ├── Login.jsx     # Login/Register
-│   │       ├── Upload.jsx    # PDF upload
-│   │       └── Chat.jsx      # Chat interface
-│   ├── App.jsx               # Root component
-│   ├── main.jsx              # React entry point
-│   └── index.html            # HTML template
-├── vite.config.js            # Vite configuration
-├── package.json              # Node dependencies
-└── README.md                 # This file
-```
-
----
-
-## 🚀 Installation & Setup
-
-### **Prerequisites**
-- Python 3.10+
-- Node.js 18+
-- Pinecone account (free tier)
-- Groq API key (free tier)
-
-### **Step 1: Clone Repository**
 ```bash
-cd ~/Desktop/IR_Project
-```
-
-### **Step 2: Backend Setup**
-
-#### 2.1 Create Virtual Environment
-```bash
+# 1. Backend (first terminal)
 python3 -m venv .venv
-source .venv/bin/activate  # On Windows: .venv\Scripts\activate
-```
-
-#### 2.2 Install Dependencies
-```bash
+source .venv/bin/activate
 pip install -r Backend/requirements.txt
-```
-
-#### 2.3 Configure Environment Variables
-Edit `Backend/.env`:
-```env
-# Groq API (Get from: https://console.groq.com)
-GROQ_API_KEY=your_groq_api_key_here
-GROQ_MODEL=llama-3.3-70b-versatile
-
-# Pinecone (Get from: https://www.pinecone.io)
-PINECONE_API_KEY=your_pinecone_api_key_here
-PINECONE_INDEX_NAME=rag-library
-PINECONE_REGION=us-east-1
-
-# JWT Authentication
-JWT_SECRET_KEY=your_super_secret_key_change_this
-JWT_ALGORITHM=HS256
-JWT_EXPIRE_MINUTES=60
-
-# Database
-DATABASE_URL=sqlite+aiosqlite:///./db/rag_library.db
-```
-
-#### 2.4 Start Backend Server
-```bash
+cp -n Backend/.env.example Backend/.env
 cd Backend
-uvicorn main:app --reload
+uvicorn main:app --port 8000
 ```
 
-Backend will run on: **http://localhost:8000**
-API docs available at: **http://localhost:8000/docs**
-
----
-
-### **Step 3: Frontend Setup**
-
-#### 3.1 Install Dependencies
 ```bash
-# From project root
-npm install
-```
-
-#### 3.2 Start Frontend Server
-```bash
-npm run dev
-```
-
-Frontend will run on: **http://localhost:3000**
-
----
-
-## 🔑 API Endpoints
-
-### **Authentication**
-- `POST /auth/register` - Create new account
-- `POST /auth/login` - Login and get JWT token
-- `GET /auth/me` - Get current user info
-
-### **Upload**
-- `POST /upload/pdf` - Upload PDF document
-- `GET /upload/my-docs` - List user's documents
-- `DELETE /upload/{doc_id}` - Delete document
-
-### **Query**
-- `POST /query/ask` - Ask question (RAG pipeline)
-- `GET /query/history` - Get query history
-
-### **Feedback**
-- `POST /feedback/` - Submit feedback (thumbs up/down)
-- `GET /feedback/stats` - Get feedback statistics (admin/faculty only)
-
----
-
-## 🔄 RAG Pipeline Flow
-
-```
-1. User uploads PDF
-   ↓
-2. Extract text per page (PyPDF2)
-   ↓
-3. Split into chunks (500 words, 50-word overlap)
-   ↓
-4. Generate embeddings (SciBERT)
-   ↓
-5. Store in Pinecone vector database
-   ↓
-6. User asks question
-   ↓
-7. Embed query (SciBERT)
-   ↓
-8. Retrieve top-10 similar chunks (Pinecone)
-   ↓
-9. Re-rank with Cross-Encoder (top-5)
-   ↓
-10. Generate answer with citations (Groq LLM)
-    ↓
-11. Return answer + sources + response time
-    ↓
-12. Log query to SQLite
-    ↓
-13. User provides feedback (optional)
-```
-
----
-
-## 🎨 Features
-
-### **Authentication & Authorization**
-- JWT-based authentication
-- Role-based access control (Student, Faculty, Admin)
-- Protected routes
-- Auto-logout on token expiry
-
-### **PDF Processing**
-- Drag-and-drop upload
-- 20MB file size limit
-- Text extraction per page
-- Automatic chunking with overlap
-- Progress indicators
-
-### **RAG Query System**
-- Semantic search with SciBERT
-- Re-ranking for relevance
-- LLM answer generation
-- Source attribution
-- Response time tracking
-
-### **User Interface**
-- 🌓 **Dark/Light theme toggle**
-- Responsive design
-- Real-time chat interface
-- Expandable source citations
-- Feedback buttons
-- Document management
-
-### **Feedback System**
-- Thumbs up/down rating
-- Query-specific feedback
-- Admin dashboard (stats endpoint)
-
----
-
-## 🛠️ Technology Stack
-
-### **Backend**
-| Technology | Purpose |
-|------------|---------|
-| FastAPI | Web framework |
-| SQLAlchemy | ORM |
-| SQLite | Database |
-| Pinecone | Vector database |
-| SciBERT | Text embeddings |
-| Cross-Encoder | Re-ranking |
-| Groq | LLM inference |
-| PyPDF2 | PDF parsing |
-| JWT | Authentication |
-| Bcrypt | Password hashing |
-
-### **Frontend**
-| Technology | Purpose |
-|------------|---------|
-| React 18 | UI framework |
-| Vite | Build tool |
-| React Router | Routing |
-| Axios | HTTP client |
-| Context API | State management |
-
----
-
-## 🔐 Security Features
-
-- Password hashing with bcrypt
-- JWT token authentication
-- Role-based access control (RBAC)
-- Protected API endpoints
-- CORS configuration
-- Input validation
-- SQL injection prevention (ORM)
-
----
-
-## 📊 Database Schema
-
-### **Users**
-- id, email, name, hashed_password, role, google_id, created_at
-
-### **QueryLog**
-- id, user_id, question, answer, sources (JSON), response_time, created_at
-
-### **Feedback**
-- id, user_id, query_id, rating (0/1), comment, created_at
-
-### **UploadedDoc**
-- id, user_id, filename, pinecone_ids (JSON), chunk_count, uploaded_at
-
----
-
-## 🎯 Usage Guide
-
-### **1. Register/Login**
-- Open http://localhost:3000
-- Click "Register" tab
-- Enter name, email, password, and role
-- Click "Create Account"
-
-### **2. Upload Documents**
-- Navigate to "Upload PDFs" page
-- Drag and drop PDF or click to browse
-- Wait for processing (extraction + embedding)
-- View uploaded documents list
-
-### **3. Ask Questions**
-- Navigate to "Chat" page
-- Type question in textarea
-- Press Enter or click send button
-- View answer with citations
-- Click source count to expand details
-- Provide feedback (thumbs up/down)
-
-### **4. View Sources**
-- Click "🔍 Sources" button in sidebar
-- See all retrieved documents
-- View relevance scores
-- Read excerpts
-
-### **5. Theme Toggle**
-- Click "☀️ Light" or "🌙 Dark" button
-- Theme preference saved in localStorage
-
----
-
-## 🐛 Troubleshooting
-
-### **Backend Issues**
-
-**Error: "Module not found"**
-```bash
-# Ensure __init__.py files exist
-touch Backend/routes/__init__.py
-touch Backend/core/__init__.py
-touch Backend/db/__init__.py
-```
-
-**Error: "Pinecone API key invalid"**
-- Check `.env` file has correct `PINECONE_API_KEY`
-- Verify key at https://www.pinecone.io
-
-**Error: "Groq API error"**
-- Check `.env` file has correct `GROQ_API_KEY`
-- Verify key at https://console.groq.com
-
-**Error: "Database locked"**
-- Stop all running backend instances
-- Delete `Backend/db/rag_library.db`
-- Restart backend (will auto-create)
-
-### **Frontend Issues**
-
-**Blank screen**
-```bash
-# Clear cache and reinstall
-rm -rf node_modules package-lock.json
+# 2. Website (second terminal)
 npm install
 npm run dev
 ```
 
-**API connection error**
-- Ensure backend is running on port 8000
-- Check browser console for CORS errors
-- Verify `vite.config.js` proxy settings
+Open http://localhost:3000, create an account, add a PDF and ask a question. The first upload is slow because it
+downloads the search models (about 0.5 GB).
 
-**Theme not working**
-- Clear localStorage: `localStorage.clear()`
-- Refresh page
+**Already have a `Backend/.env`?** Add `APP_ENV=development`, or set a real `JWT_SECRET_KEY`. The server refuses to
+start with a missing or example key otherwise. `Backend/.env.example` explains every setting.
 
----
+## Optional keys (in `Backend/.env`)
 
-## 📈 Performance Optimization
+| Key | Without it | With it |
+|---|---|---|
+| `GROQ_API_KEY` | Answers are direct quotes from your books | An AI writes the answer from the passages found. Your question and those passages are sent to Groq |
+| `PINECONE_API_KEY` | Search data stays in the local database | Search data, including passage text, is stored in Pinecone |
 
-- **Singleton pattern** for model loading (Embedder, Retriever, Reranker, Generator)
-- **Batch embedding** for multiple chunks
-- **Async database** operations
-- **Connection pooling** for Pinecone
-- **Lazy loading** of AI models
-- **Client-side caching** (localStorage)
+Books added before switching to Pinecone get keyword search only until they are uploaded again.
 
----
+## 3D models
 
-## 🔮 Future Enhancements
+`dragon.glb`, `ustad.glb` and `lamp.glb` go in `public/models/`. Until they are there, the site shows built-in 3D
+models labelled "Placeholder 3D model". See [public/models/README.md](public/models/README.md).
 
-- [ ] Google OAuth integration
-- [ ] Document sharing between users
-- [ ] Bulk PDF upload
-- [ ] Export chat history
-- [ ] Advanced search filters
-- [ ] Multi-language support
-- [ ] Voice input/output
-- [ ] Mobile app
-- [ ] Rate limiting
-- [ ] Redis caching
-- [ ] Docker deployment
-- [ ] CI/CD pipeline
+## How an answer is made
 
----
+1. A question that tries to change the rules or reach other people's files is refused.
+2. SciBERT and keyword search find passages, only in your own books and within your research settings.
+3. A cross-encoder scores each passage. Passages below the strictness threshold are dropped.
+4. Passages outside your research topic are refused, and sentences that look like hidden orders are removed.
+5. The answer is quoted, or written by Groq, and each cited sentence is checked against its passage.
+6. Figures from the cited pages are shown only if they match the answer.
 
-## 📝 License
+## Known limits
 
-This project is for educational purposes.
+- Hidden orders in a PDF are not always detected. A missed one can appear as a quote, with its page.
+- Questions close to your research topic, but outside it, are sometimes answered.
+- Questions worded very differently from the book may get "I could not find this".
+- Rate limits are counted per server process.
 
----
+Measured results come from `python eval/run_eval.py`.
 
-## 👥 Contributors
+## Tests
 
-- **Your Name** - Full Stack Development
+See [eval/README.md](eval/README.md). In short: `pip install -r Backend/requirements-dev.txt`, then
+`cd Backend && python -m pytest`, `npm test`, and `npm run e2e` (needs Google Chrome).
 
----
+## Where things are
 
-## 📞 Support
-
-For issues or questions:
-- Check API docs: http://localhost:8000/docs
-- Review logs in terminal
-- Check browser console (F12)
-
----
-
-## 🙏 Acknowledgments
-
-- **SciBERT** - Allen Institute for AI
-- **Pinecone** - Vector database
-- **Groq** - Fast LLM inference
-- **FastAPI** - Modern Python web framework
-- **React** - UI library
-
----
-
-**Happy Coding! 🚀**
+| Folder | Contents |
+|---|---|
+| `Backend/routes`, `Backend/core` | API, and the search, answer, figure and security code |
+| `Frontend/src/pages`, `components`, `three` | Pages, shared parts, 3D scene |
+| `e2e`, `eval`, `Backend/tests` | Browser tests, question set, backend tests |
+| `docs/AUDIT.md`, `docs/CONTRACTS.md` | State before the rebuild; API shapes |
