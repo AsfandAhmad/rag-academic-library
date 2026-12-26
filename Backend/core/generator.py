@@ -1,5 +1,5 @@
 from groq import APIConnectionError, Groq, RateLimitError
-from typing import Callable, Dict, List
+from typing import Callable, Dict, Iterator, List, Set, Tuple
 import os
 import re
 import secrets
@@ -11,15 +11,12 @@ from core.text import content_stems, units
 
 # Quoting without a language model
 QUOTE_PASSAGES = 3
-QUOTE_SENTENCES = 8
 QUOTE_WORDS = 70
 QUOTE_RATIO = 0.5       # a further quote must be at least this relevant, compared to the best one
+NEARLY = 0.9            # quotes this close to the best score count as equally good
 QUOTE_NEW_WORDS = 2     # with fewer, a quote only repeats the question, like a heading does
 FURTHER_NEW_WORDS = 5
-QUOTE_SCORE = 0.35      # a quote must answer the question by itself
 LITTLE_WEIGHT = 0.4     # titles and bibliography entries rank below sentences
-SURE_SCORE = 0.9        # below this, a passage must also contain most words of the question
-QUESTION_COVERAGE = 0.6
 
 SYSTEM_PROMPT = f"""You are Ustad Kamil, the librarian of the user's private academic library.
 
@@ -123,51 +120,53 @@ class Generator:
         return answer.strip()
 
     def _quote(self, query: str, chunks: List[Dict], scorer: Callable, max_tokens: int) -> str:
-        """No language model: quote the most relevant sentences word for word."""
+        """No language model: quote the part of each passage that answers best, word for word."""
         asked = content_stems(query)
-        candidates = []
-        for number, chunk in enumerate(chunks[:QUOTE_PASSAGES], 1):
-            covered = asked & content_stems(chunk["text"])
-            if chunk["rerank_score"] < SURE_SCORE and len(covered) < QUESTION_COVERAGE * len(asked):
-                continue
-            sentences = units(chunk["text"])
-            orders = [is_order(s) for s in sentences]
-            references = _references(sentences)
-            little = [ref or _is_title(s) for ref, s in zip(references, sentences)]
-            for start in range(len(sentences)):
-                for end in range(start + 1, min(start + QUOTE_SENTENCES, len(sentences)) + 1):
-                    if orders[end - 1]:
-                        break
-                    text = " ".join(sentences[start:end])
-                    if end > start + 1 and len(text.split()) > QUOTE_WORDS:
-                        break
-                    if len(set(references[start:end])) > 1:
-                        continue
-                    found = content_stems(text)
-                    new = len(found - asked)
-                    if text.endswith(":") or new < QUOTE_NEW_WORDS:
-                        continue
-                    # A quote about "advantages" must not win when the passage also has the "disadvantages" asked for.
-                    focus = len(covered & found) / len(covered) if covered else 1.0
-                    if all(little[start:end]):
-                        focus *= LITTLE_WEIGHT      # still quoted when nothing better is found
-                    candidates.append((number, range(start, end), text, new, focus))
+        good = [(n, c) for n, c in enumerate(chunks[:QUOTE_PASSAGES], 1)
+                if c["rerank_score"] >= chunks[0]["rerank_score"] * QUOTE_RATIO]
+        candidates = [(number, span, text, weight) for number, chunk in good
+                      for span, text, weight in self._spans(chunk["text"], asked)]
         if not candidates:
             return NOT_FOUND
-        scores = scorer(query, [c[2] for c in candidates])
-        ranked = sorted(((s * c[4], c) for s, c in zip(scores, candidates) if s >= QUOTE_SCORE), key=lambda r: r[0], reverse=True)
+        scores = [s * c[3] for s, c in zip(scorer(query, [c[2] for c in candidates]), candidates)]
 
+        # A short quote that answers nearly as well as a long one is easier to read. When the passage answers only as
+        # a whole, its parts all score low and the longest quote is the honest one.
+        enough = max(scores) * NEARLY
         limit = 2 if max_tokens <= 300 else 4 if max_tokens <= 800 else 7
         chosen = []
-        for score, (number, span, text, new, _) in ranked:
-            if len(chosen) == limit or score < ranked[0][0] * QUOTE_RATIO:
+        for score, (number, span, text, _) in sorted(
+                zip(scores, candidates), key=lambda r: (r[0] < enough, len(r[1][2]) if r[0] >= enough else -r[0])):
+            if len(chosen) == limit or score < max(scores) * QUOTE_RATIO:
                 break
-            if chosen and new < FURTHER_NEW_WORDS:
+            if chosen and len(content_stems(text) - asked) < FURTHER_NEW_WORDS:
                 continue
             if any((number == n and set(span) & set(s)) or text in t or t in text for n, s, t in chosen):
                 continue
             chosen.append((number, span, text))
         return "\n\n".join(f"“{text}” [{number}]" for number, _, text in chosen) or NOT_FOUND
+
+    @staticmethod
+    def _spans(passage: str, asked: Set[str]) -> Iterator[Tuple[range, str, float]]:
+        """Parts of a passage worth scoring, each with a weight: every sentence alone, with the next one, and with
+        as many as fit in a quote."""
+        sentences = units(passage)
+        orders = [is_order(s) for s in sentences]
+        references = _references(sentences)
+        little = [ref or _is_title(s) for ref, s in zip(references, sentences)]
+        for start in range(len(sentences)):
+            fits, size = start, 0
+            while fits < len(sentences) and not orders[fits] and references[fits] == references[start]:
+                size += len(sentences[fits].split())
+                if fits > start and size > QUOTE_WORDS:
+                    break
+                fits += 1
+            for end in sorted({start + 1, start + 2, fits}):
+                text = " ".join(sentences[start:end])
+                if end > fits or text.endswith(":") or len(content_stems(text) - asked) < QUOTE_NEW_WORDS:
+                    continue
+                # Titles and references are still quoted when nothing better is found.
+                yield range(start, end), text, LITTLE_WEIGHT if all(little[start:end]) else 1.0
 
 
 def get_generator() -> Generator:
