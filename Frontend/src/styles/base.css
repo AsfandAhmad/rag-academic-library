@@ -63,7 +63,6 @@ main:focus, h2[tabindex]:focus { outline: none; }
   padding: 20px 24px; background: var(--panel); color: var(--ink);
   border: 2px solid var(--panel-line); border-radius: var(--radius);
   box-shadow: 0 14px 34px rgb(0 0 0 / .35), inset 0 0 0 3px rgb(0 0 0 / .12);
-  backdrop-filter: blur(8px);
 }
 .panel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 14px; }
 .tall { min-height: 60vh; }
@@ -110,6 +109,7 @@ main:focus, h2[tabindex]:focus { outline: none; }
   border: 2px solid var(--panel-line); border-radius: 10px; color-scheme: light;
 }
 .field input:disabled { opacity: .8; }
+input[type="checkbox"], input[type="radio"] { color-scheme: light; }
 ::placeholder { color: var(--field-hint); opacity: 1; }
 .field :focus-visible, .ask-box textarea:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
 
