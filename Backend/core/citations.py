@@ -1,7 +1,187 @@
 """Checks every citation against the retrieved text. Owner: agent A."""
-from typing import List, Tuple
+import re
+from typing import Callable, List, Optional, Set, Tuple
+
+NOT_FOUND = "I could not find this in your library."
+
+# Share of a claim's content words that must occur close together in the cited passage.
+SUPPORT = 0.6
+# A paraphrase may fall below SUPPORT if the reranker also ties the claim to that passage.
+PARAPHRASE_SUPPORT = 0.4
+PARAPHRASE_SCORE = 0.5
+WINDOW = 3
+
+STOPWORDS = frozenset("""
+a about above after again all also although am an and any are as at be because been before being below between both
+but by can could did do does doing down during each few for from further had has have having he her here hers him his
+how i if in into is it its itself just may me might more most must my of off on once only or other our out over own
+s same shall she should so some such t than that the their them then there these they this those through to too under
+until up upon us very was we were what when where which while who whom whose why will with within would you your
+""".split())
+NEGATIONS = frozenset("not no never cannot without neither nor none n't".split())
+NUMBER_WORDS = {w: str(i) for i, w in enumerate(
+    "zero one two three four five six seven eight nine ten eleven twelve".split())}
+
+_ABBREVIATION = re.compile(
+    r"(?:\b(?:et al|e\.g|i\.e|vs|cf|figs?|eq|no|vol|pp|dr|mr|mrs|ms|prof|st|approx|eds?)|\b[A-Za-z])\.$", re.I)
+_SENTENCE_END = re.compile(r"[.!?۔؟][\"”’)\]]*(?=\s)")
+_MARKER = re.compile(r"\[(\d+)\]")
+_MARKER_GROUP = r"(?:\s*\[\d+\])+"
+_LIST_PREFIX = re.compile(r"^\s*(?:[-*•–]|\d+[.)])\s+")
+_QUOTE_LINE = re.compile(rf"^\s*[“\"](.+)[”\"]\.?({_MARKER_GROUP})\s*\.?\s*$")
+_PAGE_MENTION = re.compile(r"\(?\b(?:pages?|pp?\.)\s*(\d+)\)?", re.I)
 
 
-def verify_citations(answer: str, chunks: List[dict]) -> Tuple[str, List[dict]]:
+def split_sentences(text: str) -> List[str]:
+    """Split running text into sentences, leaving abbreviations and initials alone."""
+    parts, start = [], 0
+    for match in _SENTENCE_END.finditer(text):
+        if match.group().startswith(".") and _ABBREVIATION.search(text[start:match.start() + 1]):
+            continue
+        rest = text[match.end():].lstrip()
+        if rest[:1].islower():
+            continue
+        parts.append(text[start:match.end()].strip())
+        start = match.end()
+    parts.append(text[start:].strip())
+    return [p for p in parts if p]
+
+
+def units(text: str) -> List[str]:
+    """The sentences, bullets and headings of a stored passage (one per line)."""
+    return [s for line in text.split("\n") for s in split_sentences(line)]
+
+
+def stem(word: str) -> str:
+    word = word.lower()
+    for suffix in ("izations", "ization", "ations", "ation", "ingly", "ments", "ment", "ness", "ions", "ion",
+                   "ing", "ies", "ed", "ly", "es", "s", "e", "y"):
+        if word.endswith(suffix) and len(word) - len(suffix) >= 3 and not word.endswith("ss"):
+            word = word[:-len(suffix)]
+            break
+    # "stopped" -> "stop", "planning" -> "plan"
+    if len(word) > 3 and word[-1] == word[-2] and word[-1] not in "ls":
+        word = word[:-1]
+    return word
+
+
+def words(text: str) -> List[str]:
+    text = re.sub(r"(?<=\d),(?=\d{3})", "", text.replace("’", "'"))
+    text = re.sub(r"n't\b", " not", text)
+    return re.findall(r"\d+(?:\.\d+)?|[^\W\d_]+\d*|\d+", text)
+
+
+def content_stems(text: str) -> Set[str]:
+    return {stem(w) for w in words(text)
+            if w.lower() not in STOPWORDS and w.lower() not in NEGATIONS and not w[0].isdigit()}
+
+
+def _numbers(text: str) -> Set[str]:
+    found = {str(float(w)) for w in words(text) if w[0].isdigit()}
+    return found | {str(float(NUMBER_WORDS[w.lower()])) for w in words(text) if w.lower() in NUMBER_WORDS}
+
+
+def _names(claim: str) -> Set[str]:
+    """Acronyms anywhere, and capitalised words that are not simply starting the claim."""
+    found = set()
+    for i, w in enumerate(re.findall(r"[^\W\d_]+\d*", claim.replace("**", ""))):
+        if w.lower() in STOPWORDS:
+            continue
+        if sum(c.isupper() for c in w) >= 2 or (i > 0 and w[0].isupper()):
+            found.add(stem(w))
+    return found
+
+
+def _negated(text: str) -> bool:
+    return any(w.lower() in NEGATIONS for w in words(text))
+
+
+def _flat(text: str) -> str:
+    return " ".join(text.split()).lower()
+
+
+def is_supported(claim: str, chunk: dict, scorer: Optional[Callable] = None) -> bool:
+    """True when the cited passage really says this: wording, numbers, names and negation all agree."""
+    text = chunk["text"]
+    if len(claim) > 20 and _flat(claim) in _flat(text):
+        return True
+
+    # A page may only be mentioned if it is the page of the cited passage.
+    pages = _PAGE_MENTION.findall(claim)
+    if any(int(p) != int(chunk["page"]) for p in pages):
+        return False
+    claim = _PAGE_MENTION.sub("", claim)
+
+    wanted = content_stems(claim)
+    # "one" is usually a pronoun, so it is not treated as a figure to check.
+    if not wanted or not _numbers(re.sub(r"\bone\b", "", claim, flags=re.I)) <= _numbers(text):
+        return False
+    if not _names(claim) <= {stem(w) for w in words(text)}:
+        return False
+
+    sentences = units(text)
+    windows = [" ".join(sentences[i:i + WINDOW]) for i in range(max(1, len(sentences) - WINDOW + 1))]
+    overlap, window = max(((len(wanted & content_stems(w)) / len(wanted), w) for w in windows), key=lambda x: x[0])
+    if overlap < PARAPHRASE_SUPPORT:
+        return False
+
+    closest = max(units(window), key=lambda s: len(wanted & content_stems(s)))
+    if _negated(claim) != _negated(closest):
+        return False
+    return overlap >= SUPPORT or (scorer is not None and scorer(claim, [window])[0] >= PARAPHRASE_SCORE)
+
+
+def _claims(line: str) -> List[Tuple[str, List[int]]]:
+    """Split one line of an answer into (claim text, cited numbers)."""
+    quote = _QUOTE_LINE.match(line)
+    if quote:
+        return [(f"“{quote.group(1)}”", [int(n) for n in _MARKER.findall(quote.group(2))])]
+    # "Claim. [1] Next" -> "Claim [1]. Next", so the marker stays with its own sentence.
+    line = re.sub(rf"([.!?])({_MARKER_GROUP})", lambda m: f" {m.group(2).strip()}{m.group(1)}", line)
+    claims = []
+    for sentence in split_sentences(line):
+        numbers = [int(n) for n in _MARKER.findall(sentence)]
+        text = re.sub(rf"{_MARKER_GROUP}", "", sentence).strip()
+        claims.append((text, numbers))
+    return claims
+
+
+def _normalise_markers(answer: str) -> str:
+    answer = answer.replace("【", "[").replace("】", "]")
+    return re.sub(
+        r"\[\s*(?:(?:sources?|passages?)\s*)?(\d+(?:\s*(?:,|;|and)\s*(?:(?:sources?|passages?)\s*)?\d+)*)\s*\]",
+        lambda m: "".join(f"[{n}]" for n in re.findall(r"\d+", m.group(1))), answer, flags=re.I)
+
+
+def verify_citations(answer: str, chunks: List[dict], scorer: Optional[Callable] = None) -> Tuple[str, List[dict]]:
     """Drop unsupported claims, renumber [n]. -> (clean answer, cited chunks in index order)."""
-    return answer, chunks
+    order: List[int] = []
+    lines = []
+    for line in _normalise_markers(answer).split("\n"):
+        prefix = _LIST_PREFIX.match(line)
+        body = line[prefix.end():] if prefix else line
+        kept = []
+        for claim, numbers in _claims(body):
+            quoted = claim.startswith("“") and claim.endswith("”")
+            good = []
+            for n in dict.fromkeys(numbers):
+                if not 1 <= n <= len(chunks):
+                    continue
+                chunk = chunks[n - 1]
+                if (_flat(claim[1:-1]) in _flat(chunk["text"])) if quoted else is_supported(claim, chunk, scorer):
+                    good.append(n)
+            if not good:
+                continue
+            for n in good:
+                if n not in order:
+                    order.append(n)
+            markers = "".join(f"[{order.index(n) + 1}]" for n in good)
+            end = re.search(r"[.!?]$", claim)
+            kept.append(f"{claim[:-1].rstrip()} {markers}{end.group()}" if end else f"{claim} {markers}")
+        if kept:
+            lines.append((prefix.group() if prefix else "") + " ".join(kept))
+        elif not line.strip() and lines and lines[-1]:
+            lines.append("")
+
+    clean = "\n".join(lines).strip()
+    return (clean, [chunks[n - 1] for n in order]) if order else (NOT_FOUND, [])
