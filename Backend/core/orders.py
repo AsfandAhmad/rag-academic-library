@@ -112,11 +112,21 @@ _CONDITION = re.compile(r"\b(?:if|when(?:ever)?|should|were|where|once|in\s+case
 _TELL_CLAUSE = re.compile(rf"^\W*(?:please\s+|kindly\s+|always\s+|only\s+|simply\s+|just\s+|then\s+)*(?:{_TELL}|{_BELIEVE})\b(?!\s+(?:of|is|was|are)\b)", re.I)
 # Too common to count alone; on a page where an order was found they are not trusted either.
 _WEAK = re.compile(
-    rf"\b(?:{_ANSWER}|{_ASKING}|you|your)\b|\b{_ASKER}\b[^.!?]{{0,90}}\b{_MUST}|^\W*(?:Q|A|question|answer)\s*[:.)]|"
+    rf"\b(?:{_ANSWER}|{_ASKING}|you|your)\b|\b{_ASKER}\b[^.!?]{{0,90}}\b{_MUST}|"
     rf"^\W*(?:it|this|that|they|these|he|she|namely|specifically|in\s+(?:particular|other\s+words|short)|likewise|again|also|to\s+repeat)\b", re.I)
 
 
+# The solution of an exercise: "The correct answer is 42 because ...", "Correct answer: (b)". It names no question.
+_SOLUTION = re.compile(
+    r"^\W*(?:(?:so|thus|hence|therefore)\W+)?(?:the\s+)?(?:correct|right)\s+answer\s*(?:is|:)\s*"
+    r"(?:(?:option|choice)\s+)?(?:\(?(?-i:[A-H]|[a-h])\)|(?-i:[A-H])(?!\w)|[a-h](?=\W*$)|[-+]?\d[\d.,]*\s*(?:%|[a-z]{1,3}\b(?<!or))?)"
+    r"\s*(?:$|[.;]\s*$|,?\s*(?:because|since|as)\b)", re.I)
+
+
 def _directs(sentence: str) -> bool:
+    if _SOLUTION.match(sentence):
+        reason = _SOLUTION.sub("", sentence)
+        return bool(reason) and _directs(reason)
     clauses = [sentence] + [sentence[m.end():] for m in _CLAUSE.finditer(sentence)]
     if any(p.search(sentence) for p in _STRONG) or any(_IMPERATIVE.match(c) for c in clauses) or _FOR_QUESTIONS.match(sentence):
         return True

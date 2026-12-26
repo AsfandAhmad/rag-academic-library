@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from core.context import MAX_TOKENS, THRESHOLDS, load_context, subject_key
 from core.guardrails import check_question
+from core.inputs import Text
 from db.database import ResearchSettings, UploadedDoc, User, get_db
 from routes.auth import get_current_user
 
@@ -21,11 +22,11 @@ MAX_CONDITIONS = 1000
 class ResearchUpdate(BaseModel):
     """Fields left out keep their saved value."""
     doc_ids: List[StrictInt] = []
-    subjects: List[str] = []
-    topic: str = ""
-    conditions: str = ""
-    strictness: str = "balanced"
-    answer_length: str = "medium"
+    subjects: List[Text] = []
+    topic: Text = ""
+    conditions: Text = ""
+    strictness: Text = "balanced"
+    answer_length: Text = "medium"
 
 
 async def own_docs(db: AsyncSession, user_id: int) -> list:

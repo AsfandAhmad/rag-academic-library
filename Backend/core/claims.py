@@ -11,6 +11,8 @@ from typing import Dict, List, NamedTuple, Optional
 
 from core.text import NUMBER_WORDS, STOPWORDS, flat, stem, units
 
+MAX_CLAIM_WORDS = 60      # longer sentences must be quoted word for word
+
 _IRREGULAR = dict(p.split(":") for p in """
 fell:fall fallen:fall rose:rise risen:rise grew:grow grown:grow gave:give given:give found:find led:lead built:build made:make taught:teach
 shown:show wrote:write written:write chose:choose chosen:choose held:hold began:begin begun:begin took:take taken:take kept:keep
@@ -287,7 +289,7 @@ def _retold(claim: str, source: str, is_list: bool) -> bool:
         claims.append((f"{m['adv']}{m[3]} {m['x']}{m['rest']}", True))
     for form, any_start in claims:
         words = [w for w in _parse(form).words if w.stem in known or w.stem not in linking]
-        if len(words) < 2 or not {w.stem for w in words} <= known:
+        if not 2 <= len(words) <= MAX_CLAIM_WORDS or not {w.stem for w in words} <= known:
             continue
         for text in _forms(source):
             parsed = _parse(text)
