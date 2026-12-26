@@ -90,3 +90,6 @@ cython_debug/
 
 # Extracted figures and test data
 storage/figures/
+
+# Books people upload are private
+storage/*
