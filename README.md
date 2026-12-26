@@ -34,7 +34,7 @@ start with a missing or example key otherwise. `Backend/.env.example` explains e
 | Key | Without it | With it |
 |---|---|---|
 | `GROQ_API_KEY` | Answers are direct quotes from your books | An AI writes the answer from the passages found. Your question and those passages are sent to Groq |
-| `PINECONE_API_KEY` | Search data stays in the local database | Search data, including passage text, is stored in Pinecone |
+| `PINECONE_API_KEY` | Search data stays in the local database | Vectors, with user, book and page numbers, are stored in Pinecone. Passage text stays in the local database |
 
 Books added before switching to Pinecone get keyword search only until they are uploaded again.
 
