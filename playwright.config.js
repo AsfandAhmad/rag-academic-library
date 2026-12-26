@@ -10,6 +10,8 @@ const PYTHON = process.env.PYTHON || 'python3'
 const desktop = { viewport: { width: 1280, height: 800 } }
 const mobile = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }
 
+const GRAPHICS = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']
+
 const vite = {
   command: `npx vite --port ${PORT} --strictPort`,
   url: `http://localhost:${PORT}`,
@@ -20,8 +22,7 @@ const vite = {
 
 export default defineConfig({
   testDir: './e2e',
-  testMatch: LIVE ? 'live.spec.js' : '**/*.spec.js',
-  testIgnore: LIVE ? [] : 'live.spec.js',
+  testMatch: LIVE ? 'live.spec.js' : ['auth', 'ask', 'library', 'settings', 'pages'].map((name) => `${name}.spec.js`),
   timeout: LIVE ? 240_000 : 30_000,
   expect: { timeout: 7_000 },
   workers: Number(process.env.E2E_WORKERS || 2),
@@ -32,7 +33,7 @@ export default defineConfig({
     baseURL: `http://localhost:${PORT}`,
     actionTimeout: 7_000,
     channel: 'chrome',
-    launchOptions: { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] },
+    launchOptions: { args: GRAPHICS },
     contextOptions: { reducedMotion: 'reduce' },
     screenshot: 'only-on-failure',
   },
@@ -43,6 +44,14 @@ export default defineConfig({
         { name: 'desktop-day', use: { ...desktop, theme: 'light' } },
         { name: 'mobile-night', use: { ...mobile, theme: 'dark' } },
         { name: 'mobile-day', use: { ...mobile, theme: 'light' } },
+        { name: 'layout', testMatch: ['layout.spec.js', 'readable.spec.js'], use: desktop },
+        // Everything above asks for reduced motion, which turns 3D off. This is what most people see.
+        { name: 'motion', testMatch: 'motion.spec.js', use: { ...desktop, contextOptions: { reducedMotion: 'no-preference' } } },
+        { name: 'reduced-motion', testMatch: 'fallback.spec.js', use: desktop },
+        {
+          name: 'no-webgl', testMatch: 'fallback.spec.js',
+          use: { ...desktop, contextOptions: { reducedMotion: 'no-preference' }, launchOptions: { args: ['--disable-3d-apis'] } },
+        },
       ],
   webServer: LIVE
     ? [
