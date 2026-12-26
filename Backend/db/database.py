@@ -93,6 +93,8 @@ class Feedback(Base):
 
 class UploadedDoc(Base):
     __tablename__ = "uploaded_docs"
+    # Never reuse a deleted document's id: saved research settings refer to ids.
+    __table_args__ = {"sqlite_autoincrement": True}
 
     id           = Column(Integer, primary_key=True, index=True)
     user_id      = Column(Integer, nullable=False)
