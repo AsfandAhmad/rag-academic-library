@@ -1,6 +1,6 @@
 // Long conversations and very long names on three screen sizes.
 import { test, expect, ask, field } from './fixtures.js'
-import { SOURCE } from './mockApi.js'
+import { FIGURE, SOURCE } from './mockApi.js'
 
 const SCREENS = {
   phone: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true },
@@ -61,6 +61,23 @@ for (const [screen, use] of Object.entries(SCREENS)) {
         await expectReadable(page, `The answer to ${question.toLowerCase()}`, `${question}: the start of the answer`)
       }
       expect(api.made('POST /query/ask')).toHaveLength(3)
+    })
+
+    test('related figures can be reached from the answer', async ({ page, signedIn: api }) => {
+      api.reply = (question) => ({ ...longAnswer(question), figures: [FIGURE] })
+      await page.goto('/chat')
+      for (const question of ['Question one', 'Question two']) {
+        await ask(page, question)
+        await expect(page.getByText(`The answer to ${question.toLowerCase()}`)).toBeAttached()
+      }
+      const link = page.getByRole('button', { name: 'See related figures' })
+      if (screen === 'desktop') {
+        await expect(link).toHaveCount(0) // the box is already beside the conversation
+      } else {
+        await expect(link).toHaveCount(1) // only the latest answer has its figures on the page
+        await link.click()
+      }
+      await expectReadable(page, 'Related figures', 'the figures box')
     })
 
     test('a reader who scrolled up stays there when the answer arrives', async ({ page, signedIn: api }) => {

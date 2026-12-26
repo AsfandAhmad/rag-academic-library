@@ -47,7 +47,7 @@ function Thinking() {
   );
 }
 
-function Message({ message, onRetry }) {
+function Message({ message, onRetry, onShowFigures }) {
   if (message.role === 'user') {
     return <div className="message from-user"><div className="bubble"><span className="sr-only">You asked: </span>{message.text}</div></div>;
   }
@@ -62,6 +62,7 @@ function Message({ message, onRetry }) {
       ) : (
         <div className="bubble">
           <Answer result={message.result} />
+          {onShowFigures && <button type="button" className="chip show-figures" onClick={onShowFigures}>See related figures</button>}
           {!message.result.refused && message.result.query_id && <FeedbackBtn queryId={message.result.query_id} />}
         </div>
       )}
@@ -76,9 +77,10 @@ export default function Chat() {
   const books = useLoad(getMyDocs);
   const input = useRef(null);
   const log = useRef(null);
+  const figureBox = useRef(null);
   const seen = useRef(messages.length);
-  const latest = messages.findLast((m) => m.role === 'ustad')?.result;
-  const figures = pending ? [] : latest?.figures ?? [];
+  const latest = messages.findLast((m) => m.role === 'ustad');
+  const figures = pending ? [] : latest?.result.figures ?? [];
   useTitle(messages.length ? 'Research chat' : 'New chat');
 
   const state = pending ? 'thinking' : speaking ? 'speaking' : draft.trim() ? 'listening' : 'idle';
@@ -111,6 +113,11 @@ export default function Chat() {
     type(text);
     input.current?.focus();
   };
+  // On phones and tablets the figures are above the conversation, out of sight.
+  const showFigures = () => {
+    figureBox.current?.scrollIntoView({ block: 'start' });
+    figureBox.current?.focus({ preventScroll: true });
+  };
   const send = (text) => {
     ask(text);
     setDraft('');
@@ -127,7 +134,7 @@ export default function Chat() {
         </section>
         {figures.length > 0 && (
           <>
-            <RelatedFigures figures={figures} />
+            <RelatedFigures figures={figures} boxRef={figureBox} />
             <section className="panel starters-panel"><Starters onPick={pick} /></section>
           </>
         )}
@@ -147,7 +154,12 @@ export default function Chat() {
               </div>
             </div>
           )}
-          {messages.map((message) => <Message key={message.id} message={message} onRetry={retry} />)}
+          {messages.map((message) => (
+            <Message
+              key={message.id} message={message} onRetry={retry}
+              onShowFigures={figures.length > 0 && message === latest ? showFigures : undefined}
+            />
+          ))}
           {pending && <Thinking />}
         </div>
         <div className="composer">

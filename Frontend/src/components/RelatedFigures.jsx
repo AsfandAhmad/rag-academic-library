@@ -33,11 +33,11 @@ function FigureImage({ url, alt }) {
   );
 }
 
-export default function RelatedFigures({ figures }) {
+export default function RelatedFigures({ figures, boxRef }) {
   if (!figures?.length) return null;
 
   return (
-    <section className="rf-box" aria-labelledby="rf-title">
+    <section className="rf-box" ref={boxRef} tabIndex={-1} aria-labelledby="rf-title">
       <h2 id="rf-title" className="rf-title">Related figures</h2>
       <ul className="rf-list">
         {figures.map((figure) => (

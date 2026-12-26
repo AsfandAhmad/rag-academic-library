@@ -360,6 +360,13 @@ def test_bad_feedback(client, answered, change, status):
     assert_plain(client.post("/feedback/", json={"query_id": query_id, "rating": 1, **change}, headers=headers), status)
 
 
+def test_long_comment_names_the_limit(client, answered):
+    headers, query_id = answered
+    reply = client.post("/feedback/", json={"query_id": query_id, "rating": 1, "comment": "x" * 1001}, headers=headers)
+    assert reply.status_code == 422
+    assert "The limit is 1000 characters" in reply.json()["detail"]
+
+
 def test_feedback_on_someone_elses_answer(client, answered):
     _, query_id = answered
     stranger = bearer(register(client))

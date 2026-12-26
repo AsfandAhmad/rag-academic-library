@@ -123,6 +123,7 @@
 .thinking span i:nth-child(3) { animation-delay: 320ms; }
 @keyframes appear { from { opacity: 0; } }
 @keyframes think { 50% { transform: translateY(-5px); opacity: .5; } }
+.show-figures { display: none; }
 .composer { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding-top: 12px; border-top: 2px solid var(--row-line); }
 .picker-button { justify-self: start; }
 .picker-button .icon { flex: none; }
@@ -149,6 +150,8 @@
   .chat-side { display: contents; }
   .chat-panel { position: static; height: auto; min-height: 60vh; }
   .is-running .starters, .is-running .starters-panel { display: none; }
+  .show-figures { display: inline-flex; margin-top: 12px; }
+  .chat .rf-box { scroll-margin-top: 96px; }
   .chat .rf-list { display: flex; overflow-x: auto; }
   .chat .rf-list li { flex: 0 0 min(260px, 82%); }
   /* Fixed, so loading a figure does not move the conversation below it. */
