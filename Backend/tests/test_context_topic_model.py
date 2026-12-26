@@ -5,7 +5,6 @@ import tempfile
 from pathlib import Path
 
 import pytest
-from huggingface_hub import try_to_load_from_cache
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 os.environ.setdefault("DATABASE_URL", f"sqlite+aiosqlite:///{tempfile.mkdtemp()}/context.db")
@@ -14,8 +13,7 @@ from core.context import ResearchContext, out_of_scope_reason
 
 MODEL = "cross-encoder/ms-marco-MiniLM-L-6-v2"
 
-pytestmark = pytest.mark.skipif(
-    not isinstance(try_to_load_from_cache(MODEL, "config.json"), str), reason="the reranker model is not downloaded")
+pytestmark = pytest.mark.slow
 
 PAIRS = {
     "Blockchain and cryptocurrency": (
