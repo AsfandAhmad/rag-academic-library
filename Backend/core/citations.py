@@ -24,6 +24,7 @@ NUMBER_WORDS = {w: str(i) for i, w in enumerate(
 
 _ABBREVIATION = re.compile(
     r"(?:\b(?:et al|e\.g|i\.e|vs|cf|figs?|eq|no|vol|pp|dr|mr|mrs|ms|prof|st|approx|eds?)|\b[A-Za-z])\.$", re.I)
+_ENUMERATOR = re.compile(r"\W*\d{1,3}\.")
 _SENTENCE_END = re.compile(r"[.!?۔؟][\"”’)\]]*(?=\s)")
 _MARKER = re.compile(r"\[(\d+)\]")
 _MARKER_GROUP = r"(?:\s*\[\d+\])+"
@@ -33,10 +34,11 @@ _PAGE_MENTION = re.compile(r"\(?\b(?:pages?|pp?\.)\s*(\d+)\)?", re.I)
 
 
 def split_sentences(text: str) -> List[str]:
-    """Split running text into sentences, leaving abbreviations and initials alone."""
+    """Split running text into sentences, leaving abbreviations, initials and list numbers alone."""
     parts, start = [], 0
     for match in _SENTENCE_END.finditer(text):
-        if match.group().startswith(".") and _ABBREVIATION.search(text[start:match.start() + 1]):
+        so_far = text[start:match.start() + 1].strip()
+        if match.group().startswith(".") and (_ABBREVIATION.search(so_far) or _ENUMERATOR.fullmatch(so_far)):
             continue
         rest = text[match.end():].lstrip()
         if rest[:1].islower():

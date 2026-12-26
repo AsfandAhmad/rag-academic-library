@@ -238,6 +238,17 @@ def test_extractive_answer_is_quoted_from_the_right_page(client):
     assert 0 < source["score"] < 1
 
 
+def test_extractive_answer_quotes_the_part_that_was_asked_for(client):
+    out = io.BytesIO()
+    pdf = canvas.Canvas(out)
+    for i, line in enumerate(["Laboratory studies", "- Advantages:", "- specialist equipment is available",
+                              "- Disadvantages:", "- lack of context for the user"]):
+        pdf.drawString(50, 800 - 16 * i, line)
+    pdf.save()
+    upload(client, out.getvalue(), "studies.pdf")
+    assert "lack of context" in ask(client, "What are the disadvantages of laboratory studies?")["answer"]
+
+
 def test_unrelated_question_is_not_found(client):
     upload(client)
     body = ask(client, "What is the capital of France?")

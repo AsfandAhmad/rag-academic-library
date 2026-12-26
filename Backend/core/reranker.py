@@ -27,9 +27,12 @@ class Reranker:
         """Absolute relevance of each text to the query: sigmoid of the raw logit, comparable across queries."""
         if not texts:
             return []
+        # Similar lengths together, so short texts are not padded to the longest one.
+        order = sorted(range(len(texts)), key=lambda i: len(texts[i]))
         scores = self.model.predict(
-            [(query, t) for t in texts], activation_fct=torch.nn.Sigmoid(), show_progress_bar=False)
-        return [float(s) for s in scores]
+            [(query, texts[i]) for i in order], activation_fct=torch.nn.Sigmoid(), show_progress_bar=False)
+        by_index = dict(zip(order, scores))
+        return [float(by_index[i]) for i in range(len(texts))]
 
     def rerank(self, query: str, chunks: List[Dict], top_k: int = 5) -> List[Dict]:
         """The top_k chunks by relevance, each with an absolute `rerank_score`. Repeated passages are dropped."""

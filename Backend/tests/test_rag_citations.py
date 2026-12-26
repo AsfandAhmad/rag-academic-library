@@ -85,3 +85,4 @@ def test_not_found_answer_stays_exact():
 def test_sentences_survive_abbreviations():
     assert split_sentences("Proposed by Polson et al. in 1992. See Fig. 2 by J. Smith. Done.") == [
         "Proposed by Polson et al. in 1992.", "See Fig. 2 by J. Smith.", "Done."]
+    assert split_sentences("1. What is an agent? 2. Why?") == ["1. What is an agent?", "2. Why?"]

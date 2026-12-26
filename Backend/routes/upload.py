@@ -29,7 +29,7 @@ CHUNK_SIZE    = 220
 CHUNK_OVERLAP = 45
 MAX_UPLOAD_BYTES = 20 * 1024 * 1024
 MAX_PAGES = 1000
-PAGE_IMAGE_WIDTH = 1200
+PAGE_IMAGE_WIDTH, PAGE_IMAGE_HEIGHT = 1200, 3600
 UPLOAD_INDEX_TIMEOUT_SECONDS = int(os.getenv("UPLOAD_INDEX_TIMEOUT_SECONDS", "600"))
 
 STORAGE_DIR = Path(os.getenv("STORAGE_DIR") or Path(__file__).resolve().parents[1] / "storage")
@@ -185,7 +185,8 @@ def _render_page(path: str, number: int) -> bytes:
             if not 1 <= number <= len(pdf):
                 raise HTTPException(status_code=404, detail="Page not found")
             page = pdf[number - 1]
-            image = page.render(scale=PAGE_IMAGE_WIDTH / page.get_width()).to_pil()
+            width, height = page.get_size()
+            image = page.render(scale=min(PAGE_IMAGE_WIDTH / width, PAGE_IMAGE_HEIGHT / height)).to_pil()
         finally:
             pdf.close()
     buffer = io.BytesIO()

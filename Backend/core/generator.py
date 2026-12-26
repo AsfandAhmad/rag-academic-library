@@ -6,12 +6,15 @@ import threading
 
 from core.citations import NOT_FOUND, content_stems, units
 
-QUOTE_SENTENCES = 5
+# Quoting without a language model
+QUOTE_PASSAGES = 3
+QUOTE_SENTENCES = 8
 QUOTE_WORDS = 70
-# Fewer new words than this and the "answer" only repeats the question, like a heading does.
-QUOTE_NEW_WORDS = 2
-# A quote must be nearly as relevant as the best one to be added after it.
-QUOTE_RATIO = 0.5
+QUOTE_RATIO = 0.5       # a further quote must be at least this relevant, compared to the best one
+QUOTE_NEW_WORDS = 2     # with fewer, a quote only repeats the question, like a heading does
+FURTHER_NEW_WORDS = 5
+SURE_SCORE = 0.9        # below this, a passage must also contain most words of the question
+QUESTION_COVERAGE = 0.6
 
 SYSTEM_PROMPT = f"""You are Ustad Kamil, the librarian of the user's private academic library.
 
@@ -95,29 +98,39 @@ class Generator:
         """No language model: quote the most relevant sentences word for word."""
         asked = content_stems(query)
         candidates = []
-        for number, chunk in enumerate(chunks, 1):
+        for number, chunk in enumerate(chunks[:QUOTE_PASSAGES], 1):
+            covered = asked & content_stems(chunk["text"])
+            if chunk["rerank_score"] < SURE_SCORE and len(covered) < QUESTION_COVERAGE * len(asked):
+                continue
             sentences = units(chunk["text"])
             for start in range(len(sentences)):
                 for end in range(start + 1, min(start + QUOTE_SENTENCES, len(sentences)) + 1):
                     text = " ".join(sentences[start:end])
                     if end > start + 1 and len(text.split()) > QUOTE_WORDS:
                         break
-                    if not text.endswith(":") and len(content_stems(text) - asked) >= QUOTE_NEW_WORDS:
-                        candidates.append((number, range(start, end), text))
+                    found = content_stems(text)
+                    new = len(found - asked)
+                    if text.endswith(":") or new < QUOTE_NEW_WORDS:
+                        continue
+                    # A quote about "advantages" must not win when the passage also has the "disadvantages" asked for.
+                    focus = len(covered & found) / len(covered) if covered else 1.0
+                    candidates.append((number, range(start, end), text, new, focus))
         if not candidates:
             return NOT_FOUND
-        scores = scorer(query, [text for _, _, text in candidates])
-        ranked = sorted(zip(scores, candidates), key=lambda c: c[0], reverse=True)
+        scores = scorer(query, [c[2] for c in candidates])
+        ranked = sorted(((s * c[4], c) for s, c in zip(scores, candidates)), key=lambda r: r[0], reverse=True)
 
         limit = 2 if max_tokens <= 300 else 4 if max_tokens <= 800 else 7
         chosen = []
-        for score, (number, span, text) in ranked:
+        for score, (number, span, text, new, _) in ranked:
             if len(chosen) == limit or score < ranked[0][0] * QUOTE_RATIO:
                 break
-            if any((number == n and set(span) & set(s)) or text in t or t in text for _, n, s, t in chosen):
+            if chosen and new < FURTHER_NEW_WORDS:
                 continue
-            chosen.append((score, number, span, text))
-        return "\n\n".join(f"“{text}” [{number}]" for _, number, _, text in chosen)
+            if any((number == n and set(span) & set(s)) or text in t or t in text for n, s, t in chosen):
+                continue
+            chosen.append((number, span, text))
+        return "\n\n".join(f"“{text}” [{number}]" for number, _, text in chosen)
 
 
 def get_generator() -> Generator:
