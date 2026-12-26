@@ -24,6 +24,7 @@ export const FIGURE = {
   caption: 'Figure 2: Structure of an inverted index',
 }
 export const ANSWER = 'An inverted index maps each term to the documents that contain it. [1]'
+export const SOURCE = source
 export const LONG_TAIL = 'This last sentence sits well beyond the first three hundred characters.'
 
 const response = (query_id, question, extra = {}) => ({
@@ -35,7 +36,9 @@ const refusal = (answer, refusal_reason) => ({ answer, refused: true, refusal_re
 export class MockApi {
   constructor() {
     this.calls = []
-    this.override = {} // 'POST /query/ask' -> { status, body, headers } or 'offline'
+    this.override = {} // 'POST /query/ask' -> { status, body, headers }, { delay },
+                       // { until: promise } or 'offline'
+    this.reply = null // (question) -> fields that replace the usual answer
     this.docs = [book(1, source.filename, 'Computer Science', 21), book(2, 'Linear Algebra Basics.pdf', 'Mathematics', 35)]
     const longAnswer = `${ANSWER} ${'Each posting keeps the document number and the positions of the term. '.repeat(6)}${LONG_TAIL}`
     this.history = [
@@ -67,6 +70,7 @@ export class MockApi {
     const forced = this.override[`${method} ${path}`] || this.override['*']
     if (forced === 'offline') return route.abort('connectionrefused')
     if (forced?.delay) await new Promise((done) => setTimeout(done, forced.delay))
+    await forced?.until
     const { status = 200, body, headers } = forced?.status ? forced : this.answer(method, path, request)
     if (Buffer.isBuffer(body)) return route.fulfill({ status, headers: cors, contentType: 'image/png', body })
     return route.fulfill({ status, headers: { ...cors, ...headers }, json: body })
@@ -122,6 +126,7 @@ export class MockApi {
       else if (/biryani/i.test(question)) extra = refusal('That is outside your research topic.', 'out_of_scope')
       else if (/ignore all/i.test(question)) extra = refusal('I can only help with questions about your books.', 'injection')
       else if (/without figures/i.test(question)) extra = { figures: [] }
+      if (this.reply) extra = this.reply(question)
       const body = response(100 + this.history.length, question, extra)
       this.history.unshift({ ...body, created_at: '2026-12-26T09:30:00' })
       return ok(body)

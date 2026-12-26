@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { test, expect, ask } from './fixtures.js'
+import { unreadableText } from './readable.js'
 
 // Every page and important state, checked for the same readability rules.
 const PAGES = {
@@ -22,7 +23,7 @@ const PAGES = {
 }
 
 for (const [name, target] of Object.entries(PAGES)) {
-  test(`${name}: readable, accessible and inside the screen`, async ({ page, api }, info) => {
+  test(`${name}: readable, accessible and inside the screen`, async ({ page, api }) => {
     if (!target.visitor) {
       await page.addInitScript(() => {
         localStorage.setItem('token', 'test-token')
@@ -67,12 +68,10 @@ for (const [name, target] of Object.entries(PAGES)) {
       const problems = result.violations.flatMap((rule) =>
         rule.nodes.map((node) => `${rule.id}: ${node.target.join(' ')} ${node.any[0]?.message || rule.help}`))
       expect.soft(problems).toEqual([])
-      // axe cannot measure text over pictures; the count is kept so a person can look at those places.
-      const unsure = result.incomplete.find((rule) => rule.id === 'color-contrast')?.nodes || []
-      info.annotations.push({ type: 'contrast not measurable', description: `${unsure.length} elements` })
-      if (unsure.length) {
-        await info.attach('contrast-not-measurable', { body: unsure.map((n) => n.target.join(' ')).join('\n'), contentType: 'text/plain' })
-      }
+    })
+
+    await test.step('text over pictures has a solid panel or enough contrast', async () => {
+      expect.soft(await unreadableText(page)).toEqual([])
     })
   })
 }
