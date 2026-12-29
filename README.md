@@ -1,4 +1,4 @@
-# Maktab e Kamil
+# Maktab e Hikmat
 
 A digital library that answers questions from your own PDFs. Every answer cites the book and page it came from.
 When the evidence is missing, it says "I could not find this in your library."
