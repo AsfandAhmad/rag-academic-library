@@ -29,7 +29,7 @@ Line = Annotated[Text, AfterValidator(_one_line)]
 class Site(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
-    site_name:          Annotated[Text, Field(max_length=30), AfterValidator(_name)] = "Maktab e Kamil"
+    site_name:          Annotated[Text, Field(max_length=30), AfterValidator(_name)] = "Maktab e Hikmat"
     tagline:            Annotated[Line, Field(max_length=120)] = "Every answer comes from your books, with the page number."
     announcement:       Annotated[Line, Field(max_length=300)] = ""       # empty = none
     allow_registration: bool = True

@@ -46,7 +46,7 @@ export class MockApi {
       { ...response(6, 'What is the capital of France?', refusal(NOT_FOUND, 'not_found')), created_at: '2026-12-23T09:30:00' },
     ]
     this.site = {
-      site_name: 'Maktab e Kamil', tagline: 'Every answer comes from your books, with the page number.', announcement: '',
+      site_name: 'Maktab e Hikmat', tagline: 'Every answer comes from your books, with the page number.', announcement: '',
       allow_registration: true, uploads_enabled: true, asking_enabled: true, max_upload_mb: 20, default_theme: 'dark', show_3d: true,
     }
     this.siteLimits = { questions_per_minute: null, uploads_per_hour: null, default_strictness: 'balanced', default_answer_length: 'medium' }

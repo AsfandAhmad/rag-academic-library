@@ -3,7 +3,7 @@ import { getSite } from '../apis/axios';
 
 const STORE = 'mkSite';
 export const DEFAULT_SITE = {
-  site_name: 'Maktab e Kamil', tagline: 'Every answer comes from your books, with the page number.', announcement: '',
+  site_name: 'Maktab e Hikmat', tagline: 'Every answer comes from your books, with the page number.', announcement: '',
   allow_registration: true, uploads_enabled: true, asking_enabled: true, max_upload_mb: 20, default_theme: 'dark', show_3d: true,
 };
 

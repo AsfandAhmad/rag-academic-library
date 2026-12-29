@@ -34,8 +34,8 @@ async def lifespan(app: FastAPI):
     print("👋 Shutting down...")
 
 app = FastAPI(
-    title="Maktab e Kamil API",
-    description="Retrieval Augmented Generation for Maktab e Kamil",
+    title="Maktab e Hikmat API",
+    description="Retrieval Augmented Generation for Maktab e Hikmat",
     version="1.0.0",
     lifespan=lifespan
 )
@@ -198,7 +198,7 @@ app.include_router(admin.router,    prefix="/admin",    tags=["Admin"])
 @app.get("/")
 async def root():
     return {
-        "message": "Maktab e Kamil API is running",
+        "message": "Maktab e Hikmat API is running",
         "docs": "/docs"
     }
 

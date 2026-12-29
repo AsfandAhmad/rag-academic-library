@@ -15,7 +15,7 @@
 
 ## Overview
 
-**Maktab e Kamil** is a Retrieval Augmented Generation (RAG) system that allows users to:
+**Maktab e Hikmat** is a Retrieval Augmented Generation (RAG) system that allows users to:
 - Upload PDFs to a vector database
 - Ask questions about their documents
 - Receive AI-generated answers with proper citations

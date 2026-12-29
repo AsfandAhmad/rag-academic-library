@@ -140,7 +140,7 @@ describe('signing in', () => {
   it('sends a signed-out reader to sign in', async () => {
     open('/library', false);
     expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeTruthy();
-    expect(document.title).toBe('Sign in | Maktab e Kamil');
+    expect(document.title).toBe('Sign in | Maktab e Hikmat');
   });
 
   it('shows why a sign-in failed', async () => {
